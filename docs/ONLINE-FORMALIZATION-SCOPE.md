@@ -14,6 +14,19 @@
 > does not govern this program's plan. The no-RH-claim invariant
 > continues to govern this program's own output.
 
+## Tooling (2026-12-02): kainos-logos pinned reference — resolve, then write
+
+The kainos-logos program is now wired into this project (discovery 0512,
+`docs/KAINOS-INTEGRATION.md`). The Mathlib pin (v4.33.1, `0df444a3`) is
+a **devcodex pack** (217,592 span-locked symbols) plus a pack of this
+repo's `formal/` tree. Standing rule for every Lean increment from here
+on: **resolve referenced Mathlib/in-repo symbols through
+`scripts/kl/kl-lookup` before writing the code** (model memory about a
+packed repo is never authoritative — the pinned answer is one query
+away). `kl-lookup --cite NAME` gives the span-locked T1 citation;
+`--status` checks pack drift. Pin moves: re-extract → `verify` →
+coverage diff → build (see the integration doc).
+
 ## The target statement
 
 The B25 endpoint (`RHEnd.rh_program78_stripfront_mach_unifiedContinuumAnchor_PT2`,

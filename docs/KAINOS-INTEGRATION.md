@@ -1,0 +1,151 @@
+# Kainos-Logos Integration (rh-missing-tail)
+
+**Status:** operational (2026-12-02). The kainos-logos program is the
+reasoning + pinned-reference layer for this project. It exists to close
+the **training gap**: the models that help write our code were trained
+on older Mathlib/Lean versions, so API names, lemma shapes, and library
+structure drift silently. The fix is not better memory — it is *pinned
+reference*: every Mathlib symbol we write against is a verbatim,
+span-locked, hash-verified fact at the exact pin we build against.
+
+## The standing rule (T1/T2/T3)
+
+From the devcodex workstream spec (`~/Projects/mod-kl/program/06-dev-codex.md`):
+
+- **T1** = pinned source span in a pack (re-checkable by span hash + pin).
+- **T2** = cited docs (READMEs, changelogs — cited with path + date).
+- **T3** = model memory.
+- **The rule, sharpened:** for any repo that *has a pack*, T3 is never
+  leading and never authoritative. A memory claim about a pinned repo is
+  a violation — the pinned answer is one query away. (For repos without
+  a pack, memory may inform, flagged T3 — and the correct action is
+  always "add the pack", not "trust the memory".)
+
+**Resolve, then write.** Before writing Lean code that references a
+Mathlib or in-repo symbol, resolve it through `kl-lookup`. This has
+already paid for itself: `ContinuousOn.mono` (real, at
+`Topology/ContinuousOn.lean:320`) vs `ContinuousOn.mono_set` (never
+existed — a confident training-data ghost that cost a build cycle),
+`Filter.tendsto_add_atTop_nat` (namespace-qualified full name),
+`HasDerivAt.sub_const` (the alias form of `hasDerivAt_sub_const_iff`).
+
+## The packs (this project)
+
+| pack | pin | files | symbols | what it pins |
+|---|---|---|---|---|
+| `mathlib` | `0df444a3` (declared **v4.33.1**) | 8,311 | 217,592 | the exact Mathlib source tree under `formal/.lake/packages/mathlib/Mathlib` |
+| `rh-lean` | head of this repo's `formal/` | 879 | 17,777 | our own modules (`RhAttack/*`, root) + **resolved dependency pins** from `lake-manifest.json` |
+
+The `rh-lean` pack's `deps` are the T1 answer to "which version of
+mathlib are we on":
+`mathlib 0df444a360… (declared v4.33.1) pinned (lake-manifest.json)`.
+
+Packs live in `~/Projects/mod-kl/devcodex/data/packs/` (committed there,
+byte-identical at their pins).
+
+## Commands
+
+```bash
+# resolve names (exact full-name, then unambiguous dotted-suffix;
+# unresolved names get the deterministic nearest-real-symbols hint)
+scripts/kl/kl-lookup ContinuousOn.mono Filter.tendsto_add_atTop_nat countZerosDisk
+
+# span-locked T1 citation + verbatim lines (the cite is re-checkable:
+# the span hash re-derives from the pinned source)
+scripts/kl/kl-lookup --cite ContinuousOn.mono
+
+# pinned dependency versions
+scripts/kl/kl-lookup --deps
+
+# pack coverage + drift/determinism check
+scripts/kl/kl-lookup --status
+```
+
+Underneath: `devcodex` (Rust, `~/Projects/mod-kl/devcodex/`):
+`search | symbol | cite | coverage | verify | deps | graph | traps`.
+
+## Pin-move discipline
+
+When the mathlib pin moves (toolchain / lake upgrade), in this order:
+
+1. **re-extract**: `devcodex pack add --name mathlib --repo formal/.lake/packages/mathlib/Mathlib`
+   (determinism: two runs at one pin → byte-identical index; `verify` is the gate)
+2. **`verify`** both packs (byte-compare re-extraction at the pin)
+3. **coverage diff** — new/renamed symbols (renames are the trap set;
+   `devcodex traps` mines them from git history)
+4. `lake build` green, then commit.
+
+Same for `rh-lean` after every Lean commit we want pinned (cheap: ~6s).
+
+## Lean extraction notes (devcodex v0.2)
+
+Lean support is a deterministic line scan (`tree-sitter-lean4` cannot be
+used — it pins an older tree-sitter core; native-lib link conflict with
+the 0.27 core). It indexes `theorem/lemma/def/example/axiom/constant/
+opaque/macro/structure/class/inductive/coinductive` declarations with:
+
+- full **qualified names** (namespace + section + dotted decl names —
+  `theorem ContinuousOn.mono` stores as `ContinuousOn.mono` under its
+  enclosing scopes, matching Lean's `#print` names),
+- file + 1-indexed inclusive span, **span hash** (sha256 of verbatim
+  lines — the span lock),
+- the `/--` doc comment immediately above (module `/-!` docs never
+  attach),
+- import edges (`import A.B, C.D as E` → internal file edges),
+- `private` → `exports: false` (`protected` stays public: qualified
+  access is the API),
+- term-level `end`s (matches, if/else blocks) are tracked by counting
+  `if`/`match`/`end` tokens so they never corrupt the scope stack.
+
+Known limits (v0.2): span ends are heuristic (a span may stop one line
+early after a `:=` payload or run to the next top-level construct — the
+signature line, the T1 unit, is always inside); `example`s are indexed
+(noise, but they carry API-usage shape); Unicode identifiers are
+supported in names.
+
+## The reasoning side (tutor + local model)
+
+The platform's tutor is the OpenAI-protocol face (`kainos tutor serve` →
+`/v1/models` + `/v1/chat/completions`, local-only bind, default
+`127.0.0.1:8321`, model id `kainos-infant`). Grounding rule: the CODEX
+store is the student — content is CODEX-derived (grounded derivations,
+replayable chains, `needs_info` instead of fabricated values); the LLM
+backend is a surface (classify in confirm mode, phrase only).
+
+The LLM seam runs on **local Ollama** (no hosted APIs — the standing
+privacy rule), model from `OLLAMA_MODEL`. On this box (2026-12-02):
+
+- **Hardware**: 32-core CPU, 124 GiB RAM, no GPU. Inference is
+  CPU-side (ggml/llamacpp runners).
+- **Ollama models present**: `qwen3.8:27b` (dense 27B Q4_K_M, 17.7 GB,
+  256k ctx, vision+thinking) and `qwen3.6:35b-a3b-mtp-q8_0` (MoE 35.5B
+  total / **~3B active** Q8_0, 38.7 GB, 256k ctx) — the A3B is the
+  fast lane on CPU; the 27B dense is the deep-reasoning lane.
+- **Temporary hardware boosts** (suggestion lane): the 35B-A3B MoE fits
+  comfortably in RAM with room for parallel `lake build` (32 cores) —
+  dense reasoning and code reference can run concurrently. For
+  compute-heavy Lean work the H1 fleet (5900X secondary box, per
+  `docs/H1-FLEET-RUNBOOK.md`) remains the boost target; a GPU box would
+  move the 27B dense from ~minutes to seconds per turn, but is not
+  required for the reference workflow, which is pack-first.
+
+Environment (venv): the platform is installed at
+`~/Projects/kainos-logos/.venv` (built from a clean copy — the in-tree
+`src/kainos.egg-info` is root-owned and blocks in-tree builds):
+
+```bash
+~/Projects/kainos-logos/.venv/bin/kainos --help
+export KAINOS_TRAINING_HOME=~/Projects/mod-kl/mathematics   # e6 chain
+export OLLAMA_MODEL=qwen3.6:35b-a3b-mtp-q8_0               # LLM seam
+~/Projects/kainos-logos/.venv/bin/kainos tutor serve       # :8321
+```
+
+## What is NOT here yet (next-step lane)
+
+- the with/without stale-reference-rate bench axis (needs the live
+  Model-A LLM seam + approved spend — declared in the e7.devref config;
+  same blocker class as e7.legalbattle)
+- a devref T1-layer corpus join (white matter; consumed by S5.1)
+- per-band auto-lookup wiring into the Lean editing loop itself
+  (today the discipline is the `kl-lookup` habit above; making it
+  mechanical is the natural next increment)

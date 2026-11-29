@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# kl-lookup — kainos-logos T1 code-reference lookup for the rh-missing-tail project.
+#
+# The standing rule (devcodex workstream, mod-kl/program/06-dev-codex.md):
+# for any repo that has a pack, model memory (T3) is never leading and
+# never authoritative — the pinned answer is one query away. RESOLVE,
+# THEN WRITE: check every Mathlib / in-repo symbol through the pinned
+# packs BEFORE writing Lean code that references it.
+#
+# usage:
+#   kl-lookup NAME [NAME...]     resolve names (exact/suffix first, then
+#                                 a deterministic nearest-real-symbols hint)
+#   kl-lookup --cite NAME        span-locked T1 citation + verbatim lines
+#   kl-lookup --deps             pinned dependency versions (T1 query)
+#   kl-lookup --status           pack coverage + drift/determinism check
+#
+# env:
+#   DEVCODEX   path to the devcodex binary
+#              (default ~/Projects/mod-kl/devcodex/target/release/devcodex)
+set -euo pipefail
+
+DEVCODEX=${DEVCODEX:-$HOME/Projects/mod-kl/devcodex/target/release/devcodex}
+PACKS=(mathlib rh-lean)
+
+if [[ ! -x $DEVCODEX ]]; then
+  echo "devcodex binary not found at $DEVCODEX" >&2
+  echo "rebuild: cd ~/Projects/mod-kl/devcodex && cargo build --release" >&2
+  exit 1
+fi
+
+cmd_resolve() {
+  local name=$1
+  local out rc=0
+  out=$("$DEVCODEX" symbol "$name" 2>/dev/null) || rc=$?
+  if [[ $rc -eq 0 && -n $out ]]; then
+    echo "$out"
+    return 0
+  fi
+  # unresolved_reference correction card: the nearest REAL symbols
+  echo "NOT IN PACK: $name"
+  local hint rc2=0
+  hint=$("$DEVCODEX" search "$name" --limit 5 2>/dev/null) || rc2=$?
+  if [[ $rc2 -eq 0 && -n $hint ]]; then
+    echo "nearest real symbols (deterministic ranking):"
+    echo "$hint"
+  else
+    echo "(no ranked hint either — the name does not exist at the pin)"
+  fi
+  return 2
+}
+
+if [[ ${1:-} == --cite ]]; then
+  shift
+  [[ $# -ge 1 ]] || { echo "usage: kl-lookup --cite NAME" >&2; exit 1; }
+  "$DEVCODEX" cite "$1"
+elif [[ ${1:-} == --deps ]]; then
+  shift
+  "$DEVCODEX" deps
+elif [[ ${1:-} == --status ]]; then
+  shift
+  "$DEVCODEX" coverage
+  "$DEVCODEX" verify --pack mathlib || true
+  "$DEVCODEX" verify --pack rh-lean || true
+elif [[ $# -ge 1 ]]; then
+  rc=0
+  for name in "$@"; do
+    echo "── $name"
+    cmd_resolve "$name" || rc=2
+    echo
+  done
+  exit $rc
+else
+  grep '^#' "$0" | sed -n '2,20p' | sed 's/^# \{0,1\}//'
+  exit 1
+fi
