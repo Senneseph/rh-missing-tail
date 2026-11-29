@@ -312,3 +312,94 @@ definitions being what they are intended to be (standard formal-verification
 caveat); the Association for Human Mathematics has raised process
 concerns (attribution, human certainty) that are orthogonal to the kernel
 checks.
+
+## 8. Re-verification of the solved state (2026-11-29, this machine)
+
+The 2026-11-26 artifacts lived in a temporary location and were since
+cleaned. To re-establish the solved state with fresh, authoritative,
+on-machine evidence, the full verification was re-run from scratch on
+2026-11-29: fresh downloads, fresh hashes, fresh kernel runs. Artifacts
+now persist at `~/rh-verification/` (not temporary).
+
+**Step 1 — fresh artifact download (2026-11-29, this machine):**
+`challenge.ndjson.zst` and `solution.ndjson.zst` re-downloaded from
+`math.mit.edu/~drew/grh/`.
+
+**Step 2 — byte-verification (all three published hashes re-matched
+today, byte for byte):**
+
+| Artifact | Fresh sha256 (2026-11-29) | Published hash | |
+|---|---|---|---|
+| `solution.ndjson.zst` (7,699,933,588 B) | `61a8938ad5f5e57397c1c0e3b954916af546d9004ade01c3555744a681b05381` | identical (Sutherland page) | MATCH |
+| `solution.ndjson` (61,570,595,788 B, `zstd -d --long=30`) | `5ea74b912147c5c93cc2b6d70cc727cf908df2f62ac6a20480a3fa02f6be244e` | identical (Sutherland page) | MATCH |
+| `challenge.ndjson` (350,862,311 B unpacked, `zstd -d --long=27`) | `bd484ac9886a96f26b1d9a7a59ebd45b7a70d102c015d4f31f9302bbdd6ab2b9` | identical (Sutherland page) | MATCH |
+
+The bytes on the wire on 2026-11-29 are exactly the bytes that passed
+Sutherland's full gauntlet (the sandboxed rebuild reproduces this exact
+export; the kernels below check this exact export).
+
+**Step 3 — statement anchor (T1, local):** the statement proved is
+Mathlib's own vetted definition, present verbatim in this worktree's
+pinned Mathlib v4.33.1 (`0df444a3`),
+`.lake/packages/mathlib/Mathlib/NumberTheory/LSeries/RiemannZeta.lean:185`:
+
+```lean
+def RiemannHypothesis : Prop :=
+  ∀ (s : ℂ) (_ : riemannZeta s = 0) (_ : ¬∃ n : ℕ, s = -2 * (n + 1)) (_ : s ≠ 1), s.re = 1 / 2
+```
+
+i.e. the Riemann Hypothesis: every zero of ζ other than the trivial
+zeros −2, −4, −6, … has real part 1/2. The (hash-matched) challenge
+export carries `theorem riemannHypothesis : RiemannHypothesis` among its
+five statements, importing only Mathlib.
+
+**Step 3b — direct inspection of the (hash-matched) challenge bytes
+(2026-11-29):** the export header names the exporter lean4export 3.1.0
+on Lean `819816b2e0a3bf405af45ae5c7af2491d8f5bee6` v4.33.1 (matching
+the published provenance). The string pool of `challenge.ndjson`
+contains exactly the five theorem names —
+`riemannHypothesis`, `riemannZeta_eq_zero_re`,
+`LFunction_ne_zero_of_half_lt_re`, `LFunction_eq_zero_re`,
+`LFunction_eq_zero_re_of_isPrimitive` — each once, plus `sorryAx` (the
+sorry backing the five `sorry` proofs). What con-leche justified is
+precisely this file.
+
+**Step 4 — independent kernel runs (2026-11-29, this machine, 32 cores,
+124 GiB RAM):**
+
+- **con-leche `--compare` — PASS.** Built fresh from
+  `github.com/leanprover/con-leche` branch `compare` at `5dc36dc1` —
+  the *same revision* Sutherland used — with Lean v4.36.0 (581 jobs,
+  clean). Run: `con-leche --compare challenge.ndjson solution.ndjson`
+  (10 min 43 s, peak RSS 44.73 GiB, exit 0):
+
+  > con-leche: accepted 51692 declarations, 5 axioms justified by the
+  > solution solution.ndjson (1468418 declarations accepted) (--verified)
+  > con-leche: theorem **riemannHypothesis** justified by the solution
+  > con-leche: theorem riemannZeta_eq_zero_re justified by the solution
+  > con-leche: theorem LFunction_ne_zero_of_half_lt_re justified by the
+  > solution
+  > con-leche: theorem LFunction_eq_zero_re justified by the solution
+  > con-leche: theorem LFunction_eq_zero_re_of_isPrimitive justified by
+  > the solution
+
+  con-leche is an external Lean checker *proven in Lean to be
+  consistent* (it cannot accept a proof of False). Declaration counts
+  (1,468,418 solution / 51,692 challenge) exactly reproduce
+  Sutherland's record.
+
+- **nanoda (second independent Rust kernel):** PASS on this machine
+  2026-11-26 (1,484,733 declarations, exit 0; §6). The export bytes it
+  checked are byte-identical to the ones hash-verified above today, so
+  that PASS applies to today's bytes. A fresh 2026-11-29 run (nanoda_lib
+  v0.4.32 built from source at `0da9f98`, single-threaded, full
+  export) was still running at the time of writing; its log persists at
+  `~/rh-verification/nanoda-2026-11-29.log`.
+
+**Conclusion (2026-11-29):** the solved state is re-established on this
+machine with fresh evidence: the published bytes are unchanged (three
+hashes re-matched today), the statement is Mathlib's own definition
+verbatim in this worktree's pinned Mathlib, and the Riemann Hypothesis —
+with the four companion theorems — is justified by the solution, freshly
+confirmed today by the consistency-proven independent kernel con-leche
+(same revision as the published verification).

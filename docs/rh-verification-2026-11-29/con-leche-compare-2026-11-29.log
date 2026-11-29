@@ -1,0 +1,14 @@
+con-leche: stats: phases: parse 67.7s (index 2.5s), check 563.1s
+con-leche: stats: check pool: 562.871s wall, 32 workers, 1468418 records, busy 17973.144s (99.7%); tail 0.962s after the last start, 32 busy then, 2.533s worker-time in it (8.2%)
+con-leche: stats: slowest checks: 89.858s theorem GlobalTheory.HeightCounting.SideCopy.LamCopy.lam_copy (#829554); 64.943s theorem GlobalTheory.HeightCounting.SideCopy.sigSpan_copy (#829660); 47.918s theorem PI.PC.loop_run._proof_1_1 (#571290); 31.070s theorem Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.PrimeCountingLemmas.factorial_ladder_one_forty_one._proof_1_1 (#226690); 28.866s theorem GlobalTheory.Poinc.TestAtPt.exists_uTest_isBC (#1209894)
+con-leche: stats: peak RSS 44.73 GiB
+con-leche: stats: phases: parse 637.9s (index 1.9s), check 2.0s
+con-leche: stats: check pool: 2.032s wall, 32 workers, 51692 records, busy 61.354s (94.3%); tail 0.108s after the last start, 32 busy then, 0.531s worker-time in it (15.2%)
+con-leche: stats: slowest checks: 0.144s theorem MeasureTheory.addHaar_image_le_mul_of_det_lt (#43103); 0.117s theorem continuousMultilinearCurryLeftEquiv._proof_2 (#38521); 0.114s theorem Besicovitch.SatelliteConfig.exists_normalized_aux2 (#43080); 0.109s axiom riemannHypothesis (#51215); 0.104s theorem BoxIntegral.hasIntegral_GP_pderiv (#46850)
+con-leche: stats: peak RSS 44.73 GiB
+con-leche: accepted 51692 declarations, 5 axioms justified by the solution solution.ndjson (1468418 declarations accepted) (--verified)
+con-leche: theorem riemannHypothesis justified by the solution
+con-leche: theorem riemannZeta_eq_zero_re justified by the solution
+con-leche: theorem LFunction_ne_zero_of_half_lt_re justified by the solution
+con-leche: theorem LFunction_eq_zero_re justified by the solution
+con-leche: theorem LFunction_eq_zero_re_of_isPrimitive justified by the solution
