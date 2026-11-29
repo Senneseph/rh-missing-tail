@@ -113,32 +113,84 @@ replayable chains, `needs_info` instead of fabricated values); the LLM
 backend is a surface (classify in confirm mode, phrase only).
 
 The LLM seam runs on **local Ollama** (no hosted APIs — the standing
-privacy rule), model from `OLLAMA_MODEL`. On this box (2026-12-02):
+privacy rule), model from `OLLAMA_MODEL`. Verified operational config
+(2026-12-02, end-to-end round-trips confirmed):
 
-- **Hardware**: 32-core CPU, 124 GiB RAM, no GPU. Inference is
-  CPU-side (ggml/llamacpp runners).
-- **Ollama models present**: `qwen3.8:27b` (dense 27B Q4_K_M, 17.7 GB,
-  256k ctx, vision+thinking) and `qwen3.6:35b-a3b-mtp-q8_0` (MoE 35.5B
-  total / **~3B active** Q8_0, 38.7 GB, 256k ctx) — the A3B is the
-  fast lane on CPU; the 27B dense is the deep-reasoning lane.
-- **Temporary hardware boosts** (suggestion lane): the 35B-A3B MoE fits
-  comfortably in RAM with room for parallel `lake build` (32 cores) —
-  dense reasoning and code reference can run concurrently. For
-  compute-heavy Lean work the H1 fleet (5900X secondary box, per
-  `docs/H1-FLEET-RUNBOOK.md`) remains the boost target; a GPU box would
-  move the 27B dense from ~minutes to seconds per turn, but is not
-  required for the reference workflow, which is pack-first.
+```bash
+OLLAMA_ENDPOINT=http://localhost:11434/v1 \
+OLLAMA_MODEL=qwen3.8:27b \
+  ~/Projects/kainos-logos/.venv/bin/kainos tutor serve --backend ollama
+```
+
+(`tutor serve` flags: `--backend {none,ollama}`; default persist dir
+`tutor-live/`; local-only bind 127.0.0.1:8321. The owner's stale
+`~/Projects/kainos-logos/.env` points at a LAN box (192.168.1.65) that
+is offline and a model name that exists nowhere — the env above is the
+live one; `.env` is user-managed and was not touched.)
+
+Verified behavior with the backend attached (qwen3.8:27b, newest model
+available — the accuracy lane): teach `after 3 comes 4` → warm LLM-phrased
+ack; drill `what comes after 3?` → `That is 4.` (CODEX-derived, replayable
+— the memory works); `what comes after 7?` → honest "i don't know" (never
+a fabricated value). The grounding split holds: content is CODEX-derived,
+the LLM classifies (confirm mode — must agree with the frozen grammar) and
+phrases (surface only).
+
+### Hardware reality (measured, 2026-12-02)
+
+- **This box is a Strix Halo APU**: 32-core Zen5 + **AMD Radeon 8050S/
+  8060S iGPU** (lspci; Ollama runs the models on it — 100% GPU in
+  `ollama ps`), 124 GiB shared RAM. Ollama 0.40.16, llamacpp runner.
+- **Models**: `qwen3.8:27b` (dense 27B Q4_K_M, 19 GB, 256k ctx,
+  vision+thinking) and `qwen3.6:35b-a3b-mtp-q8_0` (MoE 35.5B total / ~3B
+  active, Q8_0, 37 GB, 256k ctx). The 27B generates in ~2 s/turn once
+  resident.
+- **The two-model trap (measured failure)**: with BOTH models resident at
+  once (18.2 GB + 37.3 GB = 55.4 GB on the iGPU) the runners corrupt on
+  model-swap — requests fail with `unexpected EOF` for minutes at a time
+  (reproduced 12/12 in the crash window). **Rule: keep one model resident
+  for the LLM lane**; single-model 27B measured stable 15/15. Ollama
+  unloads idle models after ~5 min (`keep_alive: 0` forces it), so the
+  practical rule is: don't interleave the two models, and after switching
+  lanes expect a ~1 s reload, not a crash.
+- **The constrained-JSON defect (measured + fixed)**: the Ollama
+  runner's `format: "json"` decode path corrupts short natural-language
+  prompts — the model emits *hosted-API error envelopes as JSON* (Anthropic
+  usage-policy / safety-precheck bodies) instead of the requested text.
+  The tutor's surface-only phrasing call now requests unconstrained prose
+  (`fmt=None`; platform commit `0c16c00`); classify/parse keep JSON
+  discipline. If a future LLM lane sees `usage_policy_violation`-style
+  content out of a LOCAL model, this is the bug — the error text is
+  model-generated, not a server response.
+- **Temporary hardware boosts** (suggestion lane, updated): the single
+  27B resident + 32-core `lake build` coexist comfortably today (97 GiB
+  used at peak with the model loaded, 27 GiB headroom). Dense-reasoning
+  bursts can pin the model with `keep_alive` while a build runs. For the
+  heavy compute (H1 fill, CE census lanes) the 5900X secondary box
+  (`docs/H1-FLEET-RUNBOOK.md`) remains the boost target; a discrete-GPU
+  box would move 27B turns from ~2 s to ~0.2 s and would let both models
+  coexist, but is **not required** — the pack-first reference workflow
+  (kl-lookup) is the accuracy workhorse and needs no model at all.
 
 Environment (venv): the platform is installed at
-`~/Projects/kainos-logos/.venv` (built from a clean copy — the in-tree
-`src/kainos.egg-info` is root-owned and blocks in-tree builds):
+`~/Projects/kainos-logos/.venv` (editable install from a stable copy at
+`~/.local/share/kainos-install` — the in-tree `src/kainos.egg-info` is
+root-owned and blocks in-tree builds). **When editing platform source in
+`~/Projects/kainos-logos/src`, sync the changed files into
+`~/.local/share/kainos-install/src/...`** (the venv resolves there),
+or re-copy the whole tree and `pip install -e` again:
 
 ```bash
 ~/Projects/kainos-logos/.venv/bin/kainos --help
 export KAINOS_TRAINING_HOME=~/Projects/mod-kl/mathematics   # e6 chain
-export OLLAMA_MODEL=qwen3.6:35b-a3b-mtp-q8_0               # LLM seam
-~/Projects/kainos-logos/.venv/bin/kainos tutor serve       # :8321
+# LLM lane (verified operational, see Hardware reality above):
+export OLLAMA_ENDPOINT=http://localhost:11434/v1
+export OLLAMA_MODEL=qwen3.8:27b
+~/Projects/kainos-logos/.venv/bin/kainos tutor serve --backend ollama   # :8321
 ```
+
+Test subset that runs in this minimal venv (no torch — the training
+lane needs the pinned image): `pytest tests/ -q --ignore=tests/llm/test_model_a.py --ignore=tests/llm/test_train.py` — 1369 passed locally; 7 failures are pre-existing env gaps (legal-doom checkout / optional modules; identical at pristine HEAD).
 
 ## What is NOT here yet (next-step lane)
 
