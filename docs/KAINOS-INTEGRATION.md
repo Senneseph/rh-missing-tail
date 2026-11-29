@@ -192,6 +192,52 @@ export OLLAMA_MODEL=qwen3.8:27b
 Test subset that runs in this minimal venv (no torch — the training
 lane needs the pinned image): `pytest tests/ -q --ignore=tests/llm/test_model_a.py --ignore=tests/llm/test_train.py` — 1369 passed locally; 7 failures are pre-existing env gaps (legal-doom checkout / optional modules; identical at pristine HEAD).
 
+## Usage log (how the packs guide the RH program)
+
+### 2026-12-03 — Phase 1 increment 3a: `OnlineZetaPole.lean` green (commit 29f7477)
+
+First RH increment produced **under** the packed reference discipline
+(resolve, then write). Every Mathlib name used in the module was either
+`kl-lookup`-resolved or grep-verified in the pinned tree before being
+written; every risky proof fragment was greened in a standalone probe
+first, then spliced. The build went from 72 errors to 0 with **zero
+reliance on T3** for any name or signature.
+
+Pin-specific ground truth earned this session (all T1, Mathlib v4.33.1):
+
+- `Tendsto.comp` whnf pathology: `exact ht.comp h6` where the limit
+  neighborhood contains a set-integral term exceeds the heartbeat budget
+  during implicit-argument synthesis (reproduced in a 27-line probe,
+  default 200000 heartbeats). Fix: bind the comp under a `have` with an
+  explicit type annotation, then `exact` the have.
+- simp normalizes `((n+1 : ℕ) : ℂ)` to `↑n + 1` (NatCast unfolds
+  definitionally + `Nat.cast_succ`), silently breaking rw/simp matching
+  against `norm_cpow_eq_rpow_re_of_pos`'s `(x : ℂ)` base pattern.
+  Keep local facts in the un-simp'd form and bridge with `rw`.
+- `eulerFiniteIdentity`'s premise is `2 ≤ M`; the (M+1)-st partial sum
+  is `∑ n ∈ Finset.range (M + 2)` — the trap is that
+  `Icc 1 (M+1) ⊄ range (M+1)` (M+1 is on the boundary).
+- Absent at this pin (do not write): `div_le_div_iff`, `add_lt`,
+  `norm_eq_zero_iff`, `congr_pair`, `dist_eq_norm`, top-level
+  `sum_union`. Present: `div_le_div_of_nonneg_right (hab) (hc) : a/c ≤ b/c`
+  (`GroupWithZero/Basic.lean:1199`), `div_le_iff₀ (hc : 0 < c)`,
+  `add_lt_add` (alias of `add_lt_add_of_lt_of_lt`), `norm_pos_iff`,
+  `norm_cpow_eq_rpow_re_of_pos {x : ℝ} (hx : 0 < x) (y : ℂ)`.
+- `add_le_add_left h c : a + c ≤ b + c` (right-added); the goal shape
+  `1 + X ≤ 1 + Y` needs `add_le_add`, not either `add_le_add_*`.
+- `norm_num` cannot prove `0 ≤ ↑M + 1` for a free `M`; `by positivity`
+  does.
+- `ring_nf` closes norm-of-ring-term equalities
+  (`‖x‖ = ‖(x-1)+1‖`) — verified by probe before use.
+
+Warning hygiene: the whole-project `lake build` is now 0 errors / 0
+warnings (fixed 2 pre-existing lints in `OnlineZeta.lean`, 1 in
+`W2SAtZeros.lean`; heartbeat options carry linter comments).
+
+NO RH CLAIM: increment scope only — the pole representation on
+`Re s > 1` + first arc nonvanishing; the N1/N2/N3 critical-strip
+assembly is untouched.
+
 ## What is NOT here yet (next-step lane)
 
 - the with/without stale-reference-rate bench axis (needs the live
