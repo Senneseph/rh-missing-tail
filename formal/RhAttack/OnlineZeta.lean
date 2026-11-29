@@ -151,7 +151,7 @@ lemma integralIoiRpowNeg (hσ : 1 < σ) (N : ℕ) (hN : 0 < N) :
 
 /-! ## 3.  The tail bound -/
 
-set_option maxHeartbeats 400000 in
+set_option maxHeartbeats 400000 in -- heavy tail-norm whnf
 /-- **Dirichlet-series tail.**  For `1 < s.re` and `0 < N`,
     `‖ζ s - Σ_{n ∈ range (N+1)} n^{-s}‖ ≤ N^{1-σ} / (σ - 1)` with
     `σ := s.re`.  (The `n = 0` term of the tsum is `0`, so the partial
@@ -233,7 +233,8 @@ theorem zetaDirichletTail {s : ℂ} (hs : 1 < s.re) (N : ℕ) (hN : 0 < N) :
       = ‖∑' (k : ℕ), f (k + N + 1)‖ := by rw [hshift]
     _ ≤ ∑' (k : ℕ), ‖f (k + N + 1)‖ := norm_tsum_le_tsum_norm hsummShift
     _ ≤ ∫ x in Ioi (N : ℝ), (x : ℝ) ^ (-σ : ℝ) := by
-      rw [show (fun k : ℕ => ‖f (k + N + 1)‖) = (fun k : ℕ => ((k + N + 1 : ℕ) : ℝ) ^ (-σ : ℝ)) from by
+      rw [show (fun k : ℕ => ‖f (k + N + 1)‖) =
+          (fun k : ℕ => ((k + N + 1 : ℕ) : ℝ) ^ (-σ : ℝ)) from by
         funext k
         simpa [show ((k + N + 1 : ℕ) : ℝ) = (k + N + 1 : ℝ) from by
           rw [Nat.cast_add, Nat.cast_add, Nat.cast_one]] using hnormShift k]
