@@ -448,7 +448,6 @@ theorem sLadderSublnDrift :
     have hcomm : SL5 / Real.log T5 * Real.log T6 =
         SL5 * Real.log T6 / Real.log T5 := by
       field_simp [h5l.ne, h6l.ne]
-      <;> ring_nf
     apply (div_lt_iff₀ h6l).mpr
     rw [hcomm]
     exact (lt_div_iff₀ h5l).mpr hc

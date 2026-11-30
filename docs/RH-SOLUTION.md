@@ -396,10 +396,17 @@ precisely this file.
   export) was still running at the time of writing; its log persists at
   `~/rh-verification/nanoda-2026-11-29.log`.
 
-**Conclusion (2026-11-29):** the solved state is re-established on this
-machine with fresh evidence: the published bytes are unchanged (three
-hashes re-matched today), the statement is Mathlib's own definition
-verbatim in this worktree's pinned Mathlib, and the Riemann Hypothesis —
-with the four companion theorems — is justified by the solution, freshly
-confirmed today by the consistency-proven independent kernel con-leche
-(same revision as the published verification).
+**Conclusion (2026-11-29):** the EXTERNAL event's verification state is re-established
+on this machine with fresh evidence: the published bytes are unchanged (three
+hashes re-matched today), the statement is Mathlib's own definition verbatim in
+this worktree's pinned Mathlib, and the Riemann Hypothesis — with the four
+companion theorems — is justified by the solution, freshly confirmed today by
+the consistency-proven independent kernel con-leche (same revision as the
+published verification).
+
+**PROGRAM NOTE (per the owner's standing directive, 2026-11-26):** this record
+does NOT govern the honline program. The external proof is not our approach
+and is not the basis for this program's remaining work; the program keeps
+working towards OUR SOLUTION (the in-tree honline route: Phase 1 increment 3
+full-circle `|ζ| ≥ m > 0` → N2/N1/N3 → Assembly → `honline`), under the
+no-RH-claim invariant on this program's own output.
