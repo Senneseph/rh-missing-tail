@@ -362,11 +362,26 @@ the entire remaining work is step 2.
   `|ζ(s)| ≥ |partial sum| − tail` separation. Module green, 0 errors
   0 warnings.
 
-  **Phase 1 increment 3 NEXT:** the explicit lower bound
-  `|ζ(s)| ≥ m > 0` on the full circle (arc by arc: `Re s > 1` via the
-  increment 2 separation with the Euler/Dirichlet partial sum, `0 <
-  Re s ≤ 1` via the Phase 2.3.2 `etaEuler_engine_bound` +
-  `(1−2^{1−s})^{−1}` normalization, `Re s < 0` via the FE transport
+  **Phase 1 increment 3 — PARTIAL (discovery 0515, commit 90f98b0):**
+  the `Re s ≥ 9/5` slice is closed by
+  `formal/RhAttack/OnlineZetaNonvanishing.lean` —
+  `zeta_norm_lower_re95 (hs : 9/5 ≤ s.re) : ‖riemannZeta s‖ ≥
+  18101/170000` plus the corollary `riemannZeta_nonzero_re95` — via a
+  direct Euler-tsum route (Mathlib `zeta_eq_tsum_one_div_nat_cpow`,
+  split at 12, certified 10-term block `≤ 7097/10000` by exact integer
+  arithmetic `m^9·a^5 ≥ b^5`, antitone real tail
+  `11^{1−σ}/(σ−1) ≤ 25/136`, reverse triangle). CORRECTION TO THE
+  RECORD: `9/5 > 1`, so this slice lies strictly RIGHT of the critical
+  line — a pure analytic estimate, NOT critical-strip territory (the
+  90f98b0 commit message's "inside the critical strip" phrasing was
+  wrong; the module header and 0515 are correct). On the disk circle it
+  covers the rightmost arc (`Re s ≥ 1.8`; the circle's `Re s` ranges
+  roughly `(−6.57, 7.57)`). REMAINING for increment 3: the arcs
+  `0 < Re s ≤ 9/5` (including the critical-line region — via the
+  Phase 2.3.2 `etaEuler_engine_bound` + `(1−2^{1−s})^{−1}`
+  normalization on `0 < Re s ≤ 1`, and the increment 2
+  Euler/Dirichlet separation on the `Re s > 1` part of that arc as
+  needed) and `Re s < 0` (FE transport
   `OnlineZetaFE.zetaFEtransport` + `cGammaBoundRe`), giving N2
   (no zero on the circle) and N1 (disk count = 1) + N3 (annulus band
   nonvanishing), then **Assembly**: `#S(T0) = 1` + orbit argument

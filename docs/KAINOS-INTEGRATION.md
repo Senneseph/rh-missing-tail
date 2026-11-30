@@ -238,6 +238,59 @@ NO RH CLAIM: increment scope only — the pole representation on
 `Re s > 1` + first arc nonvanishing; the N1/N2/N3 critical-strip
 assembly is untouched.
 
+### 2026-12-04 — Phase 1 increment 3 (9/5 slice): `OnlineZetaNonvanishing.lean` green (commit 90f98b0)
+
+Explicit quantitative nonvanishing `‖ζ s‖ ≥ 18101/170000` on
+`9/5 ≤ Re s` + `ζ s ≠ 0` corollary, Euler-tsum route, every constant
+an exact rational. All names kl-lookup/grep-verified at the pin before
+writing; the three fragile fragments (ℕ/ℝ-power chain, ℚ blockBound
+sum, per-term simpa bridge) greened in standalone probes first.
+
+Pin-specific ground truth earned this session (all T1, v4.33.1):
+
+- `norm_num` does not expand finset sums with opaque rpow summands,
+  does not expand `Ico` finsets at all, and REDUCES ℚ fractions
+  (302/10000 → 151/5000), which breaks matching against ℝ-literal
+  RHS forms. It DOES expand literal finsets and evaluates a computable
+  `ℕ → ℚ` def (incl. nested closed ifs) when passed as a simp arg:
+  `norm_num [blockBound]`. Working per-term pattern:
+  `have hc : ((a/b : ℚ) : ℝ) = (a : ℝ)/b := by norm_num` +
+  `simpa [blockBound, hc] using hK`.
+- `Rat.cast_sum` (`Data/Rat/BigOperators.lean:33`, @simp):
+  `(∑ i ∈ s, f i : ℚ) = ∑ i ∈ s, (f i : α)` — the cast-through-sum
+  bridge for ℚ→ℝ; with `Ico (2:ℕ) 12 = {2,...,11}` (ext/simp/omega)
+  + `norm_num [blockBound]` it closes the block-sum equality in three
+  lines.
+- `add_le_add_left h c : x + c ≤ y + c` (bounded term LEFT) and
+  `add_le_add_right h c : c + x ≤ c + y` (bounded term RIGHT) — both
+  take the constant `c` EXPLICITLY at this pin. (The gcongr-based
+  steps silently no-op'd: "No goals to be solved" — replaced by these
+  explicit terms.)
+- `Real.rpow_neg (hx : 0 ≤ x) (y) : x^(−y) = (x^y)⁻¹` — forward
+  rewrites `x^(−y)`; `←` rewrites `(x^y)⁻¹` (direction matters;
+  confused once when the goal was already on the `x^(−y)` side).
+- calc + ℕ-power/ℝ-power mixing: calc step elaboration silently
+  inserts exponent casts across `HPow` instances, so in-step `rw`
+  patterns can miss. Robust form: TERM-LEVEL calc — explicit `have`-
+ed equations (`Real.rpow_natCast x n : x^(n:ℝ) = x^n`,
+  `Real.rpow_mul`) + `congrArg` for the exponent rename — no `rw`
+  inside calc steps.
+- `interval_cases` needs bounds as SEPARATE hypotheses (a `∧` is not
+  consulted).
+- Linter: no empty lines inside `by` blocks (style linter, even before
+  section comments); bare goal-modifying `simp [..]` triggers the
+  flexible-simp linter but `simpa [..] using t` does not (probe-
+  verified) — the lint-clean per-term bridging form.
+
+NO RH CLAIM, with a CORRECTION to the record: `9/5 > 1` — the slice is
+strictly RIGHT of the critical line (a pure right-side analytic
+estimate), NOT inside the strip; the 90f98b0 commit message's "inside
+the critical strip" phrasing was wrong, the module header and
+0515 are correct. On the disk circle the slice covers the rightmost arc
+(`Re s ≥ 1.8`). The remaining arcs (`0 < Re s ≤ 9/5` incl. the line
+region, `Re s < 0`) are the next increment — that is where the eta/
+FE-transport engine work lives.
+
 ## What is NOT here yet (next-step lane)
 
 - the with/without stale-reference-rate bench axis (needs the live
