@@ -164,3 +164,14 @@ duplicate, `hi1e9/`, `hi3e9/`, and the four `zeros_*.txt` lists deleted there (t
 md5-verified cross-drive before deletion); repo `*.tmp-old` leftovers deleted. The
 top-level My Book `hi3e10/` (690G) is KEPT as the off-NVMe backup. My Book free space
 after: 4.9T.
+
+## Persistent mount (owner sudo, optional)
+
+For a boot-time mount instead of `udisksctl mount -b /dev/nvme1n1p1`:
+
+    sudo mkdir -p /media/jsmille/Omnicron
+    echo 'UUID=e816d96f-38e1-4a82-9cec-7f057cd54bff  /media/jsmille/Omnicron  ext4  defaults,nofail  0  2' | sudo tee -a /etc/fstab
+    sudo mount -a && df -h /media/jsmille/Omnicron
+
+(`nofail` so a missing drive never blocks boot; the udisksctl command
+keeps working either way.)
