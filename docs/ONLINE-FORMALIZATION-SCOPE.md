@@ -376,16 +376,33 @@ the entire remaining work is step 2.
   90f98b0 commit message's "inside the critical strip" phrasing was
   wrong; the module header and 0515 are correct). On the disk circle it
   covers the rightmost arc (`Re s ≥ 1.8`; the circle's `Re s` ranges
-  roughly `(−6.57, 7.57)`). REMAINING for increment 3: the arcs
+  roughly `(−6.57, 7.57)`). REMAINING for increment 3: the arc
   `0 < Re s ≤ 9/5` (including the critical-line region — via the
   Phase 2.3.2 `etaEuler_engine_bound` + `(1−2^{1−s})^{−1}`
   normalization on `0 < Re s ≤ 1`, and the increment 2
   Euler/Dirichlet separation on the `Re s > 1` part of that arc as
-  needed) and `Re s < 0` (FE transport
-  `OnlineZetaFE.zetaFEtransport` + `cGammaBoundRe`), giving N2
-  (no zero on the circle) and N1 (disk count = 1) + N3 (annulus band
-  nonvanishing), then **Assembly**: `#S(T0) = 1` + orbit argument
+  needed), giving N2 together with increment 4's left arc, then N1
+  (disk count = 1) + N3 (annulus band nonvanishing), then
+  **Assembly**: `#S(T0) = 1` + orbit argument
   (`ZetaConcrete.zetaSliceSubsingletonOnLine`) discharge `honline`.
+
+  **Phase 1 increment 4 — DONE (discovery 0516):** the LEFT arc
+  `Re s ≤ 0` of the disk circle is closed by
+  `formal/RhAttack/OnlineZetaCircleLeft.lean`: `sphere_ne_zero` (0 is
+  strictly inside), `sphere_left_arc_off_even_negative_integers` (no
+  negative even integer `-2k` lies on the circle: `k = 0` strictly
+  inside; `k ≥ 1` gives `dist ≥ sqrt((5/2)^2 + T02^2) > R` by exact
+  rational computation), and the arc theorem
+  `zeta_nonzero_circle_left (hs : s ∈ sphere C R) (hσ : s.re ≤ 0) :
+  riemannZeta s ≠ 0` — route: Mathlib `riemannZeta_one_sub` at `1−s`
+  (no need for the repo's own `OnlineZetaFE` transport here), every
+  factor nonzero (`cpow_ne_zero_iff`, `Complex.Gamma_ne_zero`,
+  `riemannZeta_ne_zero_of_one_le_re` at `(1−s).re ≥ 1`), and the cos
+  factor's zeros `1−s = 2k+1` (i.e. `s = −2k`) excluded by the
+two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
+  full tree 17454 jobs green. Circle coverage now: `Re s ≥ 9/5`
+  (increment 3) ∪ `Re s ≤ 0` (increment 4); the middle arc
+  `0 < Re s < 9/5` remains for the eta-transform engine.
 - **Phase 3 (disk count)** — after Phase 2: Jensen circular mean with a
   rigorous error band not crossing an integer, plus a bounded numerical
   sign-change assertion in `(14, 14.2)` from the Phase 2 engine.
