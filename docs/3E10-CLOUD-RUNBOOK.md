@@ -157,3 +157,10 @@ NVMe drive:
   My Book matched at head/mid/tail 1GiB md5 (`50c2bc1e…`, `c81cbae7…`,
   `dddf522c…`); post-copy size + spot-md5 recorded in
   `scripts/rh/out_move_hi3e10_to_omnicron.log`.
+
+Cleanup executed 2026-12-09 after the watcher's clean verify (out_move_completion.log:
+sizes equal, head/mid/tail md5 equal, inventory identical): My Book `scripts/rh/hi3e10`
+duplicate, `hi1e9/`, `hi3e9/`, and the four `zeros_*.txt` lists deleted there (the txt
+md5-verified cross-drive before deletion); repo `*.tmp-old` leftovers deleted. The
+top-level My Book `hi3e10/` (690G) is KEPT as the off-NVMe backup. My Book free space
+after: 4.9T.
