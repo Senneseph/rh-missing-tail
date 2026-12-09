@@ -362,3 +362,13 @@ Provenance of numbers:  live LMFDB crawl + md5 manifest
 session),  3e9 stream supervisor log (475 shards / 44 min),
 band file sizes (du),  DO/Hetzner pricing pages (fetched
 2026-09-20).
+
+---
+
+## Addendum 2026-12-09 — run directory moved
+
+The run directory `/media/jsmille/My Book/rh-missing-tail/` cited above is
+superseded:  the band data now lives at
+`/media/jsmille/Omnicron/rh-missing-tail/` (2TB NVMe, ext4; mount with
+`udisksctl mount -b /dev/nvme1n1p1`).  See 3E10-CLOUD-RUNBOOK.md
+Addendum 2026-12-09 and PROJECT_GUIDE.md "Canonical data home".

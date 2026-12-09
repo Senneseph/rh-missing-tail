@@ -45,7 +45,7 @@ import struct
 import sys
 import time
 
-BAND = ('/media/jsmille/My Book/rh-missing-tail/hi3e10/'
+BAND = ('/media/jsmille/Omnicron/rh-missing-tail/hi3e10/'
         'zeros_2999e6_to_30000e6.f64')
 OLD_END = 2999245999.862950
 FRONTIER_N = 9061794704
@@ -268,7 +268,7 @@ def main():
     global LOG
     if len(sys.argv) > 1 and sys.argv[1] == 'selftest':
         return selftest()
-    LOG = ('/media/jsmille/My Book/rh-missing-tail/hi3e10/'
+    LOG = ('/media/jsmille/Omnicron/rh-missing-tail/hi3e10/'
            'epsilon-sweep.log')
     sweep(BAND, FRONTIER_N, OLD_END, TARGET, 'band3e10')
     return 0

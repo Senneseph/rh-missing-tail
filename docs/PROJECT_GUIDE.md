@@ -111,6 +111,20 @@ The measurement engines read the bands from the `hi1e9/`, `hi3e9/`,
 `hi3e10/` subdirectories of `scripts/rh/` — those directories are empty
 in git by design (the data is fetched, never committed).
 
+**Canonical data home (2026-12-09):** the big band data now lives on the
+2TB NVMe drive mounted at `/media/jsmille/Omnicron` (ext4, label
+"Omnicron", UUID `e816d96f-38e1-4a82-9cec-7f057cd54bff`) under
+`rh-missing-tail/`.  In `scripts/rh/`, the directories `hi1e9/`, `hi3e9/`,
+`hi3e10/` and `lshards/` are symlinks into that drive, so every script
+path (`R_H/scripts/rh/...`, `HERE/hi3e10/...`, relative) resolves
+unchanged.  If the drive is not mounted, run
+`udisksctl mount -b /dev/nvme1n1p1` (mounts at `/media/jsmille/Omnicron`).
+The symlink swap is automated by `scripts/rh/watch_and_swap.sh` (verify-then-
+swap; audit trail in `scripts/rh/out_move_completion.log`).  The old external-HDD lane
+`/media/jsmille/My Book/rh-missing-tail/` was
+the interim home (2026-09-23 → 2026-12-09); its copies were verified and
+the redundant duplicates removed.
+
 ---
 
 ## 4. Downloading the data

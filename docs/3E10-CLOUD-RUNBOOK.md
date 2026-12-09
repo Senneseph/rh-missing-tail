@@ -137,3 +137,23 @@ The companion script is `scripts/rh/day035_3e10_stream.sh`
 -  Decoder Nt0 mismatch (seam assert)  → FATAL by design:  the
     count chain broke;  do NOT resume past it without an audit
     (the 3e9 run's lesson:  seam audit is the load-bearing wall).
+
+---
+
+## Addendum 2026-12-09 — data relocated to the 2TB NVMe ("Omnicron")
+
+The finished band `hi3e10/zeros_2999e6_to_30000e6.f64` (690G, 740,623,021,712
+bytes) plus `hi1e9/`, `hi3e9/`, `lshards/`, and the `zeros_T1e7` text lists
+were moved from `/media/jsmille/My Book/rh-missing-tail/` to the new 2TB
+NVMe drive:
+
+- Mount: `udisksctl mount -b /dev/nvme1n1p1` → `/media/jsmille/Omnicron`
+  (ext4, label "Omnicron", UUID `e816d96f-38e1-4a82-9cec-7f057cd54bff`).
+- Canonical path: `/media/jsmille/Omnicron/rh-missing-tail/hi3e10/`.
+- `scripts/rh/hi3e10` is now a symlink to that directory (and
+  `hi3e10.hdd-symlink` was re-pointed), so all engine paths resolve
+  unchanged.  `day036_epsilon_sweep.py`'s hardcoded paths were updated.
+- Verification before deletion of duplicates: the two interim copies on
+  My Book matched at head/mid/tail 1GiB md5 (`50c2bc1e…`, `c81cbae7…`,
+  `dddf522c…`); post-copy size + spot-md5 recorded in
+  `scripts/rh/out_move_hi3e10_to_omnicron.log`.
