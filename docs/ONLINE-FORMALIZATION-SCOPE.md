@@ -430,6 +430,31 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
   `norm_le_two_thousand_one : ‖s‖ ≤ 2001/2000` on the band. Module green,
   0 errors 0 warnings; full tree 17454 jobs green. NO RH CLAIM: a pure
   analytic estimate for `‖Γ s‖` on a compact band.
+
+  **Phase 1 increment 5b — DONE (discovery 0518):** ζ nonvanishing on the lower
+  band, the first concrete piece of the middle arc `0 < Re s < 9/5`.
+  `formal/RhAttack/OnlineZetaBandNonzero.lean` proves `zeta_nonzero_band (hs :
+  0 < s.re) (hσ : s.re ≤ 1) (ht : |s.im| ≤ 3/100) (hden : 1 - (2:ℂ)^(1-s) ≠ 0)
+  : riemannZeta s ≠ 0` via the Euler-transformed eta engine at **K = 3**
+  (`OnlineZetaEta6.etaEuler_engine_bound`) plus the increment-5a Gamma bound.
+  **Why K = 3 (not the K = 1 of the design note):** the K-term separation needs
+  `‖etaEuler s K‖ > 2^{-K}(1/(σ+K)+e^{-1})/‖Γ s‖`; at K = 1 this demands `‖Γ s
+  ‖ > 1/(σ+1)+e^{-1} ∈ (0.87,1.37)`, beyond the proved `‖Γ s‖ > 2/5`, but at
+  K = 3 the explicit `etaEuler s 3 = 7/8 − (1/2)/2^s + (1/8)/3^s` gives `‖etaEuler
+  s 3‖ ≥ 1/4` (reverse triangle, `|2^{-s}| = 2^{-σ} ≤ 1`, `|3^{-s}| ≤ 1`), so
+  the separation only needs `‖Γ s‖ > (1/2)(1/3+e^{-1}) = 0.3506 < 2/5`, i.e.
+  `e > 15/7`. **Route:** (1) `etaEuler_three` evaluates the K = 3 partial sum
+  (`simp [etaEuler, deltaEta, Finset.sum_range_succ]; ring`); (2)
+  `etaEuler_three_norm_ge : ‖etaEuler s 3‖ ≥ 1/4` via
+  `Complex.norm_cpow_eq_rpow_re_of_pos` (`‖(2:ℂ)^s‖ = 2^σ`) + `div_le_self`;
+  (3) by contradiction, clear the positive denominator `‖1−2^{1−s}‖·‖Γ s‖`
+  (`field_simp`) to force `‖Γ s‖ ≤ (1/2)(1/(σ+3)+e^{-1})`, contradicting `‖Γ s
+  ‖ > 2/5` via `band_sep` and `exp_neg_one_lt : e^{-1} < 7/15` (from
+  `Real.exp_one_gt_d9`). Module green, 0 errors 0 warnings; full tree 17454
+  jobs green; `#print axioms` = `[propext, Classical.choice, Quot.sound]`. NO
+  RH CLAIM: a pure arc-wise nonvanishing estimate. The middle arc's remaining
+  piece is the UPPER band (`Im s ≈ 14.15…14.168`, where `‖Γ s‖ ≈ 5e−10`), which
+  forces a larger K — the Phase 3 numerical-certification core.
 - **Phase 3 (disk count)** — after Phase 2: Jensen circular mean with a
   rigorous error band not crossing an integer, plus a bounded numerical
   sign-change assertion in `(14, 14.2)` from the Phase 2 engine.
