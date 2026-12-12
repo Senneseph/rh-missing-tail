@@ -403,6 +403,33 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
   full tree 17454 jobs green. Circle coverage now: `Re s ≥ 9/5`
   (increment 3) ∪ `Re s ≤ 0` (increment 4); the middle arc
   `0 < Re s < 9/5` remains for the eta-transform engine.
+
+  **Phase 1 increment 5a — DONE (discovery 0517):** the explicit Gamma
+  lower bound on the band, a prerequisite for making the eta-engine
+  error term's `1/‖Γ s‖` factor explicit on the arc `0 < Re s ≤ 1`.
+  `formal/RhAttack/OnlineZetaGammaLower.lean` proves
+  `norm_Gamma_lower_band (hσ0 : 0 < s.re) (hσ1 : s.re ≤ 1)
+  (ht : |s.im| ≤ 3/100) : ‖Complex.Gamma s‖ > 2/5` in three parts:
+  **(A)** `real_Gamma_ge_seven_twelfths : Real.Gamma a ≥ 7/12` for
+  `1 ≤ a ≤ 2`, via `Real.Gamma_eq_integral` split over `(0,1] ∪ (1,∞)`
+  — on `(0,1]` the cubic alternating bound `exp(-t) ≥ 1 − t + t²/2 − t³/6`
+  (from `R s = (1−s+s²/2−s³/6)·exp s`, `R' = −s³ exp s/6 ≤ 0`, `R 0 = 1`,
+  antitone on `[0,t]`) gives `∫ ≥ 1/4`; on `(1,∞)`, `t^(a−1) ≥ 1` so
+  `∫ ≥ exp(−1) ≥ 1/3`. **(B)** `norm_Gamma_add_it_sub_real_Gamma_le :
+  ‖Γ((σ+1)+it) − Γ(σ+1)‖ ≤ 9/50` for `0 < σ ≤ 1`, `|t| ≤ 3/100`, from the
+  integral difference `∫₀^∞ e^{-x} x^σ (x^{it} − 1) dx` (local
+  `setIntegral_sub_Ioi` + `Complex.cpow_add`) with `‖x^{it} − 1‖ ≤
+  |t·log x|`, split at 1: on `(0,1]`, `−log x ≤ 2 x^{−1/2}` majorizes the
+  integrand by `|t|·2 x^{σ−1/2}` whose integral is `≤ 4|t|` (`integral_rpow`);
+  on `(1,∞)`, `x^σ log x ≤ x²` and `∫ x² e^{-x} = Γ 3 = 2` give `≤ 2|t|`;
+  total `6|t| ≤ 9/50`. The norm integrand's integrability is free (the
+  product integrand is the difference of the two Gamma integrands, so
+  `Integrable.norm` + `IntegrableOn.mono_set` supply it). **(C)** the
+  recurrence `Γ(s+1) = s Γ(s)` (`Complex.Gamma_add_one`) gives `‖Γ s‖ ≥
+  (7/12 − 9/50)/‖s‖ = (121/300)/‖s‖ ≥ (121/300)/(2001/2000) > 2/5`, using
+  `norm_le_two_thousand_one : ‖s‖ ≤ 2001/2000` on the band. Module green,
+  0 errors 0 warnings; full tree 17454 jobs green. NO RH CLAIM: a pure
+  analytic estimate for `‖Γ s‖` on a compact band.
 - **Phase 3 (disk count)** — after Phase 2: Jensen circular mean with a
   rigorous error band not crossing an integer, plus a bounded numerical
   sign-change assertion in `(14, 14.2)` from the Phase 2 engine.
