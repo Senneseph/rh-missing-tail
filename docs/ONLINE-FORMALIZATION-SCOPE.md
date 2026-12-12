@@ -481,6 +481,32 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
   Quot.sound]`. NO RH CLAIM: a pure analytic separation criterion. (Pre-existing
   unused-tactic warnings in the unmodified `OnlineZetaEta6.lean`/`W2SAtZeros.lean`
   are repo-wide and deferred to a dedicated hygiene pass.)
+
+  **Phase 1 increment 5d — DONE (discovery 0520):** the Gamma lower bound on the
+  UPPER band — first of the two side-conditions the separation template needs
+  there. `formal/RhAttack/OnlineZetaGammaUpperBand.lean` proves
+  `norm_Gamma_upper_band : 0 < s.re → s.re ≤ 1 → 1414/100 ≤ s.im → s.im ≤ 709/50
+  → ‖Complex.Gamma s‖ > 41/10^15` (the box `[14.14, 14.18]` contains the true
+  band `[14.150025, 14.167658]` with ≥ 0.01 clearance per side). **Route:**
+  Euler reflection `Complex.Gamma_mul_Gamma_one_sub` gives
+  `‖Γ s‖·‖Γ(1−s)‖·‖sin(π s)‖ = π`; a 14-step recurrence bounds
+  `‖Γ(1−s)‖ ≤ 14!/(1414/100)^14` (via `cGammaLeRealGammaRe`,
+  `Real.convexOn_Gamma`, `Real.Gamma_nat_eq_factorial`); the sine bound
+  `‖sin(π s)‖ ≤ (2.7182818286^44·(867/500)+1)/2` comes from the definition of
+  `Complex.sin`, `Real.pi_lt_d4`, `Real.exp_one_lt_d9`, and the exact 20th-power
+  certificate `e^{11/20} < 867/500` (i.e. `(e^1)^{11} = 59874.14… < 60392.34… =
+  (867/500)^{20}`); combination plus a `norm_num` comparison on exact rationals
+  (independently verified with Python `Fraction` arithmetic; final margin 0.75%).
+  The true min of `‖Γ‖` on the band is ≈ 1.48e−10, so the proved bound leaves a
+  >3000× margin against the truth. **K-SHIFT:** with the proved Gamma bound the
+  0519 K=40 plan is unachievable (it would need `‖etaEuler s 40‖ > 8.7`, while
+  the true value is ≈ 0.0635; a sharper Weierstrass-product Gamma bound ≥ 5.7e−12
+  would be required and is not attempted). At **K=50** with `‖etaEuler s 50‖ ≥
+  1/100` the separation closes: `2^50·(1/100)·4.1e−14 ≈ 0.4616 > 1/50 + e^{−1} ≈
+  0.38788` (19% margin) — and the larger K *loosens* the etaEuler certification
+  precision needed (~2 digits instead of 3). Module green, 0 errors 0 warnings;
+  full tree 17454 jobs green; `#print axioms` = `[propext, Classical.choice,
+  Quot.sound]`. NO RH CLAIM: a pure Gamma estimate on a compact band.
 - **Phase 3 (disk count)** — after Phase 2: Jensen circular mean with a
   rigorous error band not crossing an integer, plus a bounded numerical
   sign-change assertion in `(14, 14.2)` from the Phase 2 engine.
