@@ -507,6 +507,27 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
   precision needed (~2 digits instead of 3). Module green, 0 errors 0 warnings;
   full tree 17454 jobs green; `#print axioms` = `[propext, Classical.choice,
   Quot.sound]`. NO RH CLAIM: a pure Gamma estimate on a compact band.
+
+  **Phase 1 increment 5e (part 1) — DONE (discovery 0521):** the binomial
+  (collapsed-Euler) form of `etaEuler` — the structural key to the upper-band
+  etaEuler lower bound. `formal/RhAttack/OnlineZetaEtaUpperBand.lean` proves
+  `etaEuler_eq_sum_binom : etaEuler s K = ∑_{j<K} (−1)^j·c_j(K)·(j+1)^{−s}`
+  with `c_j(K) = ∑_{k=j}^{K−1} C(k,j)·2^{−(k+1)} ∈ [0,1]` (exact dyadic
+  rationals, `etaBinomCoeff`), plus the re/im decomposition `cpow_neg_re/im`.
+  **Why:** the raw `deltaEta` double sum has 2^K-scale alternating binomials
+  (hopeless to certify at K=50); the collapsed form has O(1) coefficients —
+  certification needs ~4 digits per term instead of ~17. Numerical study
+  (mpmath): identity verified to 2.7e−50; min `‖etaEuler s 50‖` = 0.062 on the
+  true band (6.2× margin over 1/100); eight σ-slices of `[14.15,14.17]×[0,1]`
+  on each of which `Re` or `Im` is sign-definite with magnitude ≥ 1/50
+  (critical slice σ ∈ [0.45,0.55]: `im ≥ 0.0209`); the separation closes at
+  K=50 on exact rationals: `2^50·(1/100)·41/10^15 = 0.4616 > 0.3879 =
+  1/50+e^{−1}` (19% margin). Module green, 0 errors 0 warnings; full tree
+  17454 jobs green; `#print axioms` = `[propext, Classical.choice,
+  Quot.sound]`. **Part 2 in progress:** the numeric certificate (certified
+  prime-log bounds + Taylor/range-reduction cos/sin intervals + slice assembly
+  + instantiation of the separation template at K=50). NO RH CLAIM: an
+  algebraic re-association of a finite sum.
 - **Phase 3 (disk count)** — after Phase 2: Jensen circular mean with a
   rigorous error band not crossing an integer, plus a bounded numerical
   sign-change assertion in `(14, 14.2)` from the Phase 2 engine.
