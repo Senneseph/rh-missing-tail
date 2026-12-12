@@ -455,6 +455,32 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
   RH CLAIM: a pure arc-wise nonvanishing estimate. The middle arc's remaining
   piece is the UPPER band (`Im s ≈ 14.15…14.168`, where `‖Γ s‖ ≈ 5e−10`), which
   forces a larger K — the Phase 3 numerical-certification core.
+
+  **Phase 1 increment 5c — DONE (discovery 0519):** the reusable eta-engine
+  separation template — the analytic core turning the eta engine into a
+  nonvanishing criterion for ANY truncation order `K`.
+  `formal/RhAttack/OnlineZetaEtaSeparation.lean` proves
+  `zeta_nonzero_of_eta_separation` (multiplicative: `0 < s.re → s.re ≤ 1 →
+  1 − 2^{1−s} ≠ 0 → (2:ℝ)^K * ‖etaEuler s K‖ * ‖Γ s‖ > 1/(s.re + K) + e^{-1} →
+  riemannZeta s ≠ 0`) and the divisive variant
+  `zeta_nonzero_of_eta_separation_div`. **Route:** set `ζ s = 0` in
+  `etaEuler_engine_bound`, clear the positive denominators `‖1−2^{1−s}‖·‖Γ s‖`
+  (`field_simp`), multiply by `2^K` cancelling `2^K·(1/2)^K = 1` (`mul_pow`),
+  contradicting the separation hypothesis. **Why:** the middle arc
+  `{0 < Re s ≤ 1} ∩ circle` splits into the lower band (`|Im s| ≤ 3/100`, closed
+  by 5b at K=3) and the UPPER band (`Im s ≈ 14.150…14.1676`, just above the first
+  critical-line zero `14.1347251417` — the design note's `14.1746` figure is
+  wrong); there `‖Γ s‖` is tiny (min ≈ 1.49e−10), so K=3 fails. Numerical study
+  (mpmath): the separation margin is negative at K=30 (−1.07), first positive at
+  K=34 (+0.019), comfortable at K=40 (+0.061), saturating at `|η s| ≈ 0.062`; so
+  the upper band instantiates this template at **K=40**, reducing to two numeric
+  side-conditions (a Gamma lower bound at height ≈14 — a Stirling-type local-lemma
+  project, since Mathlib's Stirling is for `n!` only — plus a stable certification
+  of `‖etaEuler s 40‖ ≥ c_E` on the band). Module green, 0 errors 0 warnings; full
+  tree 17454 jobs green; `#print axioms` = `[propext, Classical.choice,
+  Quot.sound]`. NO RH CLAIM: a pure analytic separation criterion. (Pre-existing
+  unused-tactic warnings in the unmodified `OnlineZetaEta6.lean`/`W2SAtZeros.lean`
+  are repo-wide and deferred to a dedicated hygiene pass.)
 - **Phase 3 (disk count)** — after Phase 2: Jensen circular mean with a
   rigorous error band not crossing an integer, plus a bounded numerical
   sign-change assertion in `(14, 14.2)` from the Phase 2 engine.
