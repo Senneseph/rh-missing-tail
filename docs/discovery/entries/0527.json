@@ -1,0 +1,25 @@
+{
+ "id": "0527",
+ "ts": "2026-12-13T21:05:00Z",
+ "kind": "discovery",
+ "status": "active",
+ "lane": "honline program — Phase 3 N1 / J1c (left half-disk nonvanishing), produced UNDER the kainos-logos packed-reference discipline",
+ "unit": 222,
+ "no_rh_claim": true,
+ "title": "0527: OnlineZetaAnnulus GREEN — zeta_nonzero_left_disk: the whole left half-disk {z | Re z ≤ 0, ‖z − C‖ < R} is zero-free; the functional-equation route of increment 4 used sphere membership ONLY to exclude the trivial zeros s = −2k, and inside the disk those are excluded by the distance computation ‖−2k − C‖ ≥ sqrt(562349/10000) > 71/10 > R (k ≥ 1) plus ζ(0) = −1/2 ≠ 0 — the first piece of the N1 Jensen annulus plan (J1c) — NO RH CLAIM",
+ "facts": [
+  "RESULT: new module formal/RhAttack/OnlineZetaAnnulus.lean (namespace OnlineZetaAnnulus) green — targeted build 8708 jobs, 0 errors / 0 warnings / 0 sorry/admit/axiom; full lake build green. Theorems: norm_sq_neg_two_mul_sub_C (k : ℤ) (hk : 1 ≤ k) : 562349/10000 ≤ ‖-(2*(k:ℂ)) - C‖^2; triv_zero_dist (k : ℤ) (hk : 1 ≤ k) : R < ‖-(2*(k:ℂ)) - C‖; and the main theorem zeta_nonzero_left_disk {z : ℂ} (hσ : z.re ≤ 0) (hz : ‖z - C‖ < R) : riemannZeta z ≠ 0.",
+  "ROUTE: for z = 0 use Mathlib riemannZeta_zero (ζ 0 = −1/2, RiemannZeta.lean:151) + norm_num. For z ≠ 0 with z.re ≤ 0: Mathlib riemannZeta_one_sub at w = 1 − z (hypotheses: ∀ n : ℕ, w ≠ −n from w.re ≥ 1 > 0, and w ≠ 1 from z ≠ 0) gives ζ(z) = 2·(2π)^{-(1-z)}·Γ(1-z)·cos(π(1-z)/2)·ζ(1-z); every factor is nonzero — cpow via Complex.cpow_ne_zero_iff, Γ via Complex.Gamma_ne_zero, ζ(1-z) via riemannZeta_ne_zero_of_one_le_re at (1-z).re ≥ 1, and cos via Complex.cos_eq_zero_iff (θ = 0 ↔ ∃ k : ℤ, θ = (2k+1)·π/2, Complex/Trigonometric/Complex.lean:33) forcing z = −2k: k = 0 contradicts z ≠ 0, k ≥ 1 contradicts hz via triv_zero_dist (‖−2k−C‖² = (2k+1/2)² + T02² ≥ 562349/10000 > (71/10)² > R²).",
+  "WHY THIS MATTERS (N1 Jensen plan, scope doc 'N1 extraction design'): the argument-principle engine equation ∮ ffun′/ffun = 2πi·zeroCount C |R| ffun (OnlineZetaPoleRemoved, 0526) reduces N1 to zeroCount C |R| ffun = 1. The chosen evaluation route needs 2D annulus nonvanishing on {R−η ≤ |z−C| ≤ R} (η ≈ 0.03 < R − ‖C−u₀‖ ≈ 0.033) so every zero of ffun in D has Jensen weight log(R/‖C−u‖) ≥ log(R/(R−η)) ≈ 0.0042, giving T ≤ A/log(R/(R−η)) and T ≤ 1 once A < 0.0084 is certified by quadrature (A ≈ 0.0047 true; T integer). The annulus splits into three regions: J1c (Re ≤ 0, THIS ENTRY — free via the FE half-plane route), J1a (0 ≤ Re ≤ 1 upper arc — re-emit the 39 pieces with im-widened τ-brackets [τ_{R−η}(σ), τ_R(σ)], mechanical generator rerun), J1b (0 ≤ Re ≤ 1 thin band — 2D K=3 engine, mechanical).",
+  "DESIGN AUDIT REFINEMENT (0526 candidate (b) is DEAD): the discrete argument principle via chord deviation needs the Lipschitz constant of ffun∘∂D — near the pole-side circle point (‖ζ‖ ~ 100 at distance 0.01 from s = 1) the chord deviation forces ~10⁷–10⁸ samples; likewise crude sup/inf arc bounds and the maximum principle cannot certify A ≈ 0.0047 (they give width ~6). Rouché/windingNumber are absent at this pin. The viable route is J1 + J2 (ffun C ≠ 0 via the engine at the center) + J3 (certified trapezoid quadrature of circleAverage(log ‖ffun‖), N ≈ 1500–2000 samples, error = aliasing Σ_{m≠0} ĝ(mN) with e^{−|k|α} decay by contour shift; Mathlib has fourierCoeffOn + has_pointwise_sum_fourier_series_of_summable + Real.tsum_eq_tsum_fourier but NO ready-made analytic-decay theorem — the contour shift must be proved from scratch, ~100–200 lines).",
+  "NO RH CLAIM: this increment is certified nonvanishing bookkeeping on exact rationals for the local program (one region of the N1 annulus); it asserts no theorem about the Riemann zeta zeros beyond the formalized Lean statement above."
+ ],
+ "pins": {
+  "mathlib": "5001d742d4f4 (v4.33.1)",
+  "repo_head_before": "bc2f47c",
+  "modules": [
+   "formal/RhAttack/OnlineZetaAnnulus.lean (new)"
+  ],
+  "build": "lake build RhAttack.OnlineZetaAnnulus → 8708 jobs green; full lake build green"
+ }
+}

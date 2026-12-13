@@ -676,10 +676,12 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     inside): then every zero of `ffun` in `D` has weight
     `log(R/‖C−u‖) ≥ log(R/(R−η)) ≈ 0.0042`, so `T ≤ A/0.0042`, and
     `T ≤ 1` follows once `A < 0.0084` is certified (T is an integer).
-    Three regions: **(J1c) left part (`Re ≤ 0`): FREE** — the FE route of
-    `zeta_nonzero_circle_left` uses the sphere only to exclude
-    `s = −2k`; annulus points are at distance `≥ ‖−2−C‖ ≈ 7.499 > R`, so
-    a half-plane variant with a distance exclusion proves it.
+    Three regions: **(J1c) left part (`Re ≤ 0`): DONE** — module
+    `OnlineZetaAnnulus.lean` (discovery 0527, unit 222):
+    `zeta_nonzero_left_disk (hσ : z.re ≤ 0) (hz : ‖z - C‖ < R) :
+    riemannZeta z ≠ 0` — the FE route of `zeta_nonzero_circle_left` uses
+    the sphere only to exclude `s = −2k`; annulus points are at distance
+    `≥ ‖−2−C‖ ≈ 7.499 > R`, and `ζ 0 = −1/2 ≠ 0` covers `k = 0`.
     **(J1a) upper part (`0 ≤ Re ≤ 1`, `Im ≥ T0`-ish): re-emit the 39
     pieces with `im`-widened τ-brackets** `[τ_{R−η}(σ), τ_R(σ)]` (width
     ≈ 1.004η) — mechanical generator rerun; clearance 0.00767 must
