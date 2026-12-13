@@ -1,0 +1,25 @@
+{
+ "id": "0526",
+ "ts": "2026-12-13T20:10:00Z",
+ "kind": "discovery",
+ "status": "active",
+ "lane": "honline program — Phase 3 N1 setup (pole-removed zeta + argument-principle engine equation), produced UNDER the kainos-logos packed-reference discipline",
+ "unit": 221,
+ "no_rh_claim": true,
+ "title": "0526: OnlineZetaPoleRemoved GREEN — the pole-removed zeta ffun = (s−1)·Gfun + Γℝ⁻¹ is entire, agrees with (s−1)·ζ off {1}, has ffun 1 = 1 (residue 1), and the N1 engine equation ∮ ffun′/ffun = 2πi·zeroCount C |R| ffun is assembled from countZerosDisk + N2; design audit: Mathlib's ζ is NOT entire (simple pole at s=1, residue 1, junk value there), the scope-doc A11 Jensen route is invalid (pole term −log(100R) ≈ −6.57 swamps zero terms), and N1 is now reduced to the single task zeroCount C |R| ffun = 1 — NO RH CLAIM",
+ "facts": [
+  "RESULT: new module formal/RhAttack/OnlineZetaPoleRemoved.lean (namespace OnlineZetaPoleRemoved) green — 8766 jobs, 0 errors / 0 warnings / 0 sorry/admit/axiom. Definitions: Gfun s = riemannZeta s − 1/(s−1)/Gammaℝ s (regular part of ζ at 1); ffun s = (s−1)·Gfun s + (Gammaℝ s)⁻¹. Theorems: Gfun_diffAt, ffun_diffAt (ffun differentiable everywhere), ffun_analyticOnNhd (entire), ffun_one : ffun 1 = 1, ffun_eq_off_one : ffun s = (s−1)·riemannZeta s for s ≠ 1, ffun_meromorphicOrderAt_ne_top (identity theorem), one_notMem_sphere : 1 ∉ sphere C R, and circleIntegral_logDeriv_ffun : (∮ z in C(C, |R|), deriv ffun z / ffun z) = 2πi · zeroCount C |R| ffun (the circular argument principle for ffun, assembled from OnlineZetaDisk.countZerosDisk with the N2 boundary nonvanishing OnlineZetaCircleNonzero.zeta_nonzero_circle).",
+  "KEY MATHLIB API (newly verified at pin v4.33.1): riemannZeta := HurwitzZeta.hurwitzZetaEven 0 (a : UnitAddCircle; hurwitzZetaEven_zero : hurwitzZetaEven 0 = riemannZeta by rfl); HurwitzZeta.differentiableAt_hurwitzZetaEven_sub_one_div : DifferentiableAt ℂ (fun s => hurwitzZetaEven a s − 1/(s−1)/Gammaℝ s) 1 (the regular part is differentiable at the pole); HurwitzZeta.differentiableAt_hurwitzZetaEven (differentiable away from 1); HurwitzZeta.hurwitzZetaEven_residue_one : Tendsto (fun s => (s−1)·hurwitzZetaEven a s) (𝓝[≠] 1) (𝓝 1) (residue 1); Complex.differentiable_Gammaℝ_inv : Differentiable ℂ (Gammaℝ⁻¹) (Gammaℝ⁻¹ is entire); Complex.Gammaℝ_one; DifferentiableOn.analyticOnNhd (CauchyIntegral.lean:631, Goursat route — differentiable on open ⇒ analytic); meromorphicOrderAt_eq_top_iff (Meromorphic/Order.lean:67); AnalyticOnNhd.eqOn_zero_of_preconnected_of_frequently_eq_zero (Analytic/IsolatedZeros.lean:214 — takes ∃ᶠ z in 𝓝[≠] z₀, f z = 0 directly, no NeBot gymnastics); Filter.Eventually.frequently with the NormedField.nhdsNE_neBot instance (auto-resolved for ℂ); Complex.normSq_eq_norm_sq (Complex/Norm.lean:147).",
+  "DESIGN AUDIT (why this module exists): (1) Mathlib's ζ is NOT entire — it has a simple pole at s = 1 with residue 1 and a junk value there (riemannZeta_ne_zero_of_one_le_re's docstring: the junk value is nonzero). The scope-doc A11 claim '(entire (Mathlib))' was WRONG. (2) The A11 Jensen route is INVALID even with the meromorphic Jensen formula: the pole contributes divisor-term (−1)·log(R/‖C−1‖) = −log(100R) ≈ −6.57 while the first-zero term is ≈ +0.0047, so the circular-mean deficit A gives no usable upper bound on the zero count. (3) The pole-removed ffun fixes everything: ffun is entire, its zeros in D are exactly the zeros of ζ in D (ffun 1 = 1 ≠ 0 removes the pole; (s−1) ≠ 0 elsewhere preserves them), and countZerosDisk applies with N2 supplying the boundary nonvanishing (ffun z = (z−1)·ζ z ≠ 0 on the circle since 1 ∉ sphere C R — ‖1−C‖² = 502349/10000 < R²).",
+  "N1 REDUCED: the disk count (N1) is now exactly the single task zeroCount C |R| ffun = 1, i.e. a rigorous evaluation of the argument-principle integral / winding number of ffun∘∂D around 0. Confirmed absent at this pin (grepped): no windingNumber API, no Rouché's theorem anywhere in Mathlib. Candidate routes for the next increment: (a) certified quadrature of (1/2πi)∮ ffun′/ffun with a Fourier-strip error bound (needs ζ′-level engine work); (b) discrete argument principle — sample ffun on ∂D via the K=50 eta engine (N2's bounds), rectangle error bars, certified angle-increment sum; the engine error bound ≈ 2e−6 on the arc and min ‖ffun‖ ≈ 0.03 on the circle leave ample margin for a few hundred samples. Either route needs a generator-script certificate chain in the house style (exact rationals replayed by norm_num/linarith).",
+  "NO RH CLAIM: this increment is certified nonvanishing/argument-principle bookkeeping on exact rationals for the local program; it asserts no theorem about the Riemann zeta zeros beyond the formalized Lean statement above."
+ ],
+ "pins": {
+  "mathlib": "5001d742d4f4 (v4.33.1)",
+  "repo_head_before": "7990ad4f",
+  "modules": [
+   "formal/RhAttack/OnlineZetaPoleRemoved.lean (new)"
+  ],
+  "build": "lake build RhAttack.OnlineZetaPoleRemoved → 8766 jobs green; full lake build green"
+ }
+}

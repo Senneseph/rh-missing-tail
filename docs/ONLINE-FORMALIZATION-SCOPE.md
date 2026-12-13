@@ -644,6 +644,24 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
   and `zeroCount` counts zeros minus poles — N1 must handle the pole
   (meromorphic argument principle or an entire auxiliary like `(s−1)·ζ`).
   NO RH CLAIM.
+- **Phase 3 N1 setup — pole-removed zeta LANDED (discovery 0526):**
+  `formal/RhAttack/OnlineZetaPoleRemoved.lean` defines the regular part
+  `Gfun s = ζ s − 1/(s−1)/Γℝ s` (Mathlib: differentiable at `1` via
+  `HurwitzZeta.differentiableAt_hurwitzZetaEven_sub_one_div`) and
+  `ffun s = (s−1)·Gfun s + (Γℝ s)⁻¹`, and proves: `ffun` entire;
+  `ffun s = (s−1)·ζ s` off `{1}`; `ffun 1 = 1` (residue 1);
+  `meromorphicOrderAt ffun x ≠ ⊤` everywhere (identity theorem via
+  `eqOn_zero_of_preconnected_of_frequently_eq_zero`); `1 ∉ sphere C R`
+  (`‖1−C‖² = 502349/10000 < R²`); and the N1 engine equation
+  `∮ ffun′/ffun = 2πi · zeroCount C |R| ffun` (argument principle via
+  `countZerosDisk` + N2). **Design audit:** Mathlib's ζ is NOT entire
+  (simple pole at `1`, residue `1`, junk value there) — the A11 Jensen
+  route is invalid (pole term `−log(100R) ≈ −6.57` swamps zero terms);
+  no `windingNumber`/Rouché API exists at this pin. N1 is now reduced to
+  the single task `zeroCount C |R| ffun = 1` — a rigorous evaluation of
+  the argument-principle integral (candidate: certified discrete argument
+  principle over ∂D samples from the K=50 engine). 8766 jobs green,
+  0 errors / 0 warnings / 0 sorry/admit/axiom. NO RH CLAIM.
 - **Phase 3 (disk count)** — after Phase 2: Jensen circular mean with a
   rigorous error band not crossing an integer, plus a bounded numerical
   sign-change assertion in `(14, 14.2)` from the Phase 2 engine.
