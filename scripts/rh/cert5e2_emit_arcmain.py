@@ -1,0 +1,575 @@
+#!/usr/bin/env python3
+"""Emit formal/RhAttack/OnlineZetaArcMain.lean (increment 5e part 3).
+
+NO RH CLAIM.  Parses the 39 generated piece modules, re-verifies every
+constant exactly with Fractions (cover chaining, roles, tau-membership
+checks), and emits the main arc module whose Lean proofs only replay
+norm_num/linarith/nlinarith over these exact rationals.
+"""
+import re
+from fractions import Fraction
+
+FORMAL = '/home/jsmille/Projects/rh-missing-tail/formal/RhAttack'
+OUT = FORMAL + '/OnlineZetaArcMain.lean'
+
+BASE = Fraction(502349, 10000)
+D2 = Fraction(1, 10000)
+RHS = Fraction(502349, 25000000)   # BASE * (1/50)^2
+T02 = Fraction(707, 100)
+HALF = Fraction(1, 2)
+THR = Fraction(21, 2000)
+
+# ---------------------------------------------------------------- parse pieces
+pieces = []
+for i in range(39):
+    src = open(f'{FORMAL}/OnlineZetaArcPiece{i:02d}.lean').read()
+    m = re.search(r'theorem piece \(σ t : ℝ\)(.*?):=', src, re.S)
+    assert m, f'piece {i}: statement not found'
+    stmt = m.group(1)
+    lits = re.findall(r'(-?\d+)/(\d+):ℝ', stmt)
+    assert len(lits) == 8, f'piece {i}: {len(lits)} literals'
+    lits = [f'{a}/{b}' for a, b in lits]
+    sa_s, sb_s, tlo_s, thi_s, reLo_s, reHi_s, imLo_s, imHi_s = lits
+    fs = [Fraction(int(a), int(b)) for a, b in
+          [(x.split('/')[0], x.split('/')[1]) for x in lits]]
+    sa, sb, tlo, thi, reLo, reHi, imLo, imHi = fs
+    # role from the component brackets
+    if reHi <= -THR:
+        role = 're-'
+    elif reLo >= THR:
+        role = 're+'
+    elif imLo >= THR:
+        role = 'im+'
+    elif imHi <= -THR:
+        role = 'im-'
+    else:
+        raise SystemExit(f'piece {i}: no role certified')
+    pieces.append(dict(i=i, sa_s=sa_s, sb_s=sb_s, tlo_s=tlo_s, thi_s=thi_s,
+                       reLo_s=reLo_s, reHi_s=reHi_s, imLo_s=imLo_s, imHi_s=imHi_s,
+                       sa=sa, sb=sb, tlo=tlo, thi=thi,
+                       reLo=reLo, reHi=reHi, imLo=imLo, imHi=imHi, role=role))
+
+# ---------------------------------------------------------------- cover checks
+assert pieces[0]['sa'] == 0, 'cover must start at 0'
+assert pieces[-1]['sb'] == 1, 'cover must end at 1'
+for i in range(38):
+    assert pieces[i]['sb'] == pieces[i + 1]['sa'], f'gap between {i} and {i+1}'
+    assert pieces[i]['sa'] < pieces[i]['sb'], f'piece {i} empty'
+
+# ------------------------------------------------- per-piece tau-membership
+for p in pieces:
+    sa, sb, tlo, thi = p['sa'], p['sb'], p['tlo'], p['thi']
+    assert tlo > T02 and thi > T02, f"piece {p['i']}: t bracket below T02"
+    if sb <= HALF:                      # type A: both endpoints <= 1/2
+        cA, cB = sa, sb
+        typ = 'A'
+    elif sa >= HALF:                    # type B: both endpoints >= 1/2
+        cA, cB = sb, sa
+        typ = 'B'
+    else:
+        raise SystemExit(f"piece {p['i']}: straddles 1/2")
+    maxSq = (cA - HALF) ** 2
+    minSq = (cB - HALF) ** 2
+    # lower: (tlo - T02)^2 + maxSq <= R^2  via qd_le: q^2 <= BASE/2500
+    q_lo = (tlo - T02) ** 2 + maxSq - BASE - D2
+    assert q_lo * q_lo <= RHS, f"piece {p['i']}: qd_le check failed"
+    # upper: R^2 - minSq <= (thi - T02)^2  via qd_ge
+    r_up = (thi - T02) ** 2 - BASE - D2 + minSq
+    assert r_up >= 0, f"piece {p['i']}: r_up negative"
+    assert RHS <= r_up * r_up, f"piece {p['i']}: qd_ge check failed"
+    # role threshold re-verification against emitted literals
+    if p['role'] == 're-':
+        assert p['reHi'] <= -THR
+    elif p['role'] == 're+':
+        assert p['reLo'] >= THR
+    elif p['role'] == 'im+':
+        assert p['imLo'] >= THR
+    elif p['role'] == 'im-':
+        assert p['imHi'] <= -THR
+    p.update(cA_s=None, typ=typ, maxSq=maxSq, minSq=minSq,
+             cA=cA, cB=cB)
+
+# literal strings for maxSq/minSq/cA/cB (reduced fractions, as Lean numerals)
+def flit(f: Fraction) -> str:
+    return f'{f.numerator}/{f.denominator}'
+
+for p in pieces:
+    p['maxSq_s'] = flit(p['maxSq'])
+    p['minSq_s'] = flit(p['minSq'])
+    p['cA_s'] = flit(p['cA'])
+    p['cB_s'] = flit(p['cB'])
+
+# ---------------------------------------------------------------- emit
+L = []
+A = L.append
+A('/- NO RH CLAIM. Phase 1 increment 5e (part 3): main arc module for the')
+A('   binomially-collapsed eta-Euler partial sum at K = 50 on the upper band')
+A('   slice of the circle |s - (1/2 + 707/100 I)| = (sqrt 502349 + 1)/100.')
+A('   ')
+A('   Combines: (i) the 39 certified sigma-piece component enclosures')
+A('   (OnlineZetaArcPiece00..38), (ii) the exact circle-geometry consequences')
+A('   of sphere membership, (iii) the per-piece tau-membership checks below,')
+A('   (iv) the component bridge etaEuler_re/etaEuler_im, and (v) the')
+A('   separation template, to certify ‖etaEuler s 50‖ >= 1/100 and hence')
+A('   riemannZeta s ≠ 0 on the band.  Every constant is an exact rational')
+A('   checked by norm_num/linarith/nlinarith; nothing is proved by float')
+A('   arithmetic.')
+A('   ')
+A('   Generated by scripts/rh/cert5e2_emit_arcmain.py; Lean only replays the')
+A('   exact arithmetic.-/')
+A('import Mathlib')
+A('import RhAttack.OnlineZetaDiskGeom')
+A('import RhAttack.OnlineZetaEta6')
+A('import RhAttack.OnlineZetaEtaUpperBand')
+A('import RhAttack.OnlineZetaEtaSeparation')
+A('import RhAttack.OnlineZetaGammaUpperBand')
+A('import RhAttack.OnlineZetaArcPieceBase')
+for i in range(39):
+    A(f'import RhAttack.OnlineZetaArcPiece{i:02d}')
+A('')
+A('set_option linter.style.longLine false')
+A('set_option linter.style.whitespace false')
+A('set_option linter.unusedSimpArgs false')
+A('set_option linter.style.setOption false')
+A('set_option maxHeartbeats 3200000')
+A('')
+A('open Real Complex OnlineZetaDiskGeom')
+A('')
+A('noncomputable section')
+A('namespace OnlineZetaArcMain')
+A('')
+A('/-! ## 1. sqrt helpers (numeric form: no T02 atoms inside products) -/')
+A('')
+A('lemma le_sqrt_of_sq_le {a b : ℝ} (h : a^2 ≤ b) : a ≤ Real.sqrt b := by')
+A('  by_cases ha : 0 ≤ a')
+A('  · rw [← Real.sqrt_sq ha]')
+A('    exact Real.sqrt_le_sqrt h')
+A('  · exact le_trans (le_of_lt (lt_of_not_ge ha)) (Real.sqrt_nonneg _)')
+A('')
+A('lemma sqrt_le_of_le_sq {b c : ℝ} (hc : 0 ≤ c) (h : b ≤ c^2) :')
+A('    Real.sqrt b ≤ c := by')
+A('  rw [← Real.sqrt_sq hc]')
+A('  exact Real.sqrt_le_sqrt h')
+A('')
+A('lemma R_sq_expand :')
+A('    R^2 = 502349/10000 + Real.sqrt (502349/10000) * (1/50) + 1/10000 := by')
+A('  have e1 : (1/4 + T02^2 : ℝ) = 502349/10000 := by norm_num [T02, T0]')
+A('  have e2 : Δ = (1/100 : ℝ) := by norm_num [Δ]')
+A('  have h : R = Real.sqrt (502349/10000) + 1/100 := by')
+A('    rw [show R = Real.sqrt (1/4 + T02^2) + Δ from rfl, e1, e2]')
+A('  rw [h, add_sq, Real.sq_sqrt (by positivity)]')
+A('  ring')
+A('')
+A('/-- `q ≤ √(502349/10000)/50` from the exact squared check `q² ≤ 502349/25000000`. -/')
+A('lemma qd_le {q : ℝ} (hq : q^2 ≤ 502349/25000000) :')
+A('    q ≤ Real.sqrt (502349/10000) * (1/50) := by')
+A('  by_cases hq0 : 0 ≤ q')
+A('  · have h2 : (0:ℝ) ≤ Real.sqrt (502349/10000) * (1/50) := by positivity')
+A('    calc q = Real.sqrt (q^2) := (Real.sqrt_sq hq0).symm')
+A('      _ ≤ Real.sqrt ((Real.sqrt (502349/10000) * (1/50))^2) := by')
+A('            apply Real.sqrt_le_sqrt')
+A('            have e : (502349/10000 : ℝ) * (1/50)^2 = 502349/25000000 := by norm_num')
+A('            rw [mul_pow, Real.sq_sqrt (by positivity), e]')
+A('            exact hq')
+A('      _ = Real.sqrt (502349/10000) * (1/50) := Real.sqrt_sq h2')
+A('  · exact le_trans (le_of_lt (lt_of_not_ge hq0)) (by positivity)')
+A('')
+A('/-- `√(502349/10000)/50 ≤ q` from `q ≥ 0` and the exact squared check. -/')
+A('lemma qd_ge {q : ℝ} (hq0 : 0 ≤ q) (hq : 502349/25000000 ≤ q^2) :')
+A('    Real.sqrt (502349/10000) * (1/50) ≤ q := by')
+A('  have h1 : Real.sqrt (502349/25000000) ≤ Real.sqrt (q^2) := Real.sqrt_le_sqrt hq')
+A('  have h2 : Real.sqrt (502349/25000000) = Real.sqrt (502349/10000) * (1/50) := by')
+A('    have e : (502349/25000000 : ℝ) = (502349/10000) * (1/50)^2 := by norm_num')
+A('    rw [e, Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity)]')
+A('  rw [h2, Real.sqrt_sq hq0] at h1')
+A('  exact h1')
+A('')
+A('/-! ## 2. sphere consequences -/')
+A('')
+A('lemma sphere_sq {s : ℂ} (hs : s ∈ Metric.sphere C R) :')
+A('    (s.re - 1/2)^2 + (s.im - T02)^2 = R^2 := by')
+A('  have hd : ‖s - C‖ = R := by')
+A('    rw [← Complex.dist_eq]')
+A('    exact Metric.mem_sphere.mp hs')
+A('  have hsq : ‖s - C‖^2 = R^2 := by rw [hd]')
+A('  rw [Complex.sq_norm, Complex.normSq_apply, ← sq, ← sq] at hsq')
+A('  have hre : (s - C).re = s.re - 1/2 := by')
+A('    simp [C, T02, T0]')
+A('  have him2 : (s - C).im = s.im - T02 := by')
+A('    simp [C, T02, T0]')
+A('  rw [hre, him2] at hsq')
+A('  exact hsq')
+A('')
+A('lemma sphere_im_eq {s : ℂ} (hs : s ∈ Metric.sphere C R) (him : T0 ≤ s.im) :')
+A('    s.im = T02 + Real.sqrt (R^2 - (s.re - 1/2)^2) := by')
+A('  have hsq := sphere_sq hs')
+A('  have hnonneg : 0 ≤ s.im - T02 := by')
+A('    have hT : T0 = 2 * T02 := T02_mul2.symm')
+A('    linarith [him, T02_pos]')
+A('  have hsq2 : (s.im - T02)^2 = R^2 - (s.re - 1/2)^2 := by linarith')
+A('  have e1 : s.im = T02 + (s.im - T02) := by ring')
+A('  have e2 : s.im - T02 = Real.sqrt ((s.im - T02)^2) := (Real.sqrt_sq hnonneg).symm')
+A('  rw [e1, e2, hsq2]')
+A('')
+A('lemma im_le_709_50 {s : ℂ} (hs : s ∈ Metric.sphere C R) (him : T0 ≤ s.im) :')
+A('    s.im ≤ 709/50 := by')
+A('  have hsq := sphere_sq hs')
+A('  have h1 : 0 ≤ s.im - T02 := by')
+A('    have hT : T0 = 2 * T02 := T02_mul2.symm')
+A('    linarith [him, T02_pos]')
+A('  have h2 : (s.im - T02)^2 ≤ R^2 := by linarith [sq_nonneg (s.re - 1/2)]')
+A('  have h3 : s.im - T02 ≤ R := by nlinarith [h1, h2, R_pos]')
+A('  have hT02 : T02 = 707/100 := by norm_num [T02, T0]')
+A('  have := R_lt_71')
+A('  linarith')
+A('')
+A('lemma im_lt_1417_100 {s : ℂ} (hs : s ∈ Metric.sphere C R) (him : T0 ≤ s.im) :')
+A('    s.im < 1417/100 := by')
+A('  have hsq := sphere_sq hs')
+A('  have h1 : 0 ≤ s.im - T02 := by')
+A('    have hT : T0 = 2 * T02 := T02_mul2.symm')
+A('    linarith [him, T02_pos]')
+A('  have h2 : (s.im - T02)^2 ≤ R^2 := by linarith [sq_nonneg (s.re - 1/2)]')
+A('  have h3 : s.im - T02 ≤ R := by nlinarith [h1, h2, R_pos]')
+A('  have hT02 : T02 = 707/100 := by norm_num [T02, T0]')
+A('  have := R_lt_71')
+A('  linarith')
+A('')
+A('/-! ## 3. per-piece tau-membership (exact squared checks) -/')
+for p in pieces:
+    i = p['i']
+    A(f'lemma tau_mem_{i} {{σ : ℝ}} (hσ : σ ∈ Set.Icc ({p["sa_s"]}:ℝ) ({p["sb_s"]}:ℝ)) :')
+    A(f'    T02 + Real.sqrt (R^2 - (σ - 1/2)^2) ∈')
+    A(f'      Set.Icc ({p["tlo_s"]}:ℝ) ({p["thi_s"]}:ℝ) := by')
+    # hmax
+    if p['typ'] == 'A':
+        A(f'  have hmax : (σ - 1/2)^2 ≤ ({p["maxSq_s"]}:ℝ) := by')
+        A(f'    have e : ({p["maxSq_s"]}:ℝ) - (σ - 1/2)^2 =')
+        A(f'        (({p["cA_s"]}:ℝ) - σ) * (({p["cA_s"]}:ℝ) + σ - 1) := by ring')
+        A(f'    have h1 : ({p["cA_s"]}:ℝ) - σ ≤ 0 := by linarith [hσ.1]')
+        A(f'    have h2 : ({p["cA_s"]}:ℝ) + σ - 1 ≤ 0 := by linarith [hσ.2]')
+        A('    nlinarith')
+        A(f'  have hmin : ({p["minSq_s"]}:ℝ) ≤ (σ - 1/2)^2 := by')
+        A(f'    have e : (σ - 1/2)^2 - ({p["minSq_s"]}:ℝ) =')
+        A(f'        (σ - ({p["cB_s"]}:ℝ)) * (σ + ({p["cB_s"]}:ℝ) - 1) := by ring')
+        A(f'    have h1 : σ - ({p["cB_s"]}:ℝ) ≤ 0 := by linarith [hσ.2]')
+        A(f'    have h2 : σ + ({p["cB_s"]}:ℝ) - 1 ≤ 0 := by linarith [hσ.2]')
+        A('    nlinarith')
+    else:
+        A(f'  have hmax : (σ - 1/2)^2 ≤ ({p["maxSq_s"]}:ℝ) := by')
+        A(f'    have e : ({p["maxSq_s"]}:ℝ) - (σ - 1/2)^2 =')
+        A(f'        (({p["cA_s"]}:ℝ) - σ) * (({p["cA_s"]}:ℝ) + σ - 1) := by ring')
+        A(f'    have h1 : (0:ℝ) ≤ ({p["cA_s"]}:ℝ) - σ := by linarith [hσ.2]')
+        A(f'    have h2 : (0:ℝ) ≤ ({p["cA_s"]}:ℝ) + σ - 1 := by linarith [hσ.1]')
+        A('    nlinarith')
+        A(f'  have hmin : ({p["minSq_s"]}:ℝ) ≤ (σ - 1/2)^2 := by')
+        A(f'    have e : (σ - 1/2)^2 - ({p["minSq_s"]}:ℝ) =')
+        A(f'        (σ - ({p["cB_s"]}:ℝ)) * (σ + ({p["cB_s"]}:ℝ) - 1) := by ring')
+        A(f'    have h1 : (0:ℝ) ≤ σ - ({p["cB_s"]}:ℝ) := by linarith [hσ.1]')
+        A(f'    have h2 : (0:ℝ) ≤ σ + ({p["cB_s"]}:ℝ) - 1 := by linarith [hσ.1]')
+        A('    nlinarith')
+    A('  constructor')
+    A('  · have hq := qd_le (by norm_num :')
+    A(f'      ((({p["tlo_s"]}:ℝ) - 707/100)^2 + ({p["maxSq_s"]}:ℝ)')
+    A('          - 502349/10000 - 1/10000)^2 ≤ 502349/25000000)')
+    A(f'    have h1 : ({p["tlo_s"]}:ℝ) - T02 ≤ Real.sqrt (R^2 - (σ - 1/2)^2) := by')
+    A('      apply le_sqrt_of_sq_le')
+    A('      rw [R_sq_expand]')
+    A('      simp only [T02, T0]')
+    A('      linarith')
+    A('    linarith')
+    A('  · have hq := qd_ge')
+    A(f'      (by norm_num : (0:ℝ) ≤ (({p["thi_s"]}:ℝ) - 707/100)^2')
+    A('          - 502349/10000 - 1/10000 + ' + f'({p["minSq_s"]}:ℝ))')
+    A(f'      (by norm_num : 502349/25000000 ≤')
+    A(f'        ((({p["thi_s"]}:ℝ) - 707/100)^2 - 502349/10000 - 1/10000')
+    A(f'          + ({p["minSq_s"]}:ℝ))^2)')
+    A(f'    have h1 : Real.sqrt (R^2 - (σ - 1/2)^2) ≤ ({p["thi_s"]}:ℝ) - T02 := by')
+    A('      apply sqrt_le_of_le_sq (by simp only [T02, T0]; norm_num)')
+    A('      rw [R_sq_expand]')
+    A('      simp only [T02, T0]')
+    A('      linarith')
+    A('    linarith')
+    A('')
+A('/-! ## 4. component bridge -/')
+A('')
+A('/-- Bridge: the real part of `etaEuler s 50` is the `sreTerm` sum. -/')
+A('theorem etaEuler_re (s : ℂ) :')
+A('    (OnlineZetaEta6.etaEuler s 50).re =')
+A('      ∑ j ∈ Finset.range 50, OnlineZetaArcPiece.sreTerm j s.re s.im := by')
+A('  rw [OnlineZetaEtaUpperBand.etaEuler_eq_sum_binom, Complex.re_sum]')
+A('  refine Finset.sum_congr rfl (fun j _ => ?_)')
+A('  have h1 : (1 : ℂ) / ((((j + 1 : ℝ) : ℂ) ^ s)) = ((((j + 1 : ℕ) : ℝ) : ℂ) ^ (-s)) := by')
+A('    rw [one_div, Complex.cpow_neg]')
+A('    norm_cast')
+A('  rw [h1]')
+A('  have h2 : (-1 : ℂ) ^ j * (OnlineZetaEtaUpperBand.etaBinomCoeff j 50 : ℂ)')
+A('      = ((((-1 : ℝ) ^ j * OnlineZetaEtaUpperBand.etaBinomCoeff j 50 : ℝ)) : ℂ) := by')
+A('    push_cast')
+A('    ring')
+A('  rw [h2, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im]')
+A('  simp only [zero_mul, sub_zero]')
+A('  rw [OnlineZetaEtaUpperBand.cpow_neg_re (j + 1) (Nat.succ_pos j) s]')
+A('  simp only [OnlineZetaArcPiece.sreTerm]')
+A('  have h3 : Real.log ((j + 1 : ℕ) : ℝ) = Real.log ((j : ℝ) + 1) := by')
+A('    congr 1')
+A('    push_cast')
+A('    ring')
+A('  rw [h3]')
+A('  simp only [neg_mul]')
+A('  ring')
+A('')
+A('/-- Bridge: the imaginary part of `etaEuler s 50` is the `simTerm` sum. -/')
+A('theorem etaEuler_im (s : ℂ) :')
+A('    (OnlineZetaEta6.etaEuler s 50).im =')
+A('      ∑ j ∈ Finset.range 50, OnlineZetaArcPiece.simTerm j s.re s.im := by')
+A('  rw [OnlineZetaEtaUpperBand.etaEuler_eq_sum_binom, Complex.im_sum]')
+A('  refine Finset.sum_congr rfl (fun j _ => ?_)')
+A('  have h1 : (1 : ℂ) / ((((j + 1 : ℝ) : ℂ) ^ s)) = ((((j + 1 : ℕ) : ℝ) : ℂ) ^ (-s)) := by')
+A('    rw [one_div, Complex.cpow_neg]')
+A('    norm_cast')
+A('  rw [h1]')
+A('  have h2 : (-1 : ℂ) ^ j * (OnlineZetaEtaUpperBand.etaBinomCoeff j 50 : ℂ)')
+A('      = ((((-1 : ℝ) ^ j * OnlineZetaEtaUpperBand.etaBinomCoeff j 50 : ℝ)) : ℂ) := by')
+A('    push_cast')
+A('    ring')
+A('  rw [h2, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im]')
+A('  simp only [zero_mul]')
+A('  rw [OnlineZetaEtaUpperBand.cpow_neg_im (j + 1) (Nat.succ_pos j) s]')
+A('  simp only [OnlineZetaArcPiece.simTerm]')
+A('  have h3 : Real.log ((j + 1 : ℕ) : ℝ) = Real.log ((j : ℝ) + 1) := by')
+A('    congr 1')
+A('    push_cast')
+A('    ring')
+A('  rw [h3]')
+A('  have hsign : (-1 : ℝ) ^ (j + 1) = (-1 : ℝ) ^ j * (-1 : ℝ) := by')
+A('    rw [pow_succ]')
+A('  rw [hsign]')
+A('  simp only [neg_mul, mul_neg, mul_one]')
+A('  ring')
+A('')
+A('/-! ## 5. role finishers -/')
+A('')
+A('lemma norm_of_re_sum_le (s : ℂ)')
+A('    (hle : (∑ j ∈ Finset.range 50, OnlineZetaArcPiece.sreTerm j s.re s.im)')
+A('        ≤ -(21/2000)) :')
+A('    ‖OnlineZetaEta6.etaEuler s 50‖ ≥ 1/100 := by')
+A('  have hz : (OnlineZetaEta6.etaEuler s 50).re')
+A('      = ∑ j ∈ Finset.range 50, OnlineZetaArcPiece.sreTerm j s.re s.im := etaEuler_re s')
+A('  have hnp : (∑ j ∈ Finset.range 50, OnlineZetaArcPiece.sreTerm j s.re s.im) ≤ 0 := by')
+A('    linarith')
+A('  have habs : (21/2000:ℝ) ≤ |(OnlineZetaEta6.etaEuler s 50).re| := by')
+A('    rw [hz, abs_of_nonpos hnp]')
+A('    linarith')
+A('  have hnorm := Complex.abs_re_le_norm (OnlineZetaEta6.etaEuler s 50)')
+A('  linarith')
+A('')
+A('lemma norm_of_re_sum_ge (s : ℂ)')
+A('    (hge : (21/2000:ℝ) ≤ ∑ j ∈ Finset.range 50, OnlineZetaArcPiece.sreTerm j s.re s.im) :')
+A('    ‖OnlineZetaEta6.etaEuler s 50‖ ≥ 1/100 := by')
+A('  have hz : (OnlineZetaEta6.etaEuler s 50).re')
+A('      = ∑ j ∈ Finset.range 50, OnlineZetaArcPiece.sreTerm j s.re s.im := etaEuler_re s')
+A('  have hnonneg : (0:ℝ) ≤ ∑ j ∈ Finset.range 50, OnlineZetaArcPiece.sreTerm j s.re s.im := by')
+A('    linarith')
+A('  have habs : (21/2000:ℝ) ≤ |(OnlineZetaEta6.etaEuler s 50).re| := by')
+A('    rw [hz, abs_of_nonneg hnonneg]')
+A('    linarith')
+A('  have hnorm := Complex.abs_re_le_norm (OnlineZetaEta6.etaEuler s 50)')
+A('  linarith')
+A('')
+A('lemma norm_of_im_sum_le (s : ℂ)')
+A('    (hle : (∑ j ∈ Finset.range 50, OnlineZetaArcPiece.simTerm j s.re s.im)')
+A('        ≤ -(21/2000)) :')
+A('    ‖OnlineZetaEta6.etaEuler s 50‖ ≥ 1/100 := by')
+A('  have hz : (OnlineZetaEta6.etaEuler s 50).im')
+A('      = ∑ j ∈ Finset.range 50, OnlineZetaArcPiece.simTerm j s.re s.im := etaEuler_im s')
+A('  have hnp : (∑ j ∈ Finset.range 50, OnlineZetaArcPiece.simTerm j s.re s.im) ≤ 0 := by')
+A('    linarith')
+A('  have habs : (21/2000:ℝ) ≤ |(OnlineZetaEta6.etaEuler s 50).im| := by')
+A('    rw [hz, abs_of_nonpos hnp]')
+A('    linarith')
+A('  have hnorm := Complex.abs_im_le_norm (OnlineZetaEta6.etaEuler s 50)')
+A('  linarith')
+A('')
+A('lemma norm_of_im_sum_ge (s : ℂ)')
+A('    (hge : (21/2000:ℝ) ≤ ∑ j ∈ Finset.range 50, OnlineZetaArcPiece.simTerm j s.re s.im) :')
+A('    ‖OnlineZetaEta6.etaEuler s 50‖ ≥ 1/100 := by')
+A('  have hz : (OnlineZetaEta6.etaEuler s 50).im')
+A('      = ∑ j ∈ Finset.range 50, OnlineZetaArcPiece.simTerm j s.re s.im := etaEuler_im s')
+A('  have hnonneg : (0:ℝ) ≤ ∑ j ∈ Finset.range 50, OnlineZetaArcPiece.simTerm j s.re s.im := by')
+A('    linarith')
+A('  have habs : (21/2000:ℝ) ≤ |(OnlineZetaEta6.etaEuler s 50).im| := by')
+A('    rw [hz, abs_of_nonneg hnonneg]')
+A('    linarith')
+A('  have hnorm := Complex.abs_im_le_norm (OnlineZetaEta6.etaEuler s 50)')
+A('  linarith')
+A('')
+A('/-! ## 6. main arc theorem -/')
+A('')
+A('theorem norm_etaEuler_arc (s : ℂ) (hs : s ∈ Metric.sphere C R)')
+A('    (hσ : 0 < s.re) (hσ1 : s.re ≤ 1) (him : T0 ≤ s.im) :')
+A('    ‖OnlineZetaEta6.etaEuler s 50‖ ≥ 1/100 := by')
+A('  have himτ : s.im = T02 + Real.sqrt (R^2 - (s.re - 1/2)^2) :=')
+A('    sphere_im_eq hs him')
+
+def case_body(p, col):
+    """Emit one case body; `col` is the bullet column, tactics at col+2."""
+    i = p['i']
+    b = ' ' * (col + 2)
+    role = p['role']
+    fin = {'re-': 'norm_of_re_sum_le', 're+': 'norm_of_re_sum_ge',
+           'im+': 'norm_of_im_sum_ge', 'im-': 'norm_of_im_sum_le'}[role]
+    if role == 're-':
+        thr = f'have hthr : ({p["reHi_s"]}:ℝ) ≤ -(21/2000) := by norm_num'
+        pat = '⟨⟨_, hrehi⟩, ⟨_, _⟩⟩'
+    elif role == 're+':
+        thr = f'have hthr : (21/2000:ℝ) ≤ ({p["reLo_s"]}:ℝ) := by norm_num'
+        pat = '⟨⟨hrelo, _⟩, ⟨_, _⟩⟩'
+    elif role == 'im+':
+        thr = f'have hthr : (21/2000:ℝ) ≤ ({p["imLo_s"]}:ℝ) := by norm_num'
+        pat = '⟨⟨_, _⟩, ⟨imlo, _⟩⟩'
+    else:
+        thr = f'have hthr : ({p["imHi_s"]}:ℝ) ≤ -(21/2000) := by norm_num'
+        pat = '⟨⟨_, _⟩, ⟨_, imhi⟩⟩'
+    A(' ' * col + f'· have hmem : s.re ∈ Set.Icc ({p["sa_s"]}:ℝ) ({p["sb_s"]}:ℝ) := '
+      '⟨by linarith, by linarith⟩')
+    A(b + f'have ht : s.im ∈ Set.Icc ({p["tlo_s"]}:ℝ) ({p["thi_s"]}:ℝ) := '
+      f'by rw [himτ]; exact tau_mem_{ i } hmem')
+    A(b + f'have hp := OnlineZetaArcPiece{i:02d}.piece s.re s.im hmem ht')
+    A(b + f'rcases hp with { pat }')
+    A(b + thr)
+    A(b + f'exact { fin } s (by linarith)')
+
+# level k (k = 0..37): by_cases h_k; positive branch = case k, negative nests k+1.
+# level-k bullet column = 2 + 2k.  Level 37's negative branch is case 38.
+for k in range(38):
+    p = pieces[k]
+    col = 2 + 2 * k
+    pad = ' ' * col
+    if k == 0:
+        A(pad + f'by_cases h{ k } : s.re ≤ ({p["sb_s"]}:ℝ)')
+    case_body(p, col)
+    q = pieces[k + 1]
+    if k < 37:
+        A(pad + f'· by_cases h{ k + 1 } : s.re ≤ ({q["sb_s"]}:ℝ)')
+    else:
+        case_body(q, col)
+A('')
+A('/-! ## 7. the denominator `1 - 2^{1-s}` is nonzero on the band -/')
+A('')
+A('lemma one_sub_two_cpow_ne_zero {s : ℂ} (hs : s ∈ Metric.sphere C R)')
+A('    (him : T0 ≤ s.im) :')
+A('    1 - (2:ℂ)^(1-s) ≠ 0 := by')
+A('  intro h')
+A('  have h2 : (2:ℂ)^(1-s) = 1 := (sub_eq_zero.mp h).symm')
+A('  have hlog : Complex.log (2:ℂ) = (Real.log 2 : ℂ) := by')
+A('    apply Complex.ext')
+A('    · rw [Complex.log_re, Complex.ofReal_re]')
+A('      congr 1')
+A('      rw [show (2:ℂ) = ((2:ℝ):ℂ) by norm_num, Complex.norm_real, Real.norm_eq_abs,')
+A('        abs_of_nonneg (by norm_num : (0:ℝ) ≤ (2:ℝ))]')
+A('    · rw [Complex.log_im, Complex.ofReal_im]')
+A('      rw [show (2:ℂ) = ((2:ℝ):ℂ) by norm_num]')
+A('      exact Complex.arg_ofReal_of_nonneg (by norm_num)')
+A('  rw [Complex.cpow_def_of_ne_zero (by norm_num : (2:ℂ) ≠ 0), hlog] at h2')
+A('  rw [Complex.exp_eq_one_iff] at h2')
+A('  obtain ⟨n, hn⟩ := h2')
+A('  have hpi : (n : ℂ) * (2 * (Real.pi : ℂ) * Complex.I)')
+A('      = (((n : ℝ) * (2 * Real.pi) : ℝ) : ℂ) * Complex.I := by')
+A('    push_cast')
+A('    ring')
+A('  rw [hpi] at hn')
+A('  have him3 := congr_arg Complex.im hn')
+A('  simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.sub_im,')
+A('    Complex.sub_re, Complex.one_im, Complex.one_re, Complex.I_re, Complex.I_im] at him3')
+A('  ring_nf at him3')
+A('  have hsim : s.im < 1417/100 := im_lt_1417_100 hs him')
+A('  have hlo : (9.8:ℝ) < s.im * Real.log 2 := by')
+A('    have h1 : (707/50:ℝ) * Real.log 2 ≤ s.im * Real.log 2 :=')
+A('      mul_le_mul_of_nonneg_right (by simpa [T0] using him)')
+A('        (by linarith [Real.log_two_gt_d9])')
+A('    linarith [Real.log_two_gt_d9]')
+A('  have hhi : s.im * Real.log 2 < (9.83:ℝ) := by')
+A('    have h1 : s.im * Real.log 2 < (1417/100:ℝ) * Real.log 2 :=')
+A('      mul_lt_mul_of_pos_right hsim (by linarith [Real.log_two_gt_d9])')
+A('    linarith [Real.log_two_lt_d9]')
+A('  have hneq : s.im * Real.log 2 = -(n:ℝ) * (2 * Real.pi) := by linarith')
+A('  have hpi1 : 2 * Real.pi < (6.2832:ℝ) := by linarith [Real.pi_lt_d20]')
+A('  have hpi2 : (12.5663:ℝ) < 4 * Real.pi := by linarith [Real.pi_gt_d20]')
+A('  by_cases hn0 : 0 ≤ n')
+A('  · have hnp : -(n:ℝ) * (2 * Real.pi) ≤ 0 := by')
+A('      apply mul_nonpos_of_nonpos_of_nonneg')
+A('      · have hnn : (0:ℝ) ≤ (n:ℝ) := by exact_mod_cast hn0')
+A('        linarith')
+A('      · linarith [Real.pi_pos]')
+A('    linarith')
+A('  · have hn1 : n ≤ -1 := by omega')
+A('    rcases eq_or_lt_of_le hn1 with hq | hq')
+A('    · subst hq')
+A('      simp only [Int.cast_neg, Int.cast_one] at hneq')
+A('      linarith')
+A('    · have hn2 : n ≤ -2 := by omega')
+A('      have hge : (4:ℝ) * Real.pi ≤ -(n:ℝ) * (2 * Real.pi) := by')
+A('        have h1 : (2:ℝ) ≤ -(n:ℝ) := by')
+A('          have hcn : (n:ℝ) ≤ -2 := by exact_mod_cast hn2')
+A('          linarith')
+A('        have h2 := mul_le_mul_of_nonneg_right h1')
+A('          (by linarith [Real.pi_pos] : (0:ℝ) ≤ 2 * Real.pi)')
+A('        linarith')
+A('      linarith')
+A('')
+A('/-! ## 8. separation at K = 50 -/')
+A('')
+A('lemma sep_at_50 {s : ℂ} (hE : ‖OnlineZetaEta6.etaEuler s 50‖ ≥ 1/100)')
+A('    (hs : s ∈ Metric.sphere C R) (hσ : 0 < s.re) (hσ1 : s.re ≤ 1)')
+A('    (him : T0 ≤ s.im) :')
+A('    ‖OnlineZetaEta6.etaEuler s 50‖')
+A('      > (1/2:ℝ)^50 * (1/(s.re + 50) + Real.exp (-1)) / ‖Complex.Gamma s‖ := by')
+A('  have him100 : (1414:ℝ)/100 ≤ s.im := by')
+A('    have hT : T0 = (1414:ℝ)/100 := by norm_num [T0]')
+A('    linarith')
+A('  have him118 : s.im ≤ 709/50 := im_le_709_50 hs him')
+A('  have hG : ‖Complex.Gamma s‖ > 41/10^15 :=')
+A('    OnlineZetaGammaUpperBand.norm_Gamma_upper_band hσ hσ1 him100 him118')
+A('  have hGpos : (0:ℝ) < ‖Complex.Gamma s‖ := by linarith')
+A('  have h1 : 1/(s.re + 50) < 1/50 :=')
+A('    one_div_lt_one_div_of_lt (by norm_num) (by linarith)')
+A('  have hexp : Real.exp (-1) < (0.3678794412:ℝ) := Real.exp_neg_one_lt_d9')
+A('  have h2 : (1/2:ℝ)^50 * (1/(s.re + 50) + Real.exp (-1))')
+A('      < (1/2:ℝ)^50 * ((1:ℝ)/50 + 0.3678794412) :=')
+A('    mul_lt_mul_of_pos_left (add_lt_add h1 hexp) (by positivity)')
+A('  have h3 : (1/2:ℝ)^50 * (1/(s.re + 50) + Real.exp (-1)) / ‖Complex.Gamma s‖')
+A('      < (1/2:ℝ)^50 * ((1:ℝ)/50 + 0.3678794412) / ‖Complex.Gamma s‖ := by')
+A('    rw [div_eq_mul_inv, div_eq_mul_inv]')
+A('    exact mul_lt_mul_of_pos_right h2 (inv_pos.mpr hGpos)')
+A('  have hinv : (‖Complex.Gamma s‖)⁻¹ < (41/10^15 : ℝ)⁻¹ := by')
+A('    rw [← one_div, ← one_div]')
+A('    exact (one_div_lt_one_div hGpos (by norm_num)).mpr hG')
+A('  have h4 : (1/2:ℝ)^50 * ((1:ℝ)/50 + 0.3678794412) / ‖Complex.Gamma s‖')
+A('      < (1/2:ℝ)^50 * ((1:ℝ)/50 + 0.3678794412) / (41/10^15) := by')
+A('    rw [div_eq_mul_inv, div_eq_mul_inv]')
+A('    exact mul_lt_mul_of_pos_left hinv (by positivity)')
+A('  have h5 : (1/2:ℝ)^50 * ((1:ℝ)/50 + 0.3678794412) / (41/10^15) < 1/100 := by')
+A('    norm_num')
+A('  linarith')
+A('')
+A('/-! ## 9. zeta nonvanishing on the upper band -/')
+A('')
+A('theorem zeta_nonzero_upper_band (s : ℂ) (hs : s ∈ Metric.sphere C R)')
+A('    (hσ : 0 < s.re) (hσ1 : s.re ≤ 1) (him : T0 ≤ s.im) :')
+A('    riemannZeta s ≠ 0 := by')
+A('  have hE : ‖OnlineZetaEta6.etaEuler s 50‖ ≥ 1/100 :=')
+A('    norm_etaEuler_arc s hs hσ hσ1 him')
+A('  have hsep := sep_at_50 hE hs hσ hσ1 him')
+A('  refine OnlineZetaEtaSeparation.zeta_nonzero_of_eta_separation_div s hσ hσ1 50')
+A('    (one_sub_two_cpow_ne_zero hs him) ?_')
+A('  exact_mod_cast hsep')
+A('')
+A('end OnlineZetaArcMain')
+A('end')
+
+src = '\n'.join(L) + '\n'
+open(OUT, 'w').write(src)
+print(f'wrote {OUT}: {len(src)} bytes, {src.count(chr(10))} lines')
+print('roles:', {r: sum(1 for p in pieces if p['role'] == r) for r in ('re-', 're+', 'im+', 'im-')})
+print('types:', {t: sum(1 for p in pieces if p['typ'] == t) for t in ('A', 'B')})

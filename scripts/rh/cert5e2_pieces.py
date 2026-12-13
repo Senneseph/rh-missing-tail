@@ -52,6 +52,7 @@ mp.dps = 60
 DEN = 10 ** 6          # sigma grid: sigma = ai/DEN
 ZGRID = 10 ** 4        # exp evaluation point grid: zr = kz/ZGRID
 TDIG = 40              # tau bracket digits (outward)
+TB_SLACK = F(1, 10 ** 15)  # exact outward slack on the tau bracket
 
 THRf = F(THR.numerator, THR.denominator) if hasattr(THR, 'numerator') else None
 # THR/SAFETY are mpf; convert exactly via decimal strings
@@ -83,20 +84,28 @@ def _frac_from_mpf_out(x, up):
     return F(n, 10 ** TDIG)
 
 def tau_bracket(ai, bi):
-    """[tlo, thi] exact 40-digit outward bracket of tau([ai/DEN, bi/DEN])."""
+    """[tlo, thi] exact outward bracket of tau([ai/DEN, bi/DEN]).
+
+    Endpoint taus are evaluated at the *exact* rational endpoints (mpf,
+    60-digit internal precision) and rounded outward at TDIG decimals,
+    then widened by SLACK = 1e-15 so the bracket strictly contains the
+    true tau range with a margin far above the internal error.  The
+    Lean-side tau-membership lemas re-verify the consequence exactly
+    (norm_num over Fractions), so soundness does not rest on this
+    docstring story."""
     if (ai, bi) in _TB_CACHE:
         return _TB_CACHE[(ai, bi)]
     sa = F(ai, DEN); sb = F(bi, DEN)
     pts = [sa, sb]
     if sa <= F(1, 2) <= sb:
         pts.append(F(1, 2))
-    vals = [tau_mp(p.numerator / p.denominator) for p in pts]
-    tlo = _frac_from_mpf_out(min(vals), False)
-    thi = _frac_from_mpf_out(max(vals), True)
+    vals = [tau_mp(mpf(p.numerator) / mpf(p.denominator)) for p in pts]
+    tlo = _frac_from_mpf_out(min(vals), False) - TB_SLACK
+    thi = _frac_from_mpf_out(max(vals), True) + TB_SLACK
     # sanity: true tau at piece midpoint inside bracket
     mid = (sa + sb) / 2
-    tm = tau_mp(mid.numerator / mid.denominator)
-    assert tlo - mpf(1) / 10 ** 20 <= tm <= thi + mpf(1) / 10 ** 20
+    tm = tau_mp(mpf(mid.numerator) / mpf(mid.denominator))
+    assert tlo <= tm <= thi
     _TB_CACHE[(ai, bi)] = (tlo, thi)
     return tlo, thi
 
