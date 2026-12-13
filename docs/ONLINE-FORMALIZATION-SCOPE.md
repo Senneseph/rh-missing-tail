@@ -662,6 +662,46 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
   the argument-principle integral (candidate: certified discrete argument
   principle over ∂D samples from the K=50 engine). 8766 jobs green,
   0 errors / 0 warnings / 0 sorry/admit/axiom. NO RH CLAIM.
+- **N1 extraction design (audit 2026-12-13, no code yet).** Routes that
+  are DEAD: (i) discrete argument principle via chord deviation — the
+  Lipschitz constant of `ffun∘∂D` near the pole-side circle point
+  (`‖ζ‖ ~ 100` at distance `0.01` from `s = 1`) forces ~10⁷–10⁸ samples;
+  (ii) crude sup/inf arc bounds for the Jensen mean — `A ≈ 0.0047` needs
+  cancellation-level precision, bounds give width ~6; (iii) maximum
+  principle for `log‖ffun‖` — same crudeness; (iv) Rouché / windingNumber
+  — absent from the pinned Mathlib. VIABLE route: **Jensen with exact
+  pole handling + certified quadrature**:
+  - **(J1) 2D annulus nonvanishing** on `{R−η ≤ |z−C| ≤ R}` with
+    `η ≈ 0.03` (must stay `< R − ‖C−u₀‖ ≈ 0.033` so the first zero stays
+    inside): then every zero of `ffun` in `D` has weight
+    `log(R/‖C−u‖) ≥ log(R/(R−η)) ≈ 0.0042`, so `T ≤ A/0.0042`, and
+    `T ≤ 1` follows once `A < 0.0084` is certified (T is an integer).
+    Three regions: **(J1c) left part (`Re ≤ 0`): FREE** — the FE route of
+    `zeta_nonzero_circle_left` uses the sphere only to exclude
+    `s = −2k`; annulus points are at distance `≥ ‖−2−C‖ ≈ 7.499 > R`, so
+    a half-plane variant with a distance exclusion proves it.
+    **(J1a) upper part (`0 ≤ Re ≤ 1`, `Im ≥ T0`-ish): re-emit the 39
+    pieces with `im`-widened τ-brackets** `[τ_{R−η}(σ), τ_R(σ)]` (width
+    ≈ 1.004η) — mechanical generator rerun; clearance 0.00767 must
+    absorb `|∂comp/∂im|·η` (generator decides η). **(J1b) thin band
+    (`0 ≤ Re ≤ 1`, `Im < T0`): 2D K=3 engine** — mechanical.
+  - **(J2) `ffun C ≠ 0`** — engine bound at the center
+    (`‖Γ(1/2+7.07i)‖ ≈ 3.8e−5`, error ≈ 9e−12): small.
+  - **(J3) certified quadrature of `circleAverage (log ‖ffun‖)`** —
+    trapezoid rule, `N ≈ 1500–2000` samples; error = aliasing
+    `Σ_{m≠0} ĝ(mN)` with `g(t) = log‖ffun(z(t))‖` extended analytically
+    by `g = (1/2)·log(h)`, `h(t) = ffun(z(t))·ffun*(conj z(t))` (zero-free
+    in the strip by J1 + Schwarz reflection of the zero set); coefficient
+    decay `e^{−|k|α}` via contour shift (Cauchy rectangle); per-sample
+    values from the K=50 engine (≈10⁵ trig certificates — the generator
+    cost is the bottleneck; value precision 5e−6/sample suffices since
+    `N·(2π/N)·5e−6 ≈ 3e−5 ≪ 0.001`). The contour-shift Fourier estimate
+    is the riskiest Lean part (~100–200 lines: Cauchy rectangle +
+    periodicity + geometric series); NO Fourier/Poisson-summation API is
+    needed beyond that.
+  - Order of work: J1c + J2 (small) → J3 machinery (riskiest first) →
+    J1a/J1b (generator reruns) → `zeroCount = 1` → N3 band → assembly.
+  NO RH CLAIM.
 - **Phase 3 (disk count)** — after Phase 2: Jensen circular mean with a
   rigorous error band not crossing an integer, plus a bounded numerical
   sign-change assertion in `(14, 14.2)` from the Phase 2 engine.
