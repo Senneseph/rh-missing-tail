@@ -690,19 +690,41 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
   - **(J2) `ffun C ≠ 0`** — engine bound at the center
     (`‖Γ(1/2+7.07i)‖ ≈ 3.8e−5`, error ≈ 9e−12): small.
   - **(J3) certified quadrature of `circleAverage (log ‖ffun‖)`** —
-    trapezoid rule, `N ≈ 1500–2000` samples; error = aliasing
+    trapezoid rule, `N ≈ 1500–2560` samples; error = aliasing
     `Σ_{m≠0} ĝ(mN)` with `g(t) = log‖ffun(z(t))‖` extended analytically
     by `g = (1/2)·log(h)`, `h(t) = ffun(z(t))·ffun*(conj z(t))` (zero-free
     in the strip by J1 + Schwarz reflection of the zero set); coefficient
     decay `e^{−|k|α}` via contour shift (Cauchy rectangle); per-sample
-    values from the K=50 engine (≈10⁵ trig certificates — the generator
-    cost is the bottleneck; value precision 5e−6/sample suffices since
-    `N·(2π/N)·5e−6 ≈ 3e−5 ≪ 0.001`). The contour-shift Fourier estimate
-    is the riskiest Lean part (~100–200 lines: Cauchy rectangle +
-    periodicity + geometric series); NO Fourier/Poisson-summation API is
-    needed beyond that.
-  - Order of work: J1c + J2 (small) → J3 machinery (riskiest first) →
-    J1a/J1b (generator reruns) → `zeroCount = 1` → N3 band → assembly.
+    values from the K=50 engine (right arc) / K=3 (thin band) / FE-product
+    (left arc) — only ζ values needed, NO ζ′ (this is why E2 beats E1).
+    Precision needed: A to ±0.003 (true A ≈ 0.0047, threshold
+    2·log(R/(R−η)) ≈ 0.0085), so aliasing/(2π) < 0.002 → N > 1500 at
+    α = 0.0042; per-sample engine error 5e−6 ≪ 8e−5 budget.
+    **Jensen formula CONFIRMED present at this pin**: Mathlib
+    `AnalyticOnNhd.circleAverage_log_norm` (JensenFormula.lean:377):
+    `circleAverage (Real.log ‖f ·‖) c R = ∑ᶠ u, divisor f (closedBall c |R|) u *
+    Real.log (R * ‖c - u‖⁻¹) + Real.log ‖f c‖` for `f` analytic with
+    `f c ≠ 0` — apply to `ffun` (entire, `ffun C ≠ 0` = J2). Also present:
+    rectangle Cauchy `Complex.integral_boundary_rect_eq_zero_of_differentiable_on_off_countable`
+    (CauchyIntegral.lean), `fourierCoeffOn`,
+    `has_pointwise_sum_fourier_series_of_summable`, `Real.tsum_eq_tsum_fourier`
+    — but NO ready-made analytic-Fourier-decay theorem (the contour shift
+    is proved from scratch, ~100–200 lines).
+    **Route decision E1 vs E2**: E1 = quadrature of `ζ′/ζ` via the existing
+    repo equation `circleIntegral_logDeriv_ffun` (needs ζ′ per sample:
+    engine-derivative + Cauchy error + left-arc digamma — heavy); E2 =
+    Jensen quadrature of `log‖ffun‖` (only ζ per sample — light). **E2
+    chosen** (lighter per sample, comparable N, Jensen confirmed present).
+    **TWO-SIDED strip ⇒ J1-out required**: the Fourier shift for `k > 0`
+    goes to the OUTER annulus `[R, Re^{α}]`, for `k < 0` to the inner
+    `[Re^{−α}, R]`; both must be zero-free for `ffun`. So J1 = J1-in
+    (`[R−η, R]`) **plus J1-out** (`[R, R+η']`, η' ≈ 0.03) — each splits
+    into upper-arc (39-piece re-emit) + thin-band (2D K=3) + left (FE —
+    free again: `‖−2k−C‖ ≥ 7.499 > R+η'`).
+  - Order of work: J2 (small) → J3 machinery (riskiest first — validate
+    the contour-shift Fourier estimate in /tmp before any generator work)
+    → J1-in/J1-out (generator reruns) → sample certificates → `zeroCount
+    = 1` → N3 band → assembly.
   NO RH CLAIM.
 - **Phase 3 (disk count)** — after Phase 2: Jensen circular mean with a
   rigorous error band not crossing an integer, plus a bounded numerical
