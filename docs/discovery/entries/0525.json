@@ -1,0 +1,26 @@
+{
+ "id": "0525",
+ "ts": "2026-12-13T18:40:00Z",
+ "kind": "discovery",
+ "status": "active",
+ "lane": "honline program — Phase 2 N2 assembly (boundary separation: no zero of ζ anywhere on the disk circle |s − C| = R), produced UNDER the kainos-logos packed-reference discipline",
+ "unit": 220,
+ "no_rh_claim": true,
+ "title": "0525: OnlineZetaCircleNonzero GREEN — zeta_nonzero_circle : riemannZeta s ≠ 0 for every s on the circle, assembled from the left arc (0516), the K=50 upper band (5e part 3), the K=3 thin band (0518) with a new lower-arc hden π-certificate, and Mathlib's Re s ≥ 1 nonvanishing; key circle-geometry fact: 0 < Re s ≤ 1 on the circle forces Im s ≥ 14.15 or Im s ≤ −0.01, so no middle-band gap exists; 8765 jobs, 0 errors / 0 warnings / 0 sorry/admit/axiom — NO RH CLAIM",
+ "facts": [
+  "RESULT: new module formal/RhAttack/OnlineZetaCircleNonzero.lean (namespace OnlineZetaCircleNonzero) green — theorem zeta_nonzero_circle (s : ℂ) (hs : s ∈ Metric.sphere C R) : riemannZeta s ≠ 0. This is assertion N2 (boundary separation) of the plan. Build: 8765 jobs, 0 errors / 0 warnings in the module, 0 sorry/admit/axiom; full tree lake build green.",
+  "Case analysis: (1) Re s ≤ 0 → OnlineZetaCircleLeft.zeta_nonzero_circle_left (increment 4, functional equation at 1−s); (2) 0 < Re s ≤ 1 and T0 ≤ Im s → OnlineZetaArcMain.zeta_nonzero_upper_band (increment 5e part 3, K=50 eta-Euler separation); (3) 0 < Re s ≤ 1 and Im s < T0 → the thin band; (4) 1 ≤ Re s → Mathlib riemannZeta_ne_zero_of_one_le_re.",
+  "KEY GEOMETRY (why case 3 is the thin band): on the circle with 0 < Re s ≤ 1, (Re s − 1/2)² ≤ 1/4, so (Im s − T02)² = R² − (Re s − 1/2)² ≥ R² − 1/4 ≥ (708/100)² (the last via R_sq_expand and le_sqrt_of_sq_le at (707/100)² ≤ 502349/10000). With Im s < T0 = 2·T02 the positive branch is excluded, giving Im s ≤ T02 − 708/100 = −1/100 (lemma im_le_neg_hundredth); and |Im s − T02| ≤ R < 71/10 gives Im s ≥ −3/100 (lemma im_ge_neg_three_hundredth via sqrt_sq_eq_abs + R_lt_71). Hence |Im s| ≤ 3/100 and the K=3 engine (OnlineZetaBandNonzero.zeta_nonzero_band) applies. The circle never enters the region 0 < Re s ≤ 1, 3/100 < Im s < T0 — there is no middle-band gap.",
+  "Lower-arc denominator certificate (one_sub_two_cpow_ne_zero_lower): 1 − 2^{1−s} ≠ 0 on the circle with Im s < T0, via cpow_def_of_ne_zero + exp_eq_one_iff + the ℤ→ℂ canonicalization (push_cast/ring before congr_arg Complex.im), yielding Im s · log 2 = −n·2π; the arc bounds give Im s · log 2 ∈ (−0.0208, 0) (using log_two_gt_d9/log_two_lt_d9), which contains no 2πn: n = 0 contradicts Im s · log 2 < 0, and |n| ≥ 1 contradicts via pi_gt_d20 (|2πn| ≥ 2π > 6.28). Integer sign split by omega.",
+  "N1 DESIGN NOTE (pole at s = 1): the pole of ζ at s = 1 lies STRICTLY INSIDE the disk at distance exactly Δ = 1/100 from the center, since |1 − C| = sqrt(50.2349) = sqrt(502349)/100 and R = (sqrt(502349) + 1)/100 (R − |1 − C| = 1/100 exactly — the circle was designed with this margin). Therefore countZerosDisk (which requires AnalyticOnNhd on the closed disk) does NOT apply to ζ directly, and zeroCount counts zeros MINUS poles. N1 (disk count = 1 zero) must handle the pole: either a meromorphic argument-principle variant (divisor sum = 1 − 1 = 0 plus the pole order) or an entire auxiliary such as (s − 1)·ζ(s). To be settled in the next increment.",
+  "NO RH CLAIM: this increment is certified nonvanishing bookkeeping on exact rationals for the local program; it asserts no theorem about the Riemann zeta zeros beyond the formalized Lean statement above."
+ ],
+ "pins": {
+  "mathlib": "5001d742d4f4 (v4.33.1)",
+  "repo_head_before": "c4664948",
+  "modules": [
+   "formal/RhAttack/OnlineZetaCircleNonzero.lean (new)"
+  ],
+  "build": "lake build RhAttack.OnlineZetaCircleNonzero → 8765 jobs green; full lake build green"
+ }
+}

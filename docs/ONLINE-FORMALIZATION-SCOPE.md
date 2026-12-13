@@ -625,6 +625,25 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
   (cover unchanged) and rebuilt. 8761 jobs green for the main module, 0 errors
   / 0 warnings / 0 sorry/admit/axiom; full tree 17454 jobs green. The upper
   band of arc `0 < Re s ≤ 1` is now fully certified. NO RH CLAIM.
+- **Phase 2 N2 assembly — boundary separation LANDED (discovery 0525):**
+  `formal/RhAttack/OnlineZetaCircleNonzero.lean` proves
+  `zeta_nonzero_circle : riemannZeta s ≠ 0` for every `s` on the circle
+  `|s − C| = R`. Case analysis: `Re s ≤ 0` → increment 4's left arc;
+  `0 < Re s ≤ 1 ∧ T0 ≤ Im s` → the 5e-part-3 upper band; `0 < Re s ≤ 1 ∧
+  Im s < T0` → circle geometry forces `(Im s − T02)² ≥ R² − 1/4 ≥ (708/100)²`
+  (via `R_sq_expand` + `le_sqrt_of_sq_le`), so with `Im s < T0` the negative
+  branch gives `Im s ≤ −1/100`, and `|Im s − T02| ≤ R < 71/10` gives
+  `Im s ≥ −3/100` — the thin band closes with the K=3 engine
+  (`zeta_nonzero_band`), its denominator re-certified on this arc
+  (`Im s · log 2 ∈ (−0.0208, 0)` contains no `2πn`); `1 ≤ Re s` → Mathlib
+  `riemannZeta_ne_zero_of_one_le_re`. **No middle-band gap exists:** the
+  circle never enters `0 < Re s ≤ 1, 3/100 < Im s < T0`. 8765 jobs green,
+  0 errors / 0 warnings / 0 sorry/admit/axiom. **N1 design note:** the pole
+  at `s = 1` lies strictly inside the disk at distance exactly `Δ = 1/100`
+  (`R − |1 − C| = 1/100`), so `countZerosDisk` does not apply to ζ directly
+  and `zeroCount` counts zeros minus poles — N1 must handle the pole
+  (meromorphic argument principle or an entire auxiliary like `(s−1)·ζ`).
+  NO RH CLAIM.
 - **Phase 3 (disk count)** — after Phase 2: Jensen circular mean with a
   rigorous error band not crossing an integer, plus a bounded numerical
   sign-change assertion in `(14, 14.2)` from the Phase 2 engine.
