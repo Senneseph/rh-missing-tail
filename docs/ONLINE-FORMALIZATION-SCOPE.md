@@ -552,8 +552,21 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
   peeling (`log_mul`/`log_pow`) for composites; 62 theorems, in-tree build
   green (8706 jobs), 0 sorry/admit/axioms. Generators preserved under
   `scripts/rh/cert5e2_{gen,emit}.py` (the emitted module is byte-identical on
-  regeneration). NO RH CLAIM: certified real-analysis bookkeeping on exact
-  rationals.
+  regeneration). *Center-eval layer landed (0522):*
+  `formal/RhAttack/OnlineZetaArcCenters.lean` proves
+  `|cos(ĉ_j) − Ccos_j| ≤ EC_j ∧ |sin(ĉ_j) − Csin_j| ≤ EC_j` for all 49 global
+  centers `ĉ_j = k/113` — each via a **π/2 reduction** (period `355/226`,
+  keeping the Taylor argument `|t| ≤ 0.785 ≤ 1` so `Complex.exp_bound` applies;
+  a π-reduction was impossible since it leaves `|t| ≤ 1.571 > 1` and the pin has
+  no general-`|x|` exp/cos Taylor remainder), range-12 complex partial sums by
+  `norm_num`, `q mod 4` reduction via `cos/sin_add_int_mul_two_pi` +
+  `cos/sin_add_pi` + `cos/sin_add_pi_div_two`, and the `355/226`-vs-`π/2` shift
+  absorbed by `abs_cos/sin_sub_sin_le` + `pi_gt/lt_d20`; 49 theorems, in-tree
+  build green (8706 jobs), 0 sorry/admit/axioms, generator
+  `scripts/rh/cert5e2_centers.py` reproduces byte-identically. *Remaining for
+  part 2:* the 39×49 per-piece/per-term certificates, the main theorem
+  `norm_etaEuler_arc`, and the separation instantiation at K=50. NO RH CLAIM:
+  certified real-analysis bookkeeping on exact rationals.
 - **Phase 3 (disk count)** — after Phase 2: Jensen circular mean with a
   rigorous error band not crossing an integer, plus a bounded numerical
   sign-change assertion in `(14, 14.2)` from the Phase 2 engine.
