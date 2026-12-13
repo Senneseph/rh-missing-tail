@@ -563,10 +563,40 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
   `cos/sin_add_pi` + `cos/sin_add_pi_div_two`, and the `355/226`-vs-`π/2` shift
   absorbed by `abs_cos/sin_sub_sin_le` + `pi_gt/lt_d20`; 49 theorems, in-tree
   build green (8706 jobs), 0 sorry/admit/axioms, generator
-  `scripts/rh/cert5e2_centers.py` reproduces byte-identically. *Remaining for
-  part 2:* the 39×49 per-piece/per-term certificates, the main theorem
-  `norm_etaEuler_arc`, and the separation instantiation at K=50. NO RH CLAIM:
-  certified real-analysis bookkeeping on exact rationals.
+  `scripts/rh/cert5e2_centers.py` reproduces byte-identically.
+- **Phase 1 increment 5e (part 2) — per-piece/per-term certificates LANDED
+  (discovery 0523):** the certified numeric layer of the upper-band etaEuler
+  lower bound `‖etaEuler s 50‖ ≥ 1/100`. `formal/RhAttack/OnlineZetaArcPieceBase.lean`
+  (namespace `OnlineZetaArcPiece`) packages the reusable interval-arithmetic
+  mechanisms — `mul/add/sub/sum_mem_Icc`, the `cos_quad_mem_Icc` /
+  `sin_quad_mem_Icc` quadratic enclosures (`Real.cos_bound`/`sin_bound` at
+  `M ≤ 1/4`), and the fat exp window `exp_window_mem_Icc` (`Real.exp_bound` at
+  `−qmid/4`, n=12, + 4th power + `e^{4d}` window factors) — plus the shipped
+  term shapes `sreTerm`/`simTerm` built from `OnlineZetaEtaUpperBand.etaBinomCoeff j 50`.
+  On top of it `scripts/rh/cert5e2_emit_pieces.py` generates the **39** modules
+  `OnlineZetaArcPiece00..38` (one per σ-piece of the unified greedy cover of
+  `[0,1]`, roles re−/im+/re+ = 17/9/13), each proving the 49 per-term
+  `exp`/`cos`/`sin` enclosures (j=1..49; the j=0 term collapses via `log 1 = 0`)
+  and folding them via `sum_mem_Icc` into the piece theorem certifying
+  `|component of etaEuler s 50| ≥ 1/100 + 1/2000 = 0.0105` on the piece × arc
+  slice (min certified clearance 0.00767, max width 2.4276). All constants are
+  exact `Fraction`s from `scripts/rh/cert5e2_pieces.py` (centers from
+  `cert5e2_centers.center_data`, log brackets from `cert5e2_gen.LB`, 40-digit
+  outward τ brackets, angle enclosures with `M < 1/4`, exp window via the 1e-4
+  z-grid with `e^{4δ}` widening); Lean only replays `norm_num`/`linarith`.
+  All 39 build green by name (8723 jobs each), 0 errors / 0 warnings / 0
+  sorry/admit/axiom; full tree 17454 jobs green. *Remaining for part 2:* the
+  main theorem `norm_etaEuler_arc : ‖etaEuler s 50‖ ≥ 1/100` on the band
+  (bridge `etaEuler_eq_sum_binom` + `Complex.re_sum/im_sum` + `cpow_neg_re/im`
+  + `Complex.cpow_neg` to the `sreTerm`/`simTerm` sums, case analysis over the
+  39 pieces; the piece τ-bracket `[tlo,thi]` is a tight outward bracket of
+  `τ([sa,sb])`, NOT the full box `[14.14,14.18]`, so the arc hypothesis enters
+  through the circle equation), a sharper `exp(−1) < 3679/10000` certificate
+  (5b's `exp_neg_one_lt : e⁻¹ < 7/15 ≈ 0.467` is too loose — K=50 separation
+  needs `e⁻¹ < 0.4416`), the `hden : 1 − 2^{1−s} ≠ 0` π-bound certificate
+  (`t·ln2 ∈ [9.80,9.83]` contains no multiple of `2π`), and the separation
+  instantiation at K=50 → `zeta_nonzero_upper_band`. NO RH CLAIM: certified
+  real-analysis bookkeeping on exact rationals.
 - **Phase 3 (disk count)** — after Phase 2: Jensen circular mean with a
   rigorous error band not crossing an integer, plus a bounded numerical
   sign-change assertion in `(14, 14.2)` from the Phase 2 engine.
