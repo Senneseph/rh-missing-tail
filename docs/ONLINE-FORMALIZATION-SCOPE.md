@@ -528,6 +528,32 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
   prime-log bounds + Taylor/range-reduction cos/sin intervals + slice assembly
   + instantiation of the separation template at K=50). NO RH CLAIM: an
   algebraic re-association of a finite sum.
+
+  **Phase 1 increment 5e (part 2) — IN PROGRESS (foundation landed):** the
+  numeric certificate for `‖etaEuler s 50‖ ≥ 1/100` on the disk-circle upper
+  arc. *Cover (mpmath 60 dps, `scripts/rh/cert5e2_gen.py`):* a unified greedy
+  σ-cover of `[0,1]` into **N=39** pieces (roles re−/im+/re+ = 17/9/13) on
+  which a single component of `etaEuler s 50` clears `THR = 1/100` with
+  `SAFETY = 1/2000`; min certified clearance 0.0085. Per-term enclosures:
+  `e^{−σL}` via `Real.exp_bound` at `−qmid/4` (n=12) + 4th power + window
+  factors; `cos/sin(τL)` via angle addition about a *global* per-j center
+  `c_j = τ(1/2)·L̄_j` with certified `±eps` and `Real.cos_bound`/`sin_bound`.
+  *Five Lean mechanisms validated at the pin* (scratch, all compile, no
+  sorry): (M1) prime log via `Real.abs_log_sub_add_sum_range_le` +
+  `log_two_near_10`; (M2) `Real.exp_bound` (RHS in division form) + `exp_add`
+  chain + `gcongr` for the 4th power (`pow_le_pow_left` is gone at v4.33.1);
+  (M3a) the crux — exact rational `.re` of the range-12 complex partial sum by
+  `norm_num` (`exp_bound` at n=12 sums `range 12`, off-by-one trap); (M3b/M4)
+  range reduction `cos/sin(u+qπ)` via `*_add_int_mul_two_pi` + `*_add_pi`,
+  case C through `sin/cos_pi_div_two_sub`. *Foundation module landed:*
+  `formal/RhAttack/OnlineZetaArcCertBase.lean` proves `log m ∈ [lo,hi]` (exact
+  `Set.Icc`, gen5e2 rationals) for every `m ∈ [2,51]` — Mathlib constants for
+  2/3/5, Mercator series at a 7-smooth `m0` for primes 7…47, factorization
+  peeling (`log_mul`/`log_pow`) for composites; 62 theorems, in-tree build
+  green (8706 jobs), 0 sorry/admit/axioms. Generators preserved under
+  `scripts/rh/cert5e2_{gen,emit}.py` (the emitted module is byte-identical on
+  regeneration). NO RH CLAIM: certified real-analysis bookkeeping on exact
+  rationals.
 - **Phase 3 (disk count)** — after Phase 2: Jensen circular mean with a
   rigorous error band not crossing an integer, plus a bounded numerical
   sign-change assertion in `(14, 14.2)` from the Phase 2 engine.
