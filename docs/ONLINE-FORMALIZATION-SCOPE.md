@@ -739,6 +739,21 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     up `e^{-kα'}`); `#print axioms` = `[propext, Classical.choice, Quot.sound]` only,
     standalone compile 0 errors / 0 warnings. (k ≥ 0 downward case; k < 0 follows
     from reality of `g` on ℝ, `ĝ(-k) = conj ĝ(k)` — a follow-up at instantiation.)
+    **TRAPZOID ALIASING IDENTITY VALIDATED 2026-12-14** (discovery 0531, unit 226):
+    `TrapzAliasing.trapz_eq_tsum_fourierCoeffOn`
+    (`scripts/rh/validated/trapz_aliasing.lean`) proves
+    `(N:ℂ)⁻¹ · ∑_{j<N} g(2πj/N) = ∑'_m ĝ(mN)` for pointwise-convergent Fourier
+    series (ĝ = `fourierCoeffOn two_pi_pos g`): roots-of-unity geometric sum
+    (`sum_range_cexp_sample`: `∑_j exp(k·2πj·I/N) = N` if `(N:ℤ) ∣ k` else 0) +
+    `hasSum_sum` finite/infinite swap + reindexing equivalence
+    `aliasEquiv : ℤ ≃ {k // (N:ℤ) ∣ k}` (`tsum_ite_dvd_eq_tsum_mul`).
+    Standalone compile 0 errors / 0 warnings, axioms `[propext, Classical.choice,
+    Quot.sound]` only.  **Next (error bound)**: `‖trapz − ĝ 0‖ ≤ 2·M·e^{−Nα}/(1−e^{−Nα})`
+    from the contour-shift decay — all prerequisites located at this pin:
+    `Summable.tsum_eq_add_tsum_ite` (m=0 extraction), `tsum_of_nat_of_neg_add_one`
+    (ℤ split), `summable/tsum_geometric_of_lt_one`, `Real.exp_nat_mul`; the two-sided
+    geometric majorant `Summable (fun m : ℤ => M·exp(−(m.natAbs:ℝ)·β))` via
+    `Summable.of_nat_of_neg_add_one` (injectivity side-conditions by `omega`).
     **Route decision E1 vs E2**: E1 = quadrature of `ζ′/ζ` via the existing
     repo equation `circleIntegral_logDeriv_ffun` (needs ζ′ per sample:
     engine-derivative + Cauchy error + left-arc digamma — heavy); E2 =
@@ -751,7 +766,8 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     into upper-arc (39-piece re-emit) + thin-band (2D K=3) + left (FE —
     free again: `‖−2k−C‖ ≥ 7.499 > R+η'`).
   - Order of work: J2 ✓ DONE 2026-12-14 → J3 machinery: contour-shift ✓ VALIDATED
-    2026-12-14 → remaining J3 (instantiate at `g = (1/2)·log h`, trapezoid
+    2026-12-14 → trapezoid aliasing identity ✓ VALIDATED 2026-12-14 (0531/226) →
+    remaining J3 (aliasing error bound, instantiate at `g = (1/2)·log h`, trapezoid
     quadrature + aliasing bound, per-sample engine eval) → J1-in/J1-out (generator
     reruns, η ≈ 0.03) → sample certificates → `zeroCount = 1` → N3 band → assembly.
   NO RH CLAIM.

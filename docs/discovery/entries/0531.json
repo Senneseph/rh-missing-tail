@@ -1,0 +1,26 @@
+{
+ "id": "0531",
+ "ts": "2026-12-14T09:42:15Z",
+ "kind": "increment",
+ "status": "done",
+ "lane": "honline-n1-j3",
+ "unit": 226,
+ "no_rh_claim": true,
+ "title": "J3 machinery: trapezoid aliasing identity VALIDATED (TrapzAliasing)",
+ "facts": [
+  "scripts/rh/validated/trapz_aliasing.lean (215 lines, namespace TrapzAliasing) compiles standalone: 0 errors / 0 warnings; #print axioms = [propext, Classical.choice, Quot.sound] only.",
+  "Stage 1 (roots-of-unity geometric sum): sum_range_cexp_sample : sum_{j<N} exp(k*2pi*j*I/N) = if (N:Z) | k then (N:C) else 0, via geom_sum_eq + Complex.exp_eq_one_iff + mul_right_cancel₀ (the (2pi)*I cancellation is NOT a ring identity).",
+  "Stage 2 (aliasing identity): trapz_eq_tsum_fourierCoeffOn : (N:C)^-1 * sum_{j<N} g(2pi*j/N) = sum'_m fourierCoeffOn two_pi_pos g (m*N), for pointwise-convergent Fourier series; proof = hasSum_sum finite/infinite swap + HasSum.tsum_eq + reindexing equivalence aliasEquiv : Z ≃ {k // (N:Z) | k} (m |-> m*N, Int.mul_ediv_cancel / Int.ediv_mul_cancel).",
+  "Reindexing lemma tsum_ite_dvd_eq_tsum_mul : sum'_k (if (N:Z)|k then f k else 0) = sum'_m f (m*N), via tsum_subtype_eq_of_support_subset + Equiv.tsum_eq (both unconditional tsum identities).",
+  "Symbol resolution at pin v4.33.1: hasSum_sum, tsum_ite_eq, Int.ediv_mul_cancel, geom_sum_eq, Summable.tsum_eq_add_tsum_ite, tsum_of_nat_of_neg_add_one, summable/tsum_geometric_of_lt_one, fourier_zero all CONFIRMED by #check probe despite grep/kl-lookup misses; Int.natCast_injective, Int.negSucc_injective, HasSum.congr, Int.natAbs_ofNat, Summable.natAbs CONFIRMED ABSENT.",
+  "New traps: (a) push_cast; ring emits a benign positionless 'ring failed, use ring_nf' note while still succeeding -- use ring_nf for 0-warning standard; (b) field_simp leaves residual x*N/N = x goals unless (N:C) != 0 is explicit in context; (c) repo binder style is 'sum x in s' spelled with the membership symbol, not ASCII 'in' keyword variants; (d) simp [hk] on an ite needs the divisibility hypothesis as a simp arg.",
+  "Error-bound prerequisites located for the next increment: Summable.tsum_eq_add_tsum_ite extracts the m=0 term; tsum_of_nat_of_neg_add_one splits the Z tsum; the tail computes to 2*M*exp(-N*alpha)/(1-exp(-N*alpha)) via exp_nat_mul + tsum_geometric_of_lt_one; injectivity side-conditions by omega."
+ ],
+ "pins": {
+  "repo_head": "e1bb198",
+  "mathlib": "v4.33.1",
+  "files": [
+   "scripts/rh/validated/trapz_aliasing.lean"
+  ]
+ }
+}
