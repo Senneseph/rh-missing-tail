@@ -844,6 +844,32 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `etaEuler_im_pos_of_edge` (mech 1) + `etaEuler_re_ge_of_arc` (mech 3).
     Next: emit the 288 cell Lean modules, `tau_in` definition + band plumbing,
     mechanism 2/3 ∂_t-re grids, then the ζ≠0/ffun≠0 wiring.
+    **J1-D5 DONE 2026-12-14** (discovery 0539, unit 234): band geometry
+    module `OnlineZetaJ1Band.lean` landed — `etaBand = 3/100`,
+    `Rin = R − etaBand`, `tauIn σ = T02 + √(Rin² − (σ−½)²)`,
+    `tauOut σ = T02 + √(R² − (σ−½)²)`, and the core `mem_band_iff`
+    (for Re z ∈ [0,1], Im z > T02: Rin ≤ ‖z−C‖ ≤ R iff tauIn (Re z) ≤
+    Im z ≤ tauOut (Re z)), plus `norm_sub_C_sq`, `R_gt_7`, `Rin_pos`,
+    `sq_sub_le_quarter`, `rin_sq_sub_pos`/`r_sq_sub_pos`,
+    `tauIn_le_tauOut`.  Green (direct `lake env lean` EXIT 0, zero
+    diagnostics; axioms [propext, Classical.choice, Quot.sound]).
+    **J1 REGION PLAN v3** (probe `scripts/rh/j1_small_sigma_probe.py`,
+    dps=60, exact c_j) — refines the v2 boundaries, same 3 mechanisms:
+    re-upper [0, ~0.45] (re_arc ≤ −0.092, strongly negative, decreasing),
+    im [0.45, 0.52] = the already-validated 86-cell cert5e4 region B,
+    re-lower [0.51, 1].  The im region SHRINKS from 288 cells (v2) to 86
+    (v3): the small-σ probe shows the im DERIVATIVE only resolves for
+    σ ≳ 0.08 (dt_im 3.69 vs termwise width 3.68 at σ=0.08; fails at 0.05),
+    while re_arc stays ≤ −0.092 up to σ = 0.45, so re-upper carries
+    [0, 0.45] and the im mechanism only needs the narrow [0.45, 0.52]
+    gap.  New traps at pin v4.33.1: `le_of_mul_self_le_mul_self` absent
+    (use `sq_le_sq.mp` + `abs_of_nonneg`); `add_le_add_left h c` adds c on
+    the RIGHT (use `add_le_add (le_refl c)`); `simp only [pow_two]`
+    rewrites ^2 inside sqrt arguments too; `rw [← pow_two]` hits only the
+    first `a*a` occurrence (bridge `sqrt*sqrt = x` via `Real.sq_sqrt`).
+    Next: emit the 86 region-B cell Lean modules and wire `mem_band_iff`
+    into the im assembly, then mechanism 2/3 re grids, then the
+    ζ≠0/ffun≠0 wiring.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via

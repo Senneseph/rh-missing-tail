@@ -1,0 +1,24 @@
+{
+ "id": "0539",
+ "ts": "2026-12-14T17:40:00Z",
+ "kind": "increment",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 234,
+ "no_rh_claim": true,
+ "title": "J1-D5: band geometry landed (tauIn/tauOut + mem_band_iff) + region plan v3 (im region = 86-cell region B)",
+ "facts": [
+  "New module formal/RhAttack/OnlineZetaJ1Band.lean (namespace OnlineZetaJ1Band): etaBand = 3/100, Rin = R - etaBand, tauIn sigma = T02 + sqrt(Rin^2 - (sigma-1/2)^2), tauOut sigma = T02 + sqrt(R^2 - (sigma-1/2)^2); R_gt_7, Rin_pos, sq_sub_le_quarter ((sigma-1/2)^2 <= 1/4 on [0,1]), rin_sq_sub_pos, r_sq_sub_pos, tauIn_le_tauOut, norm_sub_C_sq (||z-C||^2 = (z.re-1/2)^2 + (z.im-T02)^2), and the core mem_band_iff: for Re z in [0,1], Im z > T02, (Rin <= ||z-C|| <= R) iff (tauIn (Re z) <= Im z <= tauOut (Re z)). Verified: direct lake env lean EXIT 0 zero diagnostics, lake build green (8708 jobs), axioms [propext, Classical.choice, Quot.sound], trailing newline OK.",
+  "Region plan v3 (supersedes v2 boundaries, same 3 mechanisms): new probe scripts/rh/j1_small_sigma_probe.py (dps=60, exact-Fraction c_j) measured the small-sigma top annulus: re_arc = -1.358 (sigma=0.02) .. -0.879 (0.15) .. -0.092 (0.45) (all strongly negative, decreasing in sigma); dt_re = +0.141..+0.197 (positive throughout [0.02,0.5]); im_edge >= 0.0088 for sigma >= 0.02 but the im DERIVATIVE only resolves for sigma >= ~0.08 (dt_im 3.69 vs termwise width 3.68 at 0.08; fails at 0.05). CONSEQUENCE: re-upper covers [0, ~0.45] (re very negative - comfortable), im covers [0.45, 0.52] = EXACTLY the already-validated 86-cell cert5e4 region B, re-lower covers [0.51, 1]. The im region shrinks from 288 cells (v2) to 86 cells (v3).",
+  "New Lean traps at pin v4.33.1: (1) le_of_mul_self_le_mul_self DOES NOT EXIST - for a^2 <= b^2 with a,b >= 0 conclude a <= b via sq_le_sq.mp + abs_of_nonneg rewrites (or sqrt_sq + sqrt_le_sqrt); (2) mul_self_le_mul_self EXISTS (0 <= a -> a <= b -> a*a <= b*b); (3) add_le_add_left h c elaborates with c added on the RIGHT here - for c + a <= c + b use add_le_add (le_refl c) h; (4) simp only [pow_two] is too aggressive (rewrites ^2 INSIDE sqrt arguments too, breaking later unification); (5) rw [<- pow_two] rewrites only the FIRST occurrence of a*a - bridge sqrt*sqrt = x explicitly via rw [<- pow_two]; exact Real.sq_sqrt hx.",
+  "Confirmed Mathlib names at pin: Real.sqrt_le_iff (sqrt x <= y <-> 0 <= y AND x <= y^2), Real.le_sqrt, Real.lt_sqrt, Real.sq_sqrt, Real.sqrt_sq, Real.sqrt_le_sqrt, Real.sqrt_lt, sq_le_sq (a^2 <= b^2 <-> |a| <= |b|)."
+ ],
+ "pins": {
+  "repo_head": "c564445",
+  "mathlib": "v4.33.1@5001d742d4f4",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ1Band.lean",
+   "scripts/rh/j1_small_sigma_probe.py"
+  ]
+ }
+}
