@@ -777,6 +777,20 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     to build (riskiest new machinery): the etaEuler t-derivative lemma
     (∂_t^m as explicit cpow sums, m ≤ 2) + rational S_m upper-bound
     certificates + point-eval machinery for derivative values.
+    **J1-D1 DONE 2026-12-14** (discovery 0535, unit 230): module
+    `OnlineZetaJ1Deriv.lean` — `sreDerivTerm`/`simDerivTerm` (the t-derivatives
+    of the sreTerm/simTerm summands), termwise + summed `HasDerivAt` lemmas
+    (`HasDerivAt.fun_sum`), bridges `hasDerivAt_etaEuler_re/im` to
+    `(etaEuler (σ+t*I) 50).re/.im`, and the majorant scale
+    `Sbound m σ = ∑_{j<50} c_j L_j^m e^{-σ L_j}` with
+    `|sreDerivSum|, |simDerivSum| ≤ Sbound 1 σ`.  Targeted build green
+    (8762 jobs), 0 diagnostics, axioms `[propext, Classical.choice,
+    Quot.sound]`.  Traps: `convert` on `HasDerivAt` emits typeclass-equality
+    goals (use explicit hfun/hderiv rewrites); bare `I` with only `open Real`
+    is AUTO-BOUND as an implicit (qualify `Complex.I`); `mul_const` gives
+    `1 * L` (simpa); gcongr side-goals (use `mul_le_mul_of_nonneg_left`).
+    Next: second derivatives + S₂ majorant, 2D Lipschitz assembly, generator
+    for the σ-cell certificates.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via

@@ -1,0 +1,24 @@
+{
+ "id": "0535",
+ "ts": "2026-12-14T13:05:00Z",
+ "kind": "increment",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 230,
+ "no_rh_claim": true,
+ "title": "J1-D1: etaEuler t-derivative machinery (OnlineZetaJ1Deriv) — first piece of the monotonicity+endpoint route",
+ "facts": [
+  "New module formal/RhAttack/OnlineZetaJ1Deriv.lean (namespace OnlineZetaJ1Deriv): sreDerivTerm/simDerivTerm (the t-derivatives of the sreTerm/simTerm summands: (-1)^(j+1) c_j L_j e^{-σ L_j} sin/cos(t L_j)), hasDerivAt_sreDerivTerm/hasDerivAt_simDerivTerm (termwise HasDerivAt via Real.hasDerivAt_cos/sin + chain rule + const_mul), sreDerivSum/simDerivSum (Finset.range 50 sums via HasDerivAt.fun_sum), hasDerivAt_etaEuler_re/im (bridges to (etaEuler (σ+t*I) 50).re/.im through OnlineZetaArcMain.etaEuler_re/etaEuler_im), Sbound m σ = ∑_{j<50} c_j L_j^m e^{-σ L_j} (termwise majorant scale), etaBinomCoeff_nonneg, abs_neg_one_pow, factor_nonneg, abs_sreDerivTerm_le/abs_simDerivTerm_le/abs_sreDerivSum_le/abs_simDerivSum_le (|derivative sums| ≤ Sbound 1 σ).",
+  "Verified: targeted lake build green (8762 jobs); direct `lake env lean` EXIT 0 with zero diagnostics; #print axioms = [propext, Classical.choice, Quot.sound] only; trailing newline after `end OnlineZetaJ1Deriv` confirmed via od -c.",
+  "Traps fixed during the increment: (a) `convert h3 using 1` on HasDerivAt generated a typeclass-equality goal (instAddCommGroup = normedCommRing.toAddCommGroup) — replaced by explicit hfun/hderiv rewrites + exact; (b) bare `I` in a lemma statement with only `open Real` was AUTO-BOUND as an implicit variable (I : ℂ) — must qualify Complex.I when Complex is not opened; (c) `mul_const` yields derivative `1 * L` — normalize with `simpa`; (d) gcongr on `a*|sin| ≤ a*1` produces a nonneg side-goal that absorbed the wrong `exact` — use mul_le_mul_of_nonneg_left explicitly; (e) abs-chain over 5 factors needs abs_mul ×4 + abs_neg_one_pow + abs_of_nonneg triple.",
+  "This is the first Lean piece of the J1 route redesign (discovery 0534): the monotonicity+endpoint engine needs ∂_t of the component sums (im-monotonicity for region B, ∂_t-re bounds for regions A/C). Next pieces: second derivatives + S₂ majorant, 2D Lipschitz assembly (Convex.norm_image_sub_le_of_norm_gradient_le route), then the generator for the σ-cell certificates.",
+  "NO RH CLAIM: calculus identities on finite sums only — no nonvanishing statement in this module."
+ ],
+ "pins": {
+  "repo_head": "e5d3fa7",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ1Deriv.lean"
+  ]
+ }
+}
