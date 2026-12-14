@@ -1,0 +1,23 @@
+{
+ "id": "0541",
+ "ts": "2026-12-14T19:20:00Z",
+ "kind": "increment",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 236,
+ "no_rh_claim": true,
+ "title": "J1-D6b (in progress): derivative replay emitter validated (49-term cell green) + derivative-wide-cell finding + edge-is-the-constraint + region-plan v4 idea",
+ "facts": [
+  "Derivative replay emitter scripts/rh/cert5e5_imemit.py VALIDATED: cell 0 (sigma in [0.45,0.45125]), all 49 simDerivTerm theorems green (3827 lines, direct `lake env lean` EXIT 0, zero diagnostics). The replay reuses the cert5e2 chain (OnlineZetaArcCert.log_bound, exp_window_mem_Icc 4th-power exp_bound, cos_quad/sin_quad around the landed center, cos_add expansion) plus ONE extra mul_mem_Icc for the L_j prefactor; simDerivTerm has the sreTerm (cos) shape with sign (-1)^(j+1). Symbolic types are kept (the literal kcjim appears only inside `rw [hcim]`), mirroring cert5e2_emit_pieces. Trap fixed: the final `exact` after `simp only [OnlineZetaJ1Deriv.simDerivTerm]` must sit at the SAME column as `simp only` (there is no bullet here, unlike cert5e2's `refine <;> bullet` structure) or the tactic is not parsed into the block and the goal is left unsolved.",
+  "KEY FINDING (derivative-wide-cell): the derivative bound is ROBUST -- simDerivSum >= dlo > 0 over the WHOLE region [0.45,0.52] as ONE cell (dlo = 0.5208), and dlo GROWS as cells narrow (1.5765 at width 0.00063). So the derivative mechanism (D) needs only 1 wide cell, not 86.",
+  "The EDGE bound is the tight constraint: elo < 0 for wide sigma-cells (-0.375 at width 0.07, -0.0141 at 0.00438, -0.0037 at 0.0025), elo > 0 only for sigma-width <~ 0.00125 (+0.0038). Hence the cert5e4 adaptive cover's 86 cells are driven by the edge (E), not the derivative (D).",
+  "REGION-PLAN v4 IDEA (high-value, to verify): re_arc(sigma) crosses 0 at sigma ~ 0.4974 (re_arc(0.45)=-0.092, re_arc(0.50)=+0.005, re_arc(0.51)=+0.024, slope ~1.94). With weak re-upper (re_arc <= -eps) / re-lower (re_arc - 0.03*c2 >= eps) thresholds, the im mechanism only needs the narrow gap sigma in [~0.4974, ~0.5005] (~5-10 edge cells), not [0.45,0.52] (86 cells) -- a ~10x im-emission reduction. Requires building the re grids (mechanism 2/3) and confirming (a) the N2 re_arc certification covers [0,0.4974] with re <= -eps and (b) the edge elo > 0 on the gap cells."
+ ],
+ "pins": {
+  "repo_head": "37e37cf",
+  "mathlib": "v4.33.1@5001d742d4f4",
+  "files": [
+   "scripts/rh/cert5e5_imemit.py"
+  ]
+ }
+}

@@ -883,6 +883,21 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     cos_quad_mem_Icc, exp_window_mem_Icc, ArcCert.log_bound/center_eval).
     Next: J1-D6b = emit the 86 region-B cell modules (D + E per cell) and
     wire each into `etaEuler_im_pos_of_edge` via `mem_band_iff`.
+    **J1-D6b IN PROGRESS 2026-12-14** (discovery 0541, unit 236): emitter
+    `scripts/rh/cert5e5_imemit.py` — the per-cell derivative replay is
+    VALIDATED (cell 0, all 49 `simDerivTerm` theorems green, 3827 lines,
+    direct `lake env lean` EXIT 0): the cert5e2 chain plus one extra
+    `mul_mem_Icc` for the `L_j` prefactor; trap: the closing `exact` after
+    `simp only [simDerivTerm]` must share `simp only`'s column (no bullet).
+    **Derivative-wide-cell finding**: dlo > 0 even for the WHOLE region
+    [0.45,0.52] as ONE cell (dlo = 0.5208; grows to 1.58 when narrowed) —
+    the derivative needs 1 wide cell, not 86.  The EDGE is the binding
+    constraint (elo < 0 above width ~0.00125), which is what forces the 86
+    cells.  **Region-plan v4 candidate**: re_arc crosses 0 at σ ≈ 0.4974,
+    so weak re-upper/re-lower thresholds shrink the im gap to
+    [~0.4974, ~0.5005] (~5–10 edge cells, ~10× less emission) — verify the
+    N2 re_arc coverage and the gap edge-elo before committing.  Next:
+    edge (E) emission + sum theorems, then the v3/v4 coverage decision.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via
