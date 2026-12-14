@@ -754,6 +754,15 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     (ℤ split), `summable/tsum_geometric_of_lt_one`, `Real.exp_nat_mul`; the two-sided
     geometric majorant `Summable (fun m : ℤ => M·exp(−(m.natAbs:ℝ)·β))` via
     `Summable.of_nat_of_neg_add_one` (injectivity side-conditions by `omega`).
+    **ERROR BOUND VALIDATED 2026-12-14** (discovery 0532, unit 227):
+    `TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le` proves
+    `‖trapz_N(g) − ĝ 0‖ ≤ 2·M·e^{−Nα}/(1−e^{−Nα})` — m=0 extraction by
+    `Summable.tsum_eq_add_tsum_ite`, ℤ-split by `tsum_of_nat_of_neg_add_one`
+    (EXPLICIT `f` — implicit higher-order unification deterministically times
+    out at 200k heartbeats; `maxHeartbeats 1600000` with reason comment),
+    halves `M/(1−Q) − M` and `M·Q/(1−Q)`, total `2·M·Q/(1−Q)` (Q = e^{−β}).
+    Standalone 0 errors / 0 warnings / 0 notes, clean axioms.  **J3 machinery
+    COMPLETE at mechanism level** (identity + bound); instantiation next.
     **Route decision E1 vs E2**: E1 = quadrature of `ζ′/ζ` via the existing
     repo equation `circleIntegral_logDeriv_ffun` (needs ζ′ per sample:
     engine-derivative + Cauchy error + left-arc digamma — heavy); E2 =
@@ -767,8 +776,9 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     free again: `‖−2k−C‖ ≥ 7.499 > R+η'`).
   - Order of work: J2 ✓ DONE 2026-12-14 → J3 machinery: contour-shift ✓ VALIDATED
     2026-12-14 → trapezoid aliasing identity ✓ VALIDATED 2026-12-14 (0531/226) →
-    remaining J3 (aliasing error bound, instantiate at `g = (1/2)·log h`, trapezoid
-    quadrature + aliasing bound, per-sample engine eval) → J1-in/J1-out (generator
+    aliasing error bound ✓ VALIDATED 2026-12-14 (0532/227) → **J3 machinery
+    COMPLETE** → remaining: instantiate at `g = (1/2)·log h` (M, α from the
+    contour shift), per-sample engine eval, Jensen wiring → J1-in/J1-out (generator
     reruns, η ≈ 0.03) → sample certificates → `zeroCount = 1` → N3 band → assembly.
   NO RH CLAIM.
 - **Phase 3 (disk count)** — after Phase 2: Jensen circular mean with a

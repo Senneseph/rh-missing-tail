@@ -1,0 +1,26 @@
+{
+ "id": "0532",
+ "ts": "2026-12-14T10:30:55Z",
+ "kind": "increment",
+ "status": "done",
+ "lane": "honline-n1-j3",
+ "unit": 227,
+ "no_rh_claim": true,
+ "title": "J3 machinery: aliasing ERROR BOUND validated (2MQ/(1-Q) tail)",
+ "facts": [
+  "scripts/rh/validated/trapz_aliasing.lean extended 215 -> 423 lines (commit 495c4ef): TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le proves ‖trapz_N(g) - ĝ 0‖ ≤ 2*M*exp(-(N:R)*alpha)/(1-exp(-(N:R)*alpha)) for pointwise-convergent Fourier series with ‖ĝ k‖ ≤ M*exp(-|k|*alpha), N ≥ 1.",
+  "Majorant route: Summable (fun m : Z => M*exp(-(|m|:R)*beta)) via Summable.of_nat_of_neg_add_one; halves via summable_geometric_of_lt_one with exp(-n*beta) = Q^n (Real.exp_nat_mul), Q = exp(-beta) < 1 (Real.exp_lt_one_iff).",
+  "Extraction route: Summable.tsum_eq_add_tsum_ite strips the m=0 term; norm_tsum_le_tsum_norm + Summable.tsum_le_tsum bound the tail; tsum_of_nat_of_neg_add_one splits Z; halves are M/(1-Q) - M and M*Q/(1-Q); total 2*M*Q/(1-Q) by field_simp + ring_nf.",
+  "PERFORMANCE TRAP: tsum_of_nat_of_neg_add_one with IMPLICIT f deterministically times out at the 200k heartbeat default (whnf); fix = explicit (f := fun m : Z => ite...) + set_option maxHeartbeats 1600000 with a reason comment placed AFTER the 'set_option ... in' line (linter.style requirement).",
+  "New proof traps: cast identities (↑(n+1) = ↑n + 1) are not ring goals — use simp/push_cast; a benign positionless 'ring failed, use ring_nf' note can appear while the tactic still succeeds — the 0-warning standard requires ring_nf; field_simp needs (1-Q) ≠ 0 explicitly in context; no empty line between a have-block and the following calc (linter.style.emptyLine).",
+  "J3 quadrature machinery is now COMPLETE at the mechanism level (aliasing identity 0531 + error bound 0532); remaining J3 work is instantiation: g = (1/2)*log h on the circle |z-C| = R, M/alpha supplied by J3Shift.norm_integral_exp_mul_le (contour shift), per-sample values from the K=50/K=3/FE engines, wired to AnalyticOnNhd.circleAverage_log_norm (Jensen).",
+  "Standalone compile: 0 errors / 0 warnings / 0 notes; #print axioms = [propext, Classical.choice, Quot.sound] for both theorems."
+ ],
+ "pins": {
+  "repo_head": "495c4ef",
+  "mathlib": "v4.33.1",
+  "files": [
+   "scripts/rh/validated/trapz_aliasing.lean"
+  ]
+ }
+}
