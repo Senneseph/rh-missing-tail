@@ -94,4 +94,30 @@ lemma norm_Gamma_C0 : ‖Gamma C0‖ ≥ 1 / 1000000 := by
     _ = 1 / 1000000 := Real.sqrt_sq (by norm_num)
 
 
+/-- `Complex.log (2 : ℂ) = ↑(Real.log 2)` since 2 is a positive real. -/
+lemma log_two_C : Complex.log (2 : ℂ) = (Real.log 2 : ℂ) := by
+  norm_cast
+
+/-- `‖(2 : ℂ) ^ (1 - C0)‖ = Real.exp (Real.log 2 / 2)`. -/
+lemma norm_cpow_one_sub_C0 : ‖(2 : ℂ) ^ (1 - C0)‖ = Real.exp (Real.log 2 / 2) := by
+  rw [Complex.cpow_def_of_ne_zero (by norm_num : (2 : ℂ) ≠ 0), Complex.norm_exp]
+  congr 1
+  rw [log_two_C, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+    Complex.sub_re, Complex.one_re, C0_re, Complex.sub_im, Complex.one_im, C0_im]
+  ring
+
+/-- The engine bound's nonvanishing hypothesis at the centre: `1 - 2^(1 - C0) ≠ 0`. -/
+lemma hden : (1 : ℂ) - (2 : ℂ) ^ (1 - C0) ≠ 0 := by
+  intro h
+  have h1 : (2 : ℂ) ^ (1 - C0) = 1 := by
+    linear_combination -h
+  have hn : ‖(2 : ℂ) ^ (1 - C0)‖ = ‖(1 : ℂ)‖ := by rw [h1]
+  rw [norm_cpow_one_sub_C0, norm_one] at hn
+  have hpos : (0 : ℝ) < Real.log 2 / 2 :=
+    div_pos (Real.log_pos (by norm_num)) (by norm_num)
+  have hgt : Real.exp (Real.log 2 / 2) > 1 := by
+    rw [← Real.exp_zero]
+    exact Real.exp_lt_exp.mpr hpos
+  linarith
+
 end OnlineZetaFFunCBase

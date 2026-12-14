@@ -708,10 +708,8 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     with `sin(π C0) = cosh(7.07 π)` via `Complex.sin_add_mul_I`); the crude  
     `Real.cosh(7.07 π) ≤ (3^24+1)/2` (from `exp 1 < 3`, `7.07 π < 24`) gives  
     `‖Gamma C0‖ ≥ 10^{-6}`.  J2 needs only `> ~10^{-11}` (true `‖etaEuler C 50‖  
-    = 1.744`, margin 1.9×10^{11}).  **Remaining for J2:** `hden : 1 − 2^{1−C0} ≠ 0`  
-    (cpow norm `= √2 ≠ 1`), the `‖etaEuler C 50‖ ≥ 1` evaluation (generator rerun  
-    of the 50 `sreTerm`/`simTerm` trig certificates at `7.07·log(j+1)`), and the  
-    engine combination → `riemannZeta C ≠ 0` → `ffun C ≠ 0`.  
+    = 1.744`, margin 1.9×10^{11}).  **`hden` DONE 2026-12-14** — `norm_cpow_one_sub_C0 : ‖(2:ℂ)^(1−C0)‖ = Real.exp(Real.log 2 / 2) = √2` and `hden : 1 − 2^{1−C0} ≠ 0` (via `Complex.cpow_def_of_ne_zero` + `Complex.norm_exp`; `exp(log 2/2) > 1` since `log 2 > 0`).  
+    **Remaining for J2:** the `‖etaEuler C 50‖ ≥ 1` evaluation (generator rerun of the 50 `sreTerm`/`simTerm` trig certificates at `7.07·log(j+1)`), and the engine combination → `riemannZeta C ≠ 0` → `ffun C ≠ 0`.  
   - **(J3) certified quadrature of `circleAverage (log ‖ffun‖)`** —
     trapezoid rule, `N ≈ 1500–2560` samples; error = aliasing
     `Σ_{m≠0} ĝ(mN)` with `g(t) = log‖ffun(z(t))‖` extended analytically
