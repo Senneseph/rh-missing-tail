@@ -210,6 +210,214 @@ theorem trapz_eq_tsum_fourierCoeffOn (g : ℝ → ℂ) (N : ℕ) (hN : 0 < N)
 
 end Alias
 
+section ErrorBound
+
+set_option maxHeartbeats 1600000 in
+-- reason: the ℤ-splitting tsum rewrites (`tsum_of_nat_of_neg_add_one` with the
+-- ite/natAbs summand) and the final `field_simp`/`ring` finish exceed the
+-- 200000-heartbeat default (measured: deterministic whnf timeout at default).
+/-- **Aliasing error bound**: for a `2π`-periodic `g` whose Fourier series converges
+pointwise to `g` and whose Fourier coefficients decay as `‖ĝ k‖ ≤ M·exp(-|k|·α)`, the
+`N`-point trapezoidal sum approximates the mean `ĝ 0` with error at most
+`2·M·exp(-N·α)/(1 - exp(-N·α))`. NO RH CLAIM: pure Fourier machinery. -/
+theorem norm_trapz_sub_fourierCoeffOn_zero_le (g : ℝ → ℂ) (N : ℕ) (hN : 1 ≤ N)
+    (M α : ℝ) (hM : 0 ≤ M) (hα : 0 < α)
+    (hdec : ∀ k : ℤ, ‖fourierCoeffOn two_pi_pos g k‖
+        ≤ M * Real.exp (-((k.natAbs : ℝ)) * α))
+    (hser : ∀ x : ℝ, HasSum
+      (fun k : ℤ => fourierCoeffOn two_pi_pos g k * cexp ((k : ℂ) * (x : ℂ) * I)) (g x)) :
+    ‖(N : ℂ)⁻¹ * ∑ j ∈ Finset.range N, g (2 * π * (j : ℝ) / N)
+        - fourierCoeffOn two_pi_pos g 0‖
+      ≤ 2 * M * Real.exp (-((N : ℝ) * α)) / (1 - Real.exp (-((N : ℝ) * α))) := by
+  have hN0 : 0 < N := by omega
+  set β : ℝ := (N : ℝ) * α with hβdef
+  set Q : ℝ := Real.exp (-β) with hQdef
+  have hβ : 0 < β := by rw [hβdef]; exact mul_pos (Nat.cast_pos.mpr hN0) hα
+  have hQ0 : 0 < Q := by rw [hQdef]; exact Real.exp_pos _
+  have hQ1 : Q < 1 := by rw [hQdef]; exact Real.exp_lt_one_iff.mpr (by linarith)
+  have h1Q : (1 : ℝ) - Q ≠ 0 := by linarith
+  -- geometric summability
+  have hsumQ : Summable fun n : ℕ => Q ^ n := summable_geometric_of_lt_one hQ0.le hQ1
+  have hmaj_nat : Summable fun n : ℕ => M * Q ^ n := hsumQ.mul_left M
+  have hmaj_neg : Summable fun n : ℕ => M * Q * Q ^ n := hsumQ.mul_left (M * Q)
+  -- integer majorant summability
+  have hmaj : Summable fun m : ℤ => M * Real.exp (-((m.natAbs : ℝ)) * β) := by
+    refine Summable.of_nat_of_neg_add_one ?pos ?neg
+    · have hfeq : (fun n : ℕ => M * Real.exp (-(((n : ℤ).natAbs : ℝ)) * β))
+        = fun n => M * Q ^ n := by
+        funext n
+        have hna : ((n : ℤ).natAbs : ℝ) = (n : ℝ) := by rw [Int.natAbs_natCast]
+        rw [hna]
+        have hexp : Real.exp (-((n : ℝ)) * β) = Q ^ n := by
+          rw [hQdef, ← Real.exp_nat_mul]; congr 1; ring_nf
+        rw [hexp]
+      rw [hfeq]; exact hmaj_nat
+    · have hfeq : (fun n : ℕ => M * Real.exp (-(((-(↑n + 1) : ℤ).natAbs : ℝ)) * β))
+        = fun n => M * Q * Q ^ n := by
+        funext n
+        have hna : ((-(↑n + 1) : ℤ).natAbs : ℝ) = (n : ℝ) + 1 := by
+          have h2 : (-(↑n + 1) : ℤ).natAbs = n + 1 := by
+            rw [Int.natAbs_neg]
+            have h3 : (↑n + 1 : ℤ) = ↑(n + 1) := by simp
+            rw [h3, Int.natAbs_natCast]
+          rw [h2]
+          simp
+        rw [hna]
+        have hexp : Real.exp (-(((n : ℝ) + 1)) * β) = Q ^ (n + 1) := by
+          rw [hQdef, ← Real.exp_nat_mul]; congr 1; push_cast; ring_nf
+        rw [hexp, pow_succ]; ring_nf
+      rw [hfeq]; exact hmaj_neg
+  -- bridge: decay majorant at m·N rewrites to the β-form
+  have hbridge : ∀ m : ℤ, M * Real.exp (-(((m * N).natAbs : ℝ)) * α)
+      = M * Real.exp (-((m.natAbs : ℝ)) * β) := by
+    intro m
+    have h1 : ((m * N).natAbs : ℝ) = (m.natAbs : ℝ) * (N : ℝ) := by
+      rw [Int.natAbs_mul, Int.natAbs_natCast, Nat.cast_mul]
+    rw [h1, hβdef]; congr 1; ring_nf
+  -- summability of the aliased coefficients
+  have hsum_gN : Summable fun m : ℤ => fourierCoeffOn two_pi_pos g (m * N) :=
+    Summable.of_norm_bounded hmaj fun m => by
+      rw [← hbridge m]; exact hdec (m * N)
+  -- pointwise norm bound for the m=0-stripped family
+  have hpoint' : ∀ m : ℤ,
+      ‖(if m = 0 then (0 : ℂ) else fourierCoeffOn two_pi_pos g (m * N))‖
+        ≤ M * Real.exp (-((m.natAbs : ℝ)) * β) := by
+    intro m
+    by_cases hm : m = 0
+    · subst hm; simp; linarith
+    · rw [if_neg hm, ← hbridge m]; exact hdec (m * N)
+  have hsum_norm : Summable
+      fun m : ℤ => ‖(if m = 0 then (0 : ℂ) else fourierCoeffOn two_pi_pos g (m * N))‖ :=
+    Summable.of_norm_bounded hmaj fun m => by
+      rw [Real.norm_of_nonneg (norm_nonneg _)]; exact hpoint' m
+  -- the ite majorant is summable
+  have hsum_Maj : Summable
+      fun m : ℤ => (if m = 0 then (0 : ℝ) else M * Real.exp (-((m.natAbs : ℝ)) * β)) :=
+    Summable.of_norm_bounded hmaj fun m => by
+      by_cases hm : m = 0
+      · subst hm; simp; linarith
+      · rw [if_neg hm]
+        exact le_of_eq (Real.norm_of_nonneg (mul_nonneg hM (Real.exp_pos _).le))
+  -- pointwise bound against the ite majorant
+  have hpoint_ite : ∀ m : ℤ,
+      ‖(if m = 0 then (0 : ℂ) else fourierCoeffOn two_pi_pos g (m * N))‖
+        ≤ (if m = 0 then (0 : ℝ) else M * Real.exp (-((m.natAbs : ℝ)) * β)) := by
+    intro m
+    by_cases hm : m = 0
+    · rw [if_pos hm, if_pos hm]; simp
+    · rw [if_neg hm, if_neg hm, ← hbridge m]; exact hdec (m * N)
+  -- aliasing + m=0 extraction
+  have halias : (N : ℂ)⁻¹ * ∑ j ∈ Finset.range N, g (2 * π * (j : ℝ) / N)
+      = ∑' m : ℤ, fourierCoeffOn two_pi_pos g (m * N) :=
+    trapz_eq_tsum_fourierCoeffOn g N hN0 hser
+  have hextract : ∑' m : ℤ, fourierCoeffOn two_pi_pos g (m * N)
+      = fourierCoeffOn two_pi_pos g 0
+        + ∑' m : ℤ, (if m = 0 then (0 : ℂ) else fourierCoeffOn two_pi_pos g (m * N)) := by
+    have h := Summable.tsum_eq_add_tsum_ite hsum_gN (0 : ℤ)
+    simpa using h
+  have hkey : (N : ℂ)⁻¹ * ∑ j ∈ Finset.range N, g (2 * π * (j : ℝ) / N)
+        - fourierCoeffOn two_pi_pos g 0
+      = ∑' m : ℤ, (if m = 0 then (0 : ℂ) else fourierCoeffOn two_pi_pos g (m * N)) := by
+    rw [halias, hextract]; abel
+  -- the geometric tail sum over ℤ
+  have geo_sum : ∑' m : ℤ,
+      (if m = 0 then (0 : ℝ) else M * Real.exp (-((m.natAbs : ℝ)) * β))
+      = 2 * M * Q / (1 - Q) := by
+    -- step 1: pointwise rewrite of the summand to the Q-power form
+    have hstep1 : ∑' m : ℤ, (if m = 0 then (0 : ℝ)
+          else M * Real.exp (-((m.natAbs : ℝ)) * β))
+        = ∑' m : ℤ, (if m = 0 then (0 : ℝ) else M * Q ^ m.natAbs) :=
+      tsum_congr fun m => by
+        by_cases hm : m = 0
+        · simp [hm]
+        · rw [if_neg hm, if_neg hm]; congr 1
+          rw [hQdef, ← Real.exp_nat_mul]; congr 1; ring_nf
+    rw [hstep1]
+    -- step 2: the two halves as explicit series
+    have hhalf1 : ∑' n : ℕ, (if (n : ℤ) = 0 then (0 : ℝ) else M * Q ^ ((n : ℤ).natAbs))
+        = ∑' n : ℕ, M * Q ^ n - M := by
+      have hext := Summable.tsum_eq_add_tsum_ite hmaj_nat (0 : ℕ)
+      have hfeq : (fun n : ℕ => (if n = 0 then (0 : ℝ) else M * Q ^ n))
+          = (fun n : ℕ => (if (n : ℤ) = 0 then (0 : ℝ) else M * Q ^ ((n : ℤ).natAbs))) := by
+        funext n
+        by_cases hn : n = 0
+        · simp [hn]
+        · simp [hn, Int.natAbs_natCast]
+      rw [hfeq] at hext
+      have hpow0 : M * Q ^ (0 : ℕ) = M := by simp
+      rw [hpow0] at hext
+      linarith
+    have hhalf2 : ∑' n : ℕ, (if (-(↑n + 1) : ℤ) = 0 then (0 : ℝ)
+          else M * Q ^ ((-(↑n + 1) : ℤ).natAbs))
+        = M * Q * (1 - Q)⁻¹ := by
+      have hfeq : (fun n : ℕ => (if (-(↑n + 1) : ℤ) = 0 then (0 : ℝ)
+            else M * Q ^ ((-(↑n + 1) : ℤ).natAbs)))
+          = fun n : ℕ => M * Q * Q ^ n := by
+        funext n
+        have h1 : ((-(↑n + 1) : ℤ).natAbs) = n + 1 := by
+          rw [Int.natAbs_neg]
+          have h3 : (↑n + 1 : ℤ) = ↑(n + 1) := by simp
+          rw [h3, Int.natAbs_natCast]
+        have h2 : (-(↑n + 1) : ℤ) ≠ 0 := by
+          have hpos : (0 : ℤ) < ↑n + 1 := by positivity
+          linarith
+        rw [if_neg h2, h1, pow_succ']; ring_nf
+      rw [hfeq, tsum_mul_left, tsum_geometric_of_lt_one hQ0.le hQ1]
+    -- step 3: assemble via the ℤ-splitting
+    have hA : Summable fun n : ℕ =>
+        (if (n : ℤ) = 0 then (0 : ℝ) else M * Q ^ ((n : ℤ).natAbs)) := by
+      have hfeq : (fun n : ℕ => (if (n : ℤ) = 0 then (0 : ℝ) else M * Q ^ ((n : ℤ).natAbs)))
+          = fun n : ℕ => (if n = 0 then (0 : ℝ) else M * Q ^ n) := by
+        funext n
+        by_cases hn : n = 0
+        · simp [hn]
+        · simp [hn, Int.natAbs_natCast]
+      rw [hfeq]
+      refine Summable.of_norm_bounded hmaj_nat fun n => ?_
+      by_cases hn : n = 0
+      · subst hn; simp; linarith
+      · rw [if_neg hn]
+        exact le_of_eq (Real.norm_of_nonneg (mul_nonneg hM (pow_nonneg hQ0.le _)))
+    have hB : Summable fun n : ℕ =>
+        (if (-(↑n + 1) : ℤ) = 0 then (0 : ℝ) else M * Q ^ ((-(↑n + 1) : ℤ).natAbs)) := by
+      have hfeq : (fun n : ℕ => (if (-(↑n + 1) : ℤ) = 0 then (0 : ℝ)
+            else M * Q ^ ((-(↑n + 1) : ℤ).natAbs)))
+          = fun n : ℕ => M * Q * Q ^ n := by
+        funext n
+        have h1 : ((-(↑n + 1) : ℤ).natAbs) = n + 1 := by
+          rw [Int.natAbs_neg]
+          have h3 : (↑n + 1 : ℤ) = ↑(n + 1) := by simp
+          rw [h3, Int.natAbs_natCast]
+        have h2 : (-(↑n + 1) : ℤ) ≠ 0 := by
+          have hpos : (0 : ℤ) < ↑n + 1 := by positivity
+          linarith
+        rw [if_neg h2, h1, pow_succ']; ring_nf
+      rw [hfeq]; exact hmaj_neg
+    have hsplit := tsum_of_nat_of_neg_add_one
+      (f := fun m : ℤ => (if m = 0 then (0 : ℝ) else M * Q ^ m.natAbs)) hA hB
+    rw [hhalf1, hhalf2] at hsplit
+    -- hsplit : ∑' m, f m = (∑' n, M*Q^n - M) + M*Q*(1-Q)⁻¹
+    have hgeomTsum : ∑' n : ℕ, M * Q ^ n = M * (1 - Q)⁻¹ := by
+      rw [tsum_mul_left, tsum_geometric_of_lt_one hQ0.le hQ1]
+    rw [hgeomTsum] at hsplit
+    -- hsplit : ∑' m, f m = (M*(1-Q)⁻¹ - M) + M*Q*(1-Q)⁻¹
+    have hfinal : M * (1 - Q)⁻¹ - M + M * Q * (1 - Q)⁻¹ = 2 * M * Q / (1 - Q) := by
+      field_simp
+      ring
+    rw [hsplit, hfinal]
+  calc ‖(N : ℂ)⁻¹ * ∑ j ∈ Finset.range N, g (2 * π * (j : ℝ) / N)
+        - fourierCoeffOn two_pi_pos g 0‖
+      = ‖∑' m : ℤ, (if m = 0 then (0 : ℂ) else fourierCoeffOn two_pi_pos g (m * N))‖ := by
+        rw [hkey]
+    _ ≤ ∑' m : ℤ, ‖(if m = 0 then (0 : ℂ) else fourierCoeffOn two_pi_pos g (m * N))‖ :=
+        norm_tsum_le_tsum_norm hsum_norm
+    _ ≤ ∑' m : ℤ, (if m = 0 then (0 : ℝ) else M * Real.exp (-((m.natAbs : ℝ)) * β)) :=
+        Summable.tsum_le_tsum hpoint_ite hsum_norm hsum_Maj
+    _ = 2 * M * Q / (1 - Q) := geo_sum
+
+end ErrorBound
+
 end TrapzAliasing
 
 #print axioms TrapzAliasing.trapz_eq_tsum_fourierCoeffOn
+#print axioms TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le
