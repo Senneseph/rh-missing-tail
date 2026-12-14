@@ -730,7 +730,15 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     (CauchyIntegral.lean), `fourierCoeffOn`,
     `has_pointwise_sum_fourier_series_of_summable`, `Real.tsum_eq_tsum_fourier`
     — but NO ready-made analytic-Fourier-decay theorem (the contour shift
-    is proved from scratch, ~100–200 lines).
+    is proved from scratch). **CONTOUR-SHIFT VALIDATED 2026-12-14** (discovery
+    0530, unit 225): `J3Shift.norm_integral_exp_mul_le`
+    (`scripts/rh/validated/contour_shift_fourier_decay.lean`) proves
+    `‖∫₀^{2π} g(t)e^{-ikt} dt‖ ≤ 2π·M·e^{-kα'}` for a 2π-periodic `g` analytic and
+    bounded by `M` on `|Im t| < α`, for every `0 ≤ α' < α` — Cauchy–Goursat on the
+    rectangle `0 … 2π-α'I` (vertical sides cancel by periodicity, bottom edge picks
+    up `e^{-kα'}`); `#print axioms` = `[propext, Classical.choice, Quot.sound]` only,
+    standalone compile 0 errors / 0 warnings. (k ≥ 0 downward case; k < 0 follows
+    from reality of `g` on ℝ, `ĝ(-k) = conj ĝ(k)` — a follow-up at instantiation.)
     **Route decision E1 vs E2**: E1 = quadrature of `ζ′/ζ` via the existing
     repo equation `circleIntegral_logDeriv_ffun` (needs ζ′ per sample:
     engine-derivative + Cauchy error + left-arc digamma — heavy); E2 =
@@ -742,10 +750,10 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     (`[R−η, R]`) **plus J1-out** (`[R, R+η']`, η' ≈ 0.03) — each splits
     into upper-arc (39-piece re-emit) + thin-band (2D K=3) + left (FE —
     free again: `‖−2k−C‖ ≥ 7.499 > R+η'`).
-  - Order of work: J2 ✓ DONE 2026-12-14 → J3 machinery (riskiest first — validate
-    the contour-shift Fourier estimate in /tmp before any generator work)
-    → J1-in/J1-out (generator reruns) → sample certificates → `zeroCount
-    = 1` → N3 band → assembly.
+  - Order of work: J2 ✓ DONE 2026-12-14 → J3 machinery: contour-shift ✓ VALIDATED
+    2026-12-14 → remaining J3 (instantiate at `g = (1/2)·log h`, trapezoid
+    quadrature + aliasing bound, per-sample engine eval) → J1-in/J1-out (generator
+    reruns, η ≈ 0.03) → sample certificates → `zeroCount = 1` → N3 band → assembly.
   NO RH CLAIM.
 - **Phase 3 (disk count)** — after Phase 2: Jensen circular mean with a
   rigorous error band not crossing an integer, plus a bounded numerical
