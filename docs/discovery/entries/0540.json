@@ -6,12 +6,13 @@
  "lane": "honline-n1-j1",
  "unit": 235,
  "no_rh_claim": true,
- "title": "J1-D6a: per-term certificate data layer for the im mechanism (cert5e5_dercells.py), exact-rational validated on 86 region-B cells",
+ "title": "J1-D6a: per-term certificate data layer for the im mechanism (cert5e5_dercells.py, simple + full-internals), exact-validated on 86 region-B cells",
  "facts": [
   "New script scripts/rh/cert5e5_dercells.py (additive — does not modify the validated cert5e4_imcells.py): exposes the PER-TERM bracket data the Lean emitter will replay. deriv_term_data(ai,bi,j) encloses simDerivTerm j sigma t = (-1)^(j+1) c_j L_j e^{-sigma L_j} cos(t L_j) in [plo_j,phi_j] from the log/exp/cos sub-brackets; edge_term_data(ai,bi,j) encloses simTerm j sigma t = (-1)^(j+1) c_j e^{-sigma L_j} sin(t L_j) in [plo_j,phi_j] from the log/exp/sin sub-brackets on the cell tau_in range.",
   "VALIDATED: validate_cell sums plo_j over j=1..49 (j=0 contributes 0 since L_0=log 1=0) and asserts EXACT Fraction equality with the cert5e4 cell bounds deriv_cell/edge_cell. Ran on all 86 region-B cells [0.45,0.52]: per-term sum == cell bound for every cell (min dlo = 1.439253, min elo = 0.000140 — identical to the landed cert5e4 region-B validation). So the emitter can replay the same per-term brackets and recover each cell bound by a norm_num sum.",
   "This is the data foundation for J1-D6b: the Lean emission of the 86 region-B cell modules. The derivative replay reuses the OnlineZetaArcPieceBase interval machinery (mul_mem_Icc, cos_quad_mem_Icc, exp_window_mem_Icc, OnlineZetaArcCert.log_bound/center_eval) plus ONE extra mul_mem_Icc for the L_j prefactor vs the cert5e2 sreTerm/simTerm shape; the edge replay reuses the same machinery at the tau_in (inner-arc) t-range.",
-  "Region-plan v3 remainder for the im mechanism: emit 86 cell modules (derivative bound D + edge bound E per cell), wire each into etaEuler_im_pos_of_edge via mem_band_iff, then the engine-bound/denominator wiring to zeta != 0 / ffun != 0."
+  "Region-plan v3 remainder for the im mechanism: emit 86 cell modules (derivative bound D + edge bound E per cell), wire each into etaEuler_im_pos_of_edge via mem_band_iff, then the engine-bound/denominator wiring to zeta != 0 / ffun != 0.",
+  "EXTENDED same increment: deriv_term_data_full / edge_term_data_full expose EVERY intermediate constant the Lean emitter replays (exp window zr/d/ad/Zf/P/Rb/qmid/h/qlo/qhi, trig center chat/ylo/yhi/M/mlo/cy_lo/cy_hi/sy_lo/sy_hi, center-eval brackets a1/a2/b1/b2 and A/B, the cx/sx brackets) — mirroring cert5e2_pieces._term_data_raw for the band t-ranges (TLO/THI for the derivative box, tau_in range for the edge). validate_full_cell checks full-internals brackets == simple brackets termwise. Re-ran on all 86 region-B cells: full == simple == cell bounds (exact Fractions), min dlo 1.439253, min elo 0.000140. The emitter data prep for J1-D6b is now complete."
  ],
  "pins": {
   "repo_head": "406697c",
