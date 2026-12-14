@@ -870,6 +870,19 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     Next: emit the 86 region-B cell Lean modules and wire `mem_band_iff`
     into the im assembly, then mechanism 2/3 re grids, then the
     ζ≠0/ffun≠0 wiring.
+    **J1-D6a DONE 2026-12-14** (discovery 0540, unit 235): per-term
+    certificate data layer `scripts/rh/cert5e5_dercells.py` (additive — does
+    not touch the validated cert5e4).  `deriv_term_data`/`edge_term_data`
+    expose the per-summand brackets [plo_j, phi_j] for simDerivTerm
+    (= (-1)^(j+1) c_j L_j e^{-σL_j} cos(tL_j), the ∂_t im summand, with one
+    extra L_j prefactor vs the cert5e2 simTerm shape) and simTerm (edge,
+    on the tau_in inner-arc t-range).  VALIDATED: summing plo_j over j=1..49
+    reproduces the cert5e4 cell bounds EXACTLY (Fraction equality) on all 86
+    region-B cells (min dlo 1.439253, min elo 0.000140).  The Lean replay
+    reuses the OnlineZetaArcPieceBase interval machinery (mul_mem_Icc,
+    cos_quad_mem_Icc, exp_window_mem_Icc, ArcCert.log_bound/center_eval).
+    Next: J1-D6b = emit the 86 region-B cell modules (D + E per cell) and
+    wire each into `etaEuler_im_pos_of_edge` via `mem_band_iff`.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via
