@@ -45,6 +45,8 @@ The argument of Part 8 is stated as a proof **conditional on that one piece**.
 Nothing in this repository yet claims that the Riemann Hypothesis has been proved, only that some progress has been made where previously it was thought unproductive.  
 So even if this effort fails to resolve the primary question, it becomes a further historical footnote as we have explored "beyond the door" and shown still, "it doth not yet appear".
 
+**Framing (owner directive, 2026-12-14).** The goal of this repository is a **candidate solution for the Riemann Hypothesis** — the skeleton above completed and made machine-verified end to end. The standing *no-RH-claim* convention governs **certification language only**: nothing here asserts *official* correctness, because certification is an external decision (Clay Institute / peer review) and the solution must work regardless of that feedback. It is "simply not official" until certified — not smaller in ambition.
+
 ### 1. The hypothesis, and the counting reframe
 
 The Riemann zeta function $ζ(s)$, for $Re(s) > 1$:

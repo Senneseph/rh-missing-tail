@@ -13,6 +13,23 @@
 > historical record of the external event only (discovery entry 0504); it
 > does not govern this program's plan. The no-RH-claim invariant
 > continues to govern this program's own output.
+>
+> **GOAL FRAMING (owner directive, 2026-12-14) — CANDIDATE RH SOLUTION.**
+> This program's goal is to produce a **candidate solution for the Riemann
+> Hypothesis**: a complete, formally verified argument that every
+> nontrivial zero of ζ lies on the critical line (endpoint: `RH qz` on
+> Mathlib's actual zero set, via the B25 endpoint with its named inputs
+> discharged). The standing **no-RH-claim invariant governs CERTIFICATION
+> LANGUAGE ONLY**: no artifact here may assert *official* correctness —
+> certification is an external decision (Clay Institute / peer review),
+> and the solution must work regardless of that feedback; it is "simply
+> not official" until certified. Consequences for documentation and
+> reports: (1) state the goal as a complete candidate solution, never as
+> a bounded fragment or exercise; (2) keep the disclaimers (no
+> official-certification claims) but never use them to downplay the goal;
+> (3) completeness audits must track the FULL chain to `RH qz` — the
+> `honline` lane AND the other named faces (`hzF`/`hPT2`/`hOffCPT2`, see
+> docs/FRONTIER-AND-RECORD-PLAN.md).
 
 ## Tooling (2026-12-02): kainos-logos pinned reference — resolve, then write
 
@@ -43,6 +60,27 @@ smallest of the four residual named inputs (`hzF`, `honline`, `hPT2`,
 a bounded numerical proof — i.e. the only one that can in principle be
 DISCHARGED in-tree, the same way `hqz` was discharged by ZetaConcrete
 (0476).
+
+### The full chain to `RH qz` (candidate-solution completeness map)
+
+Per the 2026-12-14 goal framing, the deliverable is a COMPLETE candidate
+solution: the B25 endpoint instantiated at `qz` with every named input
+discharged. The chain and its faces (details and live mechanisms in
+docs/FRONTIER-AND-RECORD-PLAN.md):
+
+| face | content | status |
+|---|---|---|
+| `hqz` | `qz.Z` = Mathlib non-real zeta zeros | DISCHARGED (ZetaConcrete, 0476) |
+| `hzF` ([Z78]) | zero-free half-plane θ | record family at method contact (TEN in tree, 0256); ladder idle below contact |
+| `hPT2` ([Z-PT2]) | on-line data to tPT2 = 3,000,175,332,800 | provenance-complete + bit-pinned (0263): Platt isolation + Platt–Trudgian, SHA-256 anchored |
+| `honline` | on-line below 14.14 | THIS LANE (OnlineZeta* chain: N2 → N1 disk count → N3 → assembly) |
+| `hOffC`/`hOffCPT2` | no off-pair on [tPT2, ∞) | TERMINAL FACE — open; the remaining mathematical work item |
+
+The `honline` lane is the critical path currently under construction;
+the terminal face is tracked as the open mathematical residue of the
+candidate solution. No face may be described as decorative: the
+candidate solution is complete only when the endpoint theorem closes
+with all inputs discharged.
 
 ## Proof structure (classical, independent of any external exposition)
 
