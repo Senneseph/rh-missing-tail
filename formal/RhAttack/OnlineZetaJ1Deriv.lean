@@ -498,4 +498,31 @@ lemma etaEuler_im_sub_le {σ d a b : ℝ} (hab : a ≤ b)
       exact hle u hu)
 
 
+/-- **Region-B im mechanism (assembly core).**  If the t-derivative of
+`(etaEuler (σ+·I) 50).im` is `≥ d ≥ 0` on `(a, t)` and the imaginary part at
+the left endpoint `a` is `≥ e > 0`, then the imaginary part at `t` is `> 0`.
+Instantiating `a := τ_in(σ)`, `t` anywhere in the band, and the cell
+certificates `d > 0`, `e > 0` from `cert5e4_imcells` gives nonvanishing on
+the whole J1-in band piece (imaginary-part mechanism). -/
+lemma etaEuler_im_pos_of_edge {σ e d a t : ℝ} (hab : a ≤ t)
+    (hge : ∀ u ∈ Set.Ioo a t, d ≤ simDerivSum σ u)
+    (hedge : e ≤ (OnlineZetaEta6.etaEuler ((σ:ℂ) + (a:ℂ) * Complex.I) 50).im)
+    (hd : 0 ≤ d) (he : 0 < e) :
+    0 < (OnlineZetaEta6.etaEuler ((σ:ℂ) + (t:ℂ) * Complex.I) 50).im := by
+  have h1 := etaEuler_im_sub_ge hab hge
+  have h2 : 0 ≤ d * (t - a) := mul_nonneg hd (sub_nonneg.mpr hab)
+  linarith
+
+/-- Dual assembly core for the real-part mechanism (region C): if the
+t-derivative of `(etaEuler (σ+·I) 50).re` is `≤ d` on `(a, t)` and the real
+part at the RIGHT endpoint `t` (the outer arc) is `≥ e`, then the real part
+at the left endpoint `a` is `≥ e - d·(t-a)`. -/
+lemma etaEuler_re_ge_of_arc {σ e d a t : ℝ} (hab : a ≤ t)
+    (hle : ∀ u ∈ Set.Ioo a t, sreDerivSum σ u ≤ d)
+    (hedge : e ≤ (OnlineZetaEta6.etaEuler ((σ:ℂ) + (t:ℂ) * Complex.I) 50).re) :
+    e - d * (t - a) ≤ (OnlineZetaEta6.etaEuler ((σ:ℂ) + (a:ℂ) * Complex.I) 50).re := by
+  have h1 := etaEuler_re_sub_le hab hle
+  linarith
+
+
 end OnlineZetaJ1Deriv

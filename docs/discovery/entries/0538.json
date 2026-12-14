@@ -1,0 +1,26 @@
+{
+ "id": "0538",
+ "ts": "2026-12-14T16:20:00Z",
+ "kind": "increment",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 233,
+ "no_rh_claim": true,
+ "title": "J1-D4: im-mechanism generator validated (288 cells over [0.15,0.53]) + assembly lemmas",
+ "facts": [
+  "New generator scripts/rh/cert5e4_imcells.py: exact-rational simulator for the J1-in band IM mechanism (region-plan v2 mechanism 1). Per sigma-cell it certifies (D) the band-box derivative bound simDerivSum >= dlo > 0 over [sa,sb]x[TLO,THI] and (E) the inner-edge bound im(sigma, tau_in(sigma)) >= elo > 0, reusing the landed center layer (circle centers stay valid: band angle offset <= 0.03*L_j < 1/4, asserted) and the cert5e2 exp/trig interval machinery. j=0 terms are exactly 0 (L_0 = log 1 = 0). Adaptive bisection cover on the 10^6 sigma grid.",
+  "VALIDATED: region B [0.45,0.52] -> 86 cells, min dlo = 1.439, min elo = 0.000140. Full im region [0.15,0.53] -> 288 cells, min dlo = 1.422, min elo = 7e-6 (= ~766x the K=50 engine error 9.14e-12, so (e-eps)/3 > 0 holds everywhere). Containment sanity (exact interval bounds vs dps=60 true values) OK on sampled cells.",
+  "OnlineZetaJ1Deriv extended with the two assembly cores: etaEuler_im_pos_of_edge (derivative >= d >= 0 on (a,t) + edge im >= e > 0 => im(t) > 0, via etaEuler_im_sub_ge + linarith) and etaEuler_re_ge_of_arc (dual: derivative <= d on (a,t) + outer-arc re >= e => re(a) >= e - d*(t-a), via etaEuler_re_sub_le + linarith). These are the mechanism-1 and mechanism-3 assembly steps; instantiating a := tau_in(sigma), t in the band with the cert5e4 cell certificates gives band nonvanishing.",
+  "Verified: targeted lake build green (8762 jobs); direct lake env lean EXIT 0 zero diagnostics; #print axioms = [propext, Classical.choice, Quot.sound]; trailing newline confirmed; full build running.",
+  "Remaining for J1-in: emit Lean modules from cert5e4 (the 288 cell certificates), the tau_in Lean definition + band-membership plumbing, mechanism 2/3 dt-re grids, and the zeta!=0 / ffun!=0 wiring (engine bound + ||1-2^{1-s}||<=3).",
+  "NO RH CLAIM: numerical certificate machinery + MVT assembly lemmas only."
+ ],
+ "pins": {
+  "repo_head": "f7a33ca",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ1Deriv.lean",
+   "scripts/rh/cert5e4_imcells.py"
+  ]
+ }
+}

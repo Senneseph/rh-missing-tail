@@ -831,6 +831,19 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
       route is NO LONGER NEEDED (grids suffice, no Mathlib risk).
     Next: J1-D3 = dual MVT lemma + region-B im generator (cert5e3-style
     exact-Fraction σ-cell emitter), then mechanism 2/3 ∂_t-re grids.
+    **J1-D3 DONE 2026-12-14** (discovery 0537, unit 232): dual one-sided MVT
+    `sub_le_of_deriv_le` + `etaEuler_re_sub_le`/`etaEuler_im_sub_le` landed
+    (trap: `deriv_neg` at pin v4.33.1 is about the negation FUNCTION, not
+    `deriv (fun x => -f x)` — prove the dual directly from the MVT).
+    **J1-D4 DONE 2026-12-14** (discovery 0538, unit 233): generator
+    `scripts/rh/cert5e4_imcells.py` VALIDATED — exact-rational im-mechanism
+    cell certificates; region B [0.45,0.52] → 86 cells (min dlo 1.439, min
+    elo 0.000140), full im region [0.15,0.53] → 288 cells (min dlo 1.422,
+    min elo 7e-6 ≈ 766× engine error).  Circle centers reused (band angle
+    offset ≤ 0.03·L_j < 1/4, asserted).  Assembly cores landed:
+    `etaEuler_im_pos_of_edge` (mech 1) + `etaEuler_re_ge_of_arc` (mech 3).
+    Next: emit the 288 cell Lean modules, `tau_in` definition + band plumbing,
+    mechanism 2/3 ∂_t-re grids, then the ζ≠0/ffun≠0 wiring.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via
