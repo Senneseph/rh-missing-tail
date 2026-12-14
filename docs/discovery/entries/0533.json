@@ -1,0 +1,28 @@
+{
+ "id": "0533",
+ "ts": "2026-12-14T11:29:02Z",
+ "kind": "increment",
+ "status": "done",
+ "lane": "honline-n1-j1",
+ "unit": 228,
+ "no_rh_claim": true,
+ "title": "J1 toolkit: ffun conversion + generalized left-annulus nonvanishing (OnlineZetaJ1Base)",
+ "facts": [
+  "New module formal/RhAttack/OnlineZetaJ1Base.lean (164 lines, commit b010cfa): the hand-written (non-generator) pieces of the J1-in/J1-out 2D annulus nonvanishing. ffun_ne_zero_of_zeta_ne_zero reduces the ffun level to the zeta level via OnlineZetaPoleRemoved.ffun_eq_off_one (ffun s = (s-1)*zeta s off {1}) and ffun 1 = 1.",
+  "triv_zero_dist_of_lt: r < ‖-2k - C‖ for ANY radius r with r^2 < 562349/10000 and k >= 1 — generalizes J1c's triv_zero_dist (which fixed r = R) via OnlineZetaAnnulus.norm_sq_neg_two_mul_sub_C + Real.sqrt_lt_sqrt/Real.sqrt_sq. Headroom: r up to 7.499 (trivial-zero distance).",
+  "zeta_nonzero_left_of_norm_le: the FE route (zeta_one_sub + Gamma/cos/riemannZeta_ne_zero_of_one_le_re factor nonvanishing) on {z.re <= 0, ‖z-C‖ <= r}; the J1c proof copies over with only the final contradiction step generalized (‖-2k-C‖ <= r < ‖-2k-C‖).",
+  "rOut_sq_lt: (R + 3/100)^2 < 562349/10000 via mul_self_lt_mul_self + R_lt_71 (713/100 -> 508369/10000 < 562349/10000); ffun_ne_zero_left_annulus_in (r = R) and ffun_ne_zero_left_annulus_out (r = R+3/100) instantiate it. Right piece: ffun_ne_zero_right_of_one_le_re (Mathlib + s=1 case split via ffun_one).",
+  "J1-IN GEOMETRY AUDIT (for J1a/J1b assembly): with eta = 3/100, 0 < Re z <= 1 in the inner annulus forces |Im z - 707/100| >= sqrt((R-eta)^2 - 1/4) ~ 7.04995, i.e. Im z >= 14.11995 or Im z <= 0.02005. The assembly case-split threshold must lie in that GAP — T0 = 14.14 does NOT (it is above 14.11995); a threshold like 1411/100 works. Consequence: the J1-in thin-band box is t in [-28/1000, 21/1000] (wider than the circle's [-3/100,-1/100]) and CONTAINS the pole z = 1 (the inner boundary circle |z-C| = R - Delta passes exactly through s = 1 since R - 1/100 = ‖1-C‖) — the thin band must be stated at the ffun level with the exception ffun 1 = 1, and the denominator certification one_sub_two_cpow_ne_zero_lower needs an extra s.im = 0 case (z real => z = 1 by annulus geometry, else 2^(1-s) > 1).",
+  "J1-OUT GEOMETRY: for the outer annulus R <= |z-C| <= R+eta', 0 < Re <= 1 forces the SAME circle-style gap as the circle itself (|Im - 707/100| >= sqrt(R^2-1/4) ~ 7.08003 => Im >= 14.15 or Im <= -0.01), so T0 = 14.14 remains a valid split there and the thin band stays inside the already-certified [-3/100,-1/100].",
+  "Trap found and fixed: the write tool dropped the trailing newline after 'end OnlineZetaJ1Base'; Mathlib's whitespace linter then reports a phantom command at the EOF position (\"'' starts on column 20\" at 164:20). Lesson: ALWAYS verify the trailing newline of generated Lean files with tail -c | od -c (house rule) — the warning is reproducible with -Dlinter.style.whitespace=true and disappears after printf '\\n' >> file.",
+  "Minor traps: Real.sqrt_lt_sqrt needs 0 <= r^2 EXPLICITLY (sq_nonneg r — linarith cannot prove the nonlinear 0 <= r^2 from 0 <= r); bare ffun/Gfun need 'open OnlineZetaPoleRemoved' (or qualification).",
+  "Verification: targeted build green; FULL lake build green (17454 jobs, 'Build completed successfully'); 0 warnings attributed to OnlineZetaJ1Base in the full-build log; #print axioms for zeta_nonzero_left_of_norm_le / ffun_ne_zero_left_annulus_in / _out / ffun_ne_zero_right_of_one_le_re / rOut_sq_lt = [propext, Classical.choice, Quot.sound] only."
+ ],
+ "pins": {
+  "repo_head": "b010cfa",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ1Base.lean"
+  ]
+ }
+}

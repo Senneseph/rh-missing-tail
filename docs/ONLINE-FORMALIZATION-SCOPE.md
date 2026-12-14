@@ -698,6 +698,28 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     ≈ 1.004η) — mechanical generator rerun; clearance 0.00767 must
     absorb `|∂comp/∂im|·η` (generator decides η). **(J1b) thin band
     (`0 ≤ Re ≤ 1`, `Im < T0`): 2D K=3 engine** — mechanical.
+    **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
+    `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
+    `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via
+    `ffun s = (s−1)·ζ s` off `{1}`, `ffun 1 = 1`), `triv_zero_dist_of_lt` +
+    `zeta_nonzero_left_of_norm_le` (FE route to ANY radius `r` with
+    `r² < 562349/10000`, headroom up to 7.499), `rOut_sq_lt`
+    (`(R+3/100)² < 562349/10000` via `mul_self_lt_mul_self`), ffun-level
+    left/right annulus pieces (`ffun_ne_zero_left_annulus_in/_out`,
+    `ffun_ne_zero_right_of_one_le_re`).  **J1-in geometry audit**: with
+    η = 3/100, `0 < Re ≤ 1` in the inner annulus forces
+    `|Im − 707/100| ≥ √((R−η)² − 1/4) ≈ 7.04995`, i.e. `Im ≥ 14.11995`
+    or `Im ≤ 0.02005` — the assembly case-split threshold must lie in that
+    GAP (T0 = 14.14 does NOT; e.g. 1411/100 works), and the thin-band box
+    is `t ∈ [−28/1000, 21/1000]`, which CONTAINS the pole (the inner
+    boundary `|z−C| = R−Δ` passes exactly through `s = 1` since
+    `R − 1/100 = ‖1−C‖`): state at the ffun level with the exception
+    `ffun 1 = 1`, and re-certify the denominator with an extra `s.im = 0`
+    case (z real ⇒ z = 1 by annulus geometry, else `2^{1−s} > 1`).
+    **J1-out**: the circle-style gap survives (`|Im − 707/100| ≥
+    √(R²−1/4) ≈ 7.08003` ⇒ `Im ≥ 14.15` or `Im ≤ −0.01`), so T0 = 14.14
+    remains a valid split there and the thin band stays inside the
+    already-certified `[-3/100, -1/100]`.
   - **(J2) `ffun C ≠ 0`** — engine bound at the center.  
     **Sub-increment 1 (Γ factor): DONE 2026-12-13** — module  
     `OnlineZetaFFunCBase.lean` (discovery 0528, unit 223):  
@@ -778,8 +800,10 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     2026-12-14 → trapezoid aliasing identity ✓ VALIDATED 2026-12-14 (0531/226) →
     aliasing error bound ✓ VALIDATED 2026-12-14 (0532/227) → **J3 machinery
     COMPLETE** → remaining: instantiate at `g = (1/2)·log h` (M, α from the
-    contour shift), per-sample engine eval, Jensen wiring → J1-in/J1-out (generator
-    reruns, η ≈ 0.03) → sample certificates → `zeroCount = 1` → N3 band → assembly.
+    contour shift), per-sample engine eval, Jensen wiring → J1-in/J1-out
+    (toolkit ✓ DONE 2026-12-14 (0533/228); remaining: J1a 39-piece re-emit
+    + J1b thin band, generator reruns, η ≈ 0.03) → sample certificates →
+    `zeroCount = 1` → N3 band → assembly.
   NO RH CLAIM.
 - **Phase 3 (disk count)** — after Phase 2: Jensen circular mean with a
   rigorous error band not crossing an integer, plus a bounded numerical
