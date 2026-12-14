@@ -791,6 +791,19 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `1 * L` (simpa); gcongr side-goals (use `mul_le_mul_of_nonneg_left`).
     Next: second derivatives + S₂ majorant, 2D Lipschitz assembly, generator
     for the σ-cell certificates.
+    **J1-D2 DONE 2026-12-14** (discovery 0536, unit 231): `OnlineZetaJ1Deriv`
+    extended with `sub_ge_of_deriv_ge` (one-sided MVT: deriv f ≥ d on (a,b)
+    ⇒ f b − f a ≥ d·(b−a), via `exists_deriv_eq_slope`), the second
+    t-derivatives `sreDeriv2Term`/`simDeriv2Term` (+ summed versions, S₂
+    majorizations `|·| ≤ Sbound 2 σ`), and the specialized increment bounds
+    `etaEuler_im_sub_ge`/`etaEuler_re_sub_ge`.  Region-B plan confirmed by
+    the probes: ∂_t im ≈ 1.9 vs termwise width S₂·0.03 ≈ 1.2 — the
+    derivative itself IS termwise-resolvable per σ-cell (unlike re, whose
+    ∂_t ≈ 0.17 is not), so region B needs no grid.  Traps: `|(-1)^j|` needs
+    its own abs lemma; `(-1)^{j+1}·(−1) = (−1)^j` needs `pow_succ` +
+    `linarith` (ring treats variable-exponent powers as atoms).  Next:
+    generator for the σ-cell certificates (termwise intervals for the
+    derivative sums), then the region-B assembly lemma.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via

@@ -1,0 +1,24 @@
+{
+ "id": "0536",
+ "ts": "2026-12-14T14:10:00Z",
+ "kind": "increment",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 231,
+ "no_rh_claim": true,
+ "title": "J1-D2: one-sided MVT increment bounds + second t-derivatives (OnlineZetaJ1Deriv extended)",
+ "facts": [
+  "Extended formal/RhAttack/OnlineZetaJ1Deriv.lean: (a) sub_ge_of_deriv_ge — one-sided mean-value inequality (deriv f ≥ d on (a,b) ⇒ f b − f a ≥ d·(b−a)) via exists_deriv_eq_slope + div_mul_cancel₀; (b) sreDeriv2Term/simDeriv2Term (∂_tt of the re/im component sums: (-1)^(j+1) c_j L_j² e^{-σL_j} cos / (-1)^j c_j L_j² e^{-σL_j} sin) + termwise HasDerivAt + summed versions via HasDerivAt.fun_sum; (c) abs_sreDeriv2Term_le/abs_simDeriv2Term_le + summed S₂ majorizations |sreDeriv2Sum|, |simDeriv2Sum| ≤ Sbound 2 σ; (d) hasDerivAt_sreDerivSum_deriv2/hasDerivAt_simDerivSum_deriv2 (∂_t of the derivative sums = the second-derivative sums, direct term-mode by delta-defeq); (e) etaEuler_im_sub_ge/etaEuler_re_sub_ge — the MVT bound specialized to (etaEuler (σ+·I) 50).im/.re through the J1-D1 HasDerivAt bridges.",
+  "These are the ingredients for region B of the J1 route (discovery 0534): ∂_t im ≥ d > 0 certified per σ-cell (termwise interval; true ∂_t im ≈ 1.9 vs termwise width S₂·0.03 ≈ 1.2 — resolves), then im(σ,t) ≥ im(σ,t_lo) + d·(t−t_lo) ≥ inner-edge value via etaEuler_im_sub_ge.",
+  "Verified: targeted lake build green (8762 jobs); direct `lake env lean` EXIT 0 zero diagnostics; #print axioms = [propext, Classical.choice, Quot.sound]; trailing newline confirmed.",
+  "Traps fixed: (a) |(-1)^j| needs its own abs lemma (abs_neg_one_pow_j: abs_pow/abs_neg/abs_one/one_pow) — abs_neg_one_pow only covers the (j+1) exponent; (b) bridge lemmas must not confuse sreDerivTerm (J1-D1) with sreTerm (J1-D0) — the derivative-sum bridge is delta-defeq direct term-mode (no hsum rewrite needed); (c) sign flip (-1)^{j+1}·(−1) = (−1)^j proven via `have h := pow_succ (-1:ℝ) j; linarith` (ring treats variable-exponent powers as independent atoms and CANNOT derive it).",
+  "NO RH CLAIM: calculus identities and MVT bounds on finite sums — no nonvanishing statement in this module."
+ ],
+ "pins": {
+  "repo_head": "79c060e",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ1Deriv.lean"
+  ]
+ }
+}

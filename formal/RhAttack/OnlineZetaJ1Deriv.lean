@@ -154,6 +154,9 @@ lemma log_nonneg_j (j : ℕ) : 0 ≤ Real.log ((j:ℝ) + 1) := by
 lemma abs_neg_one_pow (j : ℕ) : |(-1:ℝ)^(j+1)| = 1 := by
   rw [abs_pow, abs_neg, abs_one, one_pow]
 
+lemma abs_neg_one_pow_j (j : ℕ) : |(-1:ℝ)^j| = 1 := by
+  rw [abs_pow, abs_neg, abs_one, one_pow]
+
 lemma factor_nonneg (j : ℕ) (σ : ℝ) :
     0 ≤ OnlineZetaEtaUpperBand.etaBinomCoeff j 50 *
       Real.log ((j:ℝ) + 1) * Real.exp (-(σ * Real.log ((j:ℝ) + 1))) :=
@@ -229,5 +232,223 @@ lemma abs_simDerivSum_le (σ t : ℝ) : |simDerivSum σ t| ≤ Sbound 1 σ := by
         apply Finset.sum_congr rfl
         intro j _
         ring
+
+/-- Mean-value inequality, one-sided form: if `deriv f ≥ d` on `(a, b)`,
+then `f b − f a ≥ d · (b − a)` for `a ≤ b`. -/
+lemma sub_ge_of_deriv_ge {f : ℝ → ℝ} {a b d : ℝ} (hab : a ≤ b)
+    (hcont : ContinuousOn f (Set.Icc a b))
+    (hdiff : DifferentiableOn ℝ f (Set.Ioo a b))
+    (hge : ∀ u ∈ Set.Ioo a b, d ≤ deriv f u) :
+    d * (b - a) ≤ f b - f a := by
+  rcases eq_or_lt_of_le hab with rfl | hab'
+  · simp
+  · obtain ⟨c, hc, hc'⟩ := exists_deriv_eq_slope f hab' hcont hdiff
+    have hd : d ≤ (f b - f a) / (b - a) := by
+      rw [← hc']
+      exact hge c hc
+    have hb : 0 < b - a := sub_pos.mpr hab'
+    calc d * (b - a) ≤ (f b - f a) / (b - a) * (b - a) :=
+        mul_le_mul_of_nonneg_right hd hb.le
+      _ = f b - f a := div_mul_cancel₀ _ (ne_of_gt hb)
+
+/-- The second t-derivative summand of `sreTerm`:
+`(-1)^(j+1) c_j L_j^2 e^{-σ L_j} cos(t L_j)`. -/
+def sreDeriv2Term (j : ℕ) (σ t : ℝ) : ℝ :=
+  (-1:ℝ)^(j+1) * OnlineZetaEtaUpperBand.etaBinomCoeff j 50 *
+    Real.log ((j:ℝ) + 1) ^ 2 * Real.exp (-(σ * Real.log ((j:ℝ) + 1))) *
+    Real.cos (t * Real.log ((j:ℝ) + 1))
+
+/-- The second t-derivative summand of `simTerm`:
+`(-1)^j c_j L_j^2 e^{-σ L_j} sin(t L_j)`. -/
+def simDeriv2Term (j : ℕ) (σ t : ℝ) : ℝ :=
+  (-1:ℝ)^j * OnlineZetaEtaUpperBand.etaBinomCoeff j 50 *
+    Real.log ((j:ℝ) + 1) ^ 2 * Real.exp (-(σ * Real.log ((j:ℝ) + 1))) *
+    Real.sin (t * Real.log ((j:ℝ) + 1))
+
+lemma hasDerivAt_sreDeriv2Term (j : ℕ) (σ t : ℝ) :
+    HasDerivAt (sreDerivTerm j σ) (sreDeriv2Term j σ t) t := by
+  have h2 : HasDerivAt (fun t' : ℝ => Real.sin (t' * Real.log ((j:ℝ) + 1)))
+      (Real.cos (t * Real.log ((j:ℝ) + 1)) * Real.log ((j:ℝ) + 1)) t :=
+    (Real.hasDerivAt_sin _).comp t (linMul_hasDerivAt j t)
+  have h3 : HasDerivAt (fun t' : ℝ => (-1:ℝ)^(j+1) *
+      OnlineZetaEtaUpperBand.etaBinomCoeff j 50 *
+      Real.log ((j:ℝ) + 1) * Real.exp (-(σ * Real.log ((j:ℝ) + 1))) *
+      Real.sin (t' * Real.log ((j:ℝ) + 1)))
+      ((-1:ℝ)^(j+1) * OnlineZetaEtaUpperBand.etaBinomCoeff j 50 *
+      Real.log ((j:ℝ) + 1) * Real.exp (-(σ * Real.log ((j:ℝ) + 1))) *
+      (Real.cos (t * Real.log ((j:ℝ) + 1)) * Real.log ((j:ℝ) + 1))) t :=
+    h2.const_mul _
+  have hfun : sreDerivTerm j σ
+      = (fun t' : ℝ => (-1:ℝ)^(j+1) * OnlineZetaEtaUpperBand.etaBinomCoeff j 50 *
+      Real.log ((j:ℝ) + 1) * Real.exp (-(σ * Real.log ((j:ℝ) + 1))) *
+      Real.sin (t' * Real.log ((j:ℝ) + 1))) := by
+    funext t'
+    rfl
+  have hderiv : sreDeriv2Term j σ t
+      = (-1:ℝ)^(j+1) * OnlineZetaEtaUpperBand.etaBinomCoeff j 50 *
+      Real.log ((j:ℝ) + 1) * Real.exp (-(σ * Real.log ((j:ℝ) + 1))) *
+      (Real.cos (t * Real.log ((j:ℝ) + 1)) * Real.log ((j:ℝ) + 1)) := by
+    simp only [sreDeriv2Term]
+    ring
+  rw [hfun, hderiv]
+  exact h3
+
+lemma hasDerivAt_simDeriv2Term (j : ℕ) (σ t : ℝ) :
+    HasDerivAt (simDerivTerm j σ) (simDeriv2Term j σ t) t := by
+  have h2 : HasDerivAt (fun t' : ℝ => Real.cos (t' * Real.log ((j:ℝ) + 1)))
+      (-Real.sin (t * Real.log ((j:ℝ) + 1)) * Real.log ((j:ℝ) + 1)) t :=
+    (Real.hasDerivAt_cos _).comp t (linMul_hasDerivAt j t)
+  have h3 : HasDerivAt (fun t' : ℝ => (-1:ℝ)^(j+1) *
+      OnlineZetaEtaUpperBand.etaBinomCoeff j 50 *
+      Real.log ((j:ℝ) + 1) * Real.exp (-(σ * Real.log ((j:ℝ) + 1))) *
+      Real.cos (t' * Real.log ((j:ℝ) + 1)))
+      ((-1:ℝ)^(j+1) * OnlineZetaEtaUpperBand.etaBinomCoeff j 50 *
+      Real.log ((j:ℝ) + 1) * Real.exp (-(σ * Real.log ((j:ℝ) + 1))) *
+      (-Real.sin (t * Real.log ((j:ℝ) + 1)) * Real.log ((j:ℝ) + 1))) t :=
+    h2.const_mul _
+  have hfun : simDerivTerm j σ
+      = (fun t' : ℝ => (-1:ℝ)^(j+1) * OnlineZetaEtaUpperBand.etaBinomCoeff j 50 *
+      Real.log ((j:ℝ) + 1) * Real.exp (-(σ * Real.log ((j:ℝ) + 1))) *
+      Real.cos (t' * Real.log ((j:ℝ) + 1))) := by
+    funext t'
+    rfl
+  have hsign : (-1:ℝ)^j = -((-1:ℝ)^(j+1)) := by
+    have h := pow_succ (-1:ℝ) j
+    linarith
+  have hderiv : simDeriv2Term j σ t
+      = (-1:ℝ)^(j+1) * OnlineZetaEtaUpperBand.etaBinomCoeff j 50 *
+      Real.log ((j:ℝ) + 1) * Real.exp (-(σ * Real.log ((j:ℝ) + 1))) *
+      (-Real.sin (t * Real.log ((j:ℝ) + 1)) * Real.log ((j:ℝ) + 1)) := by
+    simp only [simDeriv2Term, hsign]
+    ring
+  rw [hfun, hderiv]
+  exact h3
+
+/-- The summed second real-part derivative: `∂_tt (etaEuler (σ+t*I) 50).re`. -/
+def sreDeriv2Sum (σ t : ℝ) : ℝ :=
+  ∑ j ∈ Finset.range 50, sreDeriv2Term j σ t
+
+/-- The summed second imaginary-part derivative: `∂_tt (etaEuler (σ+t*I) 50).im`. -/
+def simDeriv2Sum (σ t : ℝ) : ℝ :=
+  ∑ j ∈ Finset.range 50, simDeriv2Term j σ t
+
+lemma hasDerivAt_sreDeriv2Sum (σ t : ℝ) :
+    HasDerivAt (fun t' : ℝ => ∑ j ∈ Finset.range 50, sreDerivTerm j σ t')
+      (sreDeriv2Sum σ t) t :=
+  HasDerivAt.fun_sum (fun j _ => hasDerivAt_sreDeriv2Term j σ t)
+
+lemma hasDerivAt_simDeriv2Sum (σ t : ℝ) :
+    HasDerivAt (fun t' : ℝ => ∑ j ∈ Finset.range 50, simDerivTerm j σ t')
+      (simDeriv2Sum σ t) t :=
+  HasDerivAt.fun_sum (fun j _ => hasDerivAt_simDeriv2Term j σ t)
+
+lemma abs_sreDeriv2Term_le (j : ℕ) (σ t : ℝ) :
+    |sreDeriv2Term j σ t| ≤ OnlineZetaEtaUpperBand.etaBinomCoeff j 50 *
+      Real.log ((j:ℝ) + 1) ^ 2 * Real.exp (-(σ * Real.log ((j:ℝ) + 1))) := by
+  have h1 : |sreDeriv2Term j σ t|
+      = OnlineZetaEtaUpperBand.etaBinomCoeff j 50 * Real.log ((j:ℝ) + 1) ^ 2 *
+        Real.exp (-(σ * Real.log ((j:ℝ) + 1))) *
+        |Real.cos (t * Real.log ((j:ℝ) + 1))| := by
+    simp only [sreDeriv2Term]
+    rw [abs_mul, abs_mul, abs_mul, abs_mul, abs_neg_one_pow,
+      abs_of_nonneg (etaBinomCoeff_nonneg j),
+      abs_of_nonneg (pow_nonneg (log_nonneg_j j) 2),
+      abs_of_nonneg (Real.exp_pos _).le]
+    ring
+  rw [h1]
+  calc OnlineZetaEtaUpperBand.etaBinomCoeff j 50 * Real.log ((j:ℝ) + 1) ^ 2 *
+        Real.exp (-(σ * Real.log ((j:ℝ) + 1))) *
+        |Real.cos (t * Real.log ((j:ℝ) + 1))|
+      ≤ OnlineZetaEtaUpperBand.etaBinomCoeff j 50 * Real.log ((j:ℝ) + 1) ^ 2 *
+        Real.exp (-(σ * Real.log ((j:ℝ) + 1))) * 1 :=
+        mul_le_mul_of_nonneg_left (abs_cos_le_one _)
+          (mul_nonneg (mul_nonneg (etaBinomCoeff_nonneg j)
+            (pow_nonneg (log_nonneg_j j) 2)) (Real.exp_pos _).le)
+    _ = _ := by ring
+
+lemma abs_simDeriv2Term_le (j : ℕ) (σ t : ℝ) :
+    |simDeriv2Term j σ t| ≤ OnlineZetaEtaUpperBand.etaBinomCoeff j 50 *
+      Real.log ((j:ℝ) + 1) ^ 2 * Real.exp (-(σ * Real.log ((j:ℝ) + 1))) := by
+  have h1 : |simDeriv2Term j σ t|
+      = OnlineZetaEtaUpperBand.etaBinomCoeff j 50 * Real.log ((j:ℝ) + 1) ^ 2 *
+        Real.exp (-(σ * Real.log ((j:ℝ) + 1))) *
+        |Real.sin (t * Real.log ((j:ℝ) + 1))| := by
+    simp only [simDeriv2Term]
+    rw [abs_mul, abs_mul, abs_mul, abs_mul, abs_neg_one_pow_j,
+      abs_of_nonneg (etaBinomCoeff_nonneg j),
+      abs_of_nonneg (pow_nonneg (log_nonneg_j j) 2),
+      abs_of_nonneg (Real.exp_pos _).le]
+    ring
+  rw [h1]
+  calc OnlineZetaEtaUpperBand.etaBinomCoeff j 50 * Real.log ((j:ℝ) + 1) ^ 2 *
+        Real.exp (-(σ * Real.log ((j:ℝ) + 1))) *
+        |Real.sin (t * Real.log ((j:ℝ) + 1))|
+      ≤ OnlineZetaEtaUpperBand.etaBinomCoeff j 50 * Real.log ((j:ℝ) + 1) ^ 2 *
+        Real.exp (-(σ * Real.log ((j:ℝ) + 1))) * 1 :=
+        mul_le_mul_of_nonneg_left (abs_sin_le_one _)
+          (mul_nonneg (mul_nonneg (etaBinomCoeff_nonneg j)
+            (pow_nonneg (log_nonneg_j j) 2)) (Real.exp_pos _).le)
+    _ = _ := by ring
+
+lemma abs_sreDeriv2Sum_le (σ t : ℝ) : |sreDeriv2Sum σ t| ≤ Sbound 2 σ := by
+  simp only [sreDeriv2Sum, Sbound]
+  calc |∑ j ∈ Finset.range 50, sreDeriv2Term j σ t|
+      ≤ ∑ j ∈ Finset.range 50, |sreDeriv2Term j σ t| :=
+        Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ j ∈ Finset.range 50, (OnlineZetaEtaUpperBand.etaBinomCoeff j 50 *
+        Real.log ((j:ℝ) + 1) ^ 2 * Real.exp (-(σ * Real.log ((j:ℝ) + 1)))) :=
+        Finset.sum_le_sum (fun j _ => abs_sreDeriv2Term_le j σ t)
+
+lemma abs_simDeriv2Sum_le (σ t : ℝ) : |simDeriv2Sum σ t| ≤ Sbound 2 σ := by
+  simp only [simDeriv2Sum, Sbound]
+  calc |∑ j ∈ Finset.range 50, simDeriv2Term j σ t|
+      ≤ ∑ j ∈ Finset.range 50, |simDeriv2Term j σ t| :=
+        Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ j ∈ Finset.range 50, (OnlineZetaEtaUpperBand.etaBinomCoeff j 50 *
+        Real.log ((j:ℝ) + 1) ^ 2 * Real.exp (-(σ * Real.log ((j:ℝ) + 1)))) :=
+        Finset.sum_le_sum (fun j _ => abs_simDeriv2Term_le j σ t)
+
+/-- Bridge: `sreDeriv2Sum` is the t-derivative of `sreDerivSum`, i.e.
+`∂_tt (etaEuler (σ+t*I) 50).re`. -/
+lemma hasDerivAt_sreDerivSum_deriv2 (σ t : ℝ) :
+    HasDerivAt (fun t' : ℝ => sreDerivSum σ t') (sreDeriv2Sum σ t) t :=
+  hasDerivAt_sreDeriv2Sum σ t
+
+/-- Bridge: `simDeriv2Sum` is the t-derivative of `simDerivSum`, i.e.
+`∂_tt (etaEuler (σ+t*I) 50).im`. -/
+lemma hasDerivAt_simDerivSum_deriv2 (σ t : ℝ) :
+    HasDerivAt (fun t' : ℝ => simDerivSum σ t') (simDeriv2Sum σ t) t :=
+  hasDerivAt_simDeriv2Sum σ t
+
+/-- One-sided MVT bound for the imaginary part: if the t-derivative of
+`(etaEuler (σ+·I) 50).im` is `≥ d` on `(a, b)`, then the increment is
+`≥ d · (b − a)`. -/
+lemma etaEuler_im_sub_ge {σ d a b : ℝ} (hab : a ≤ b)
+    (hge : ∀ u ∈ Set.Ioo a b, d ≤ simDerivSum σ u) :
+    d * (b - a) ≤
+      (OnlineZetaEta6.etaEuler ((σ:ℂ) + (b:ℂ) * Complex.I) 50).im
+        - (OnlineZetaEta6.etaEuler ((σ:ℂ) + (a:ℂ) * Complex.I) 50).im :=
+  sub_ge_of_deriv_ge hab
+    (fun u _ => (hasDerivAt_etaEuler_im σ u).continuousAt.continuousWithinAt)
+    (fun u _ => (hasDerivAt_etaEuler_im σ u).differentiableAt.differentiableWithinAt)
+    (fun u hu => by
+      rw [(hasDerivAt_etaEuler_im σ u).deriv]
+      exact hge u hu)
+
+/-- One-sided MVT bound for the real part: if the t-derivative of
+`(etaEuler (σ+·I) 50).re` is `≥ d` on `(a, b)`, then the increment is
+`≥ d · (b − a)`. -/
+lemma etaEuler_re_sub_ge {σ d a b : ℝ} (hab : a ≤ b)
+    (hge : ∀ u ∈ Set.Ioo a b, d ≤ sreDerivSum σ u) :
+    d * (b - a) ≤
+      (OnlineZetaEta6.etaEuler ((σ:ℂ) + (b:ℂ) * Complex.I) 50).re
+        - (OnlineZetaEta6.etaEuler ((σ:ℂ) + (a:ℂ) * Complex.I) 50).re :=
+  sub_ge_of_deriv_ge hab
+    (fun u _ => (hasDerivAt_etaEuler_re σ u).continuousAt.continuousWithinAt)
+    (fun u _ => (hasDerivAt_etaEuler_re σ u).differentiableAt.differentiableWithinAt)
+    (fun u hu => by
+      rw [(hasDerivAt_etaEuler_re σ u).deriv]
+      exact hge u hu)
+
 
 end OnlineZetaJ1Deriv
