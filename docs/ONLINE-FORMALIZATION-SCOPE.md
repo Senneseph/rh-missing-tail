@@ -654,10 +654,21 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
   `eqOn_zero_of_preconnected_of_frequently_eq_zero`); `1 ∉ sphere C R`
   (`‖1−C‖² = 502349/10000 < R²`); and the N1 engine equation
   `∮ ffun′/ffun = 2πi · zeroCount C |R| ffun` (argument principle via
-  `countZerosDisk` + N2). **Design audit:** Mathlib's ζ is NOT entire
-  (simple pole at `1`, residue `1`, junk value there) — the A11 Jensen
-  route is invalid (pole term `−log(100R) ≈ −6.57` swamps zero terms);
-  no `windingNumber`/Rouché API exists at this pin. N1 is now reduced to
+  `countZerosDisk` + N2). **Design audit (CORRECTED 2026-12-13):**
+  Mathlib's ζ is NOT entire (simple pole at `1`, residue `1`, junk value
+  there). The original 0526 audit claimed the A11 direct-ζ Jensen route
+  was invalid because "the pole term `−log(100R) ≈ −6.57` swamps zero
+  terms" — that was a GEOMETRY ERROR: it used `‖C−1‖ = 0.01` (the
+  pole-to-*circle* distance) instead of `‖C−1‖ = √502349/100 ≈ 7.0876`
+  (the pole-to-*center* distance). The true pole Jensen weight is only
+  `−log(R/‖C−1‖) ≈ −0.00141`. The direct-ζ route is therefore viable
+  but DOMINATED by the ffun route: the analyticity strip of
+  `log‖ζ(z(t))‖` is capped by the pole singularity (`z(t) → 1` as
+  `Im t → log(R/‖C−1‖) ≈ 0.00141`), giving α ≈ 0.0014 and N ≈ 5400
+  samples, whereas `log‖ffun(z(t))‖` (ffun entire) has its strip capped
+  only by the first zero u₀ (α ≈ 0.0042, N ≈ 1800). Pole removal is
+  kept — not because the pole term swamps (it does not), but because the
+  ffun strip is 3× wider. No `windingNumber`/Rouché API exists at this pin. N1 is now reduced to
   the single task `zeroCount C |R| ffun = 1` — a rigorous evaluation of
   the argument-principle integral (candidate: certified discrete argument
   principle over ∂D samples from the K=50 engine). 8766 jobs green,
@@ -687,8 +698,20 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     ≈ 1.004η) — mechanical generator rerun; clearance 0.00767 must
     absorb `|∂comp/∂im|·η` (generator decides η). **(J1b) thin band
     (`0 ≤ Re ≤ 1`, `Im < T0`): 2D K=3 engine** — mechanical.
-  - **(J2) `ffun C ≠ 0`** — engine bound at the center
-    (`‖Γ(1/2+7.07i)‖ ≈ 3.8e−5`, error ≈ 9e−12): small.
+  - **(J2) `ffun C ≠ 0`** — engine bound at the center.  
+    **Sub-increment 1 (Γ factor): DONE 2026-12-13** — module  
+    `OnlineZetaFFunCBase.lean` (discovery 0528, unit 223):  
+    `norm_Gamma_C0 : ‖Complex.Gamma C0‖ ≥ 1/10^6` at `C0 = 1/2 + (707/100)i`,  
+    via Euler reflection `Gamma z · Gamma (1−z) = π / sin(π z)`  
+    (`Complex.Gamma_mul_Gamma_one_sub`); since `C0.re = 1/2`, `1 − C0 = conj C0`  
+    (`one_sub_C0`), so `‖Gamma C0‖² = π / Real.cosh(7.07 π)` (`normSq_Gamma_C0`,  
+    with `sin(π C0) = cosh(7.07 π)` via `Complex.sin_add_mul_I`); the crude  
+    `Real.cosh(7.07 π) ≤ (3^24+1)/2` (from `exp 1 < 3`, `7.07 π < 24`) gives  
+    `‖Gamma C0‖ ≥ 10^{-6}`.  J2 needs only `> ~10^{-11}` (true `‖etaEuler C 50‖  
+    = 1.744`, margin 1.9×10^{11}).  **Remaining for J2:** `hden : 1 − 2^{1−C0} ≠ 0`  
+    (cpow norm `= √2 ≠ 1`), the `‖etaEuler C 50‖ ≥ 1` evaluation (generator rerun  
+    of the 50 `sreTerm`/`simTerm` trig certificates at `7.07·log(j+1)`), and the  
+    engine combination → `riemannZeta C ≠ 0` → `ffun C ≠ 0`.  
   - **(J3) certified quadrature of `circleAverage (log ‖ffun‖)`** —
     trapezoid rule, `N ≈ 1500–2560` samples; error = aliasing
     `Σ_{m≠0} ĝ(mN)` with `g(t) = log‖ffun(z(t))‖` extended analytically

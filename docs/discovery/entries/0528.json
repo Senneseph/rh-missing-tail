@@ -1,0 +1,25 @@
+{
+ "id": "0528",
+ "ts": "2026-12-13T22:40:00Z",
+ "kind": "discovery",
+ "status": "active",
+ "lane": "honline program — Phase 3 N1 / J2 sub-increment 1 (Gamma reflection lower bound at the disk centre), produced UNDER the kainos-logos packed-reference discipline",
+ "unit": 223,
+ "no_rh_claim": true,
+ "title": "0528: OnlineZetaFFunCBase GREEN — norm_Gamma_C0: ‖Complex.Gamma C0‖ ≥ 1/10^6 at the disk centre C0 = 1/2 + (707/100)i via Euler reflection Gamma z·Gamma(1−z) = π/sin(π z); since C0.re = 1/2, 1 − C0 = conj C0 so ‖Gamma C0‖² = π/Real.cosh(7.07 π), and the crude cosh(7.07 π) ≤ (3^24+1)/2 (exp 1 < 3) suffices — J2's first hand-written factor (needs only > ~10^{-11}, margin 1.9×10^11) — NO RH CLAIM",
+ "facts": [
+  "RESULT: new module formal/RhAttack/OnlineZetaFFunCBase.lean (namespace OnlineZetaFFunCBase) green — targeted build 8706 jobs, 0 errors / 0 warnings / 0 sorry/admit/axiom; full lake build green. Theorems: C0 (the disk centre as a bare complex number), C0_re/C0_im, one_sub_C0 ((1:ℂ) − C0 = conj C0), sin_pi_C0 (sin((Real.pi:ℂ)·C0) = ↑(Real.cosh(707/100·Real.pi))), normSq_Gamma_C0 (‖Gamma C0‖^2 = Real.pi / Real.cosh(707/100·Real.pi)), cosh_bound (Real.cosh(707/100·Real.pi) ≤ (3^24+1)/2), and norm_Gamma_C0 (‖Gamma C0‖ ≥ 1/1000000).",
+  "ROUTE: Euler reflection Complex.Gamma_mul_Gamma_one_sub (Beta.lean:398): Gamma C0 · Gamma(1−C0) = π/sin(π·C0). Since C0.re = 1/2, 1 − C0 = conj C0 (one_sub_C0 via Complex.ext + sub_re/sub_im/one_re/one_im/conj_re/conj_im + norm_num), hence Gamma(1−C0) = conj(Gamma C0) (Complex.Gamma_conj, Gamma/Basic.lean:356) and Gamma C0 · conj(Gamma C0) = ‖Gamma C0‖^2 (Complex.mul_conj + Complex.normSq_eq_norm_sq). sin(π·C0) = cosh(7.07π): π·C0 = π/2 + (707π/100)·I, and Complex.sin_add_mul_I (sin(x + y·I) = sin x·cosh y + cos x·sinh y·I) with sin(π/2)=1, cos(π/2)=0 (Real.sin/cos_pi_div_two via Complex.ofReal_sin/cos) and Complex.ofReal_cosh give sin(π·C0) = ↑(Real.cosh(707/100·π)). Therefore ‖Gamma C0‖^2 = π/Real.cosh(707/100·π) (normSq_Gamma_C0, closing with Complex.ofReal_inj). Bound: Real.cosh(707π/100) = (exp(707π/100)+exp(−707π/100))/2 ≤ (exp(707π/100)+1)/2 (Real.cosh_eq + Real.exp_le_one_iff) < (exp 24 + 1)/2 = (exp(1)^24 + 1)/2 (Real.exp_lt_exp + 707π/100 < 24 via Real.pi_lt_d20; Real.exp_nat_mul) < (3^24+1)/2 (pow_lt_pow_left₀ + Real.exp_one_lt_d9 : exp 1 < 2.7182818286 < 3). Hence ‖Gamma C0‖^2 ≥ 2π/(3^24+1) ≥ (10^{-6})^2 and ‖Gamma C0‖ ≥ 10^{-6} (Real.sqrt_le_sqrt + Real.sqrt_sq).",
+  "WHY IT MATTERS (J2 engine bound at the centre): etaEuler_engine_bound (OnlineZetaEta6.lean:1822) gives ‖ζ(C0) − etaEuler C0 50/(1−2^{1−C0})‖ ≤ 2^{-50}·(1/50.5 + e^{−1})/(‖Gamma C0‖·‖1−2^{1−C0}‖); for ζ(C0) ≠ 0 it suffices ‖etaEuler C0 50‖ > 2^{-50}(1/50.5+e^{−1})/‖Gamma C0‖ (the ‖1−2^{1−C0}‖ factor cancels). An mpmath sanity check gives ‖etaEuler C0 50‖ = 1.74410, ‖Gamma C0‖ = 3.7672e−5 (verified |Gamma(1/2+it)|² = π/cosh(πt) exactly), threshold = 9.14e−12 — margin 1.9×10^{11}. So the crude ‖Gamma C0‖ ≥ 10^{-6} is far more than enough. REMAINING J2: hden (1 − 2^{1−C0} ≠ 0, via Complex.cpow_def_of_ne_zero + Complex.norm_exp giving norm √2 ≠ 1), the ‖etaEuler C0 50‖ ≥ 1 evaluation (rerun the 50 sreTerm/simTerm trig certificates at arguments 7.07·log(j+1) through the cert5e2 generator machinery), and the engine combination → riemannZeta C ≠ 0 → ffun C ≠ 0.",
+  "TRAPS MEASURED AT PIN v4.33.1: (a) `conj` is `scoped[ComplexConjugate] notation \"conj\" => starRingEnd _` (Algebra/Star/Basic.lean:346) — a file using bare `conj` needs `open scoped ComplexConjugate`; (b) the division comparison lemma is `le_div_iff₀` (GroupWithZero/Basic.lean:1134), NOT `le_div_iff`; (c) a BARE `end` closing a `namespace` errors 'Missing name after end: Expected the current scope name X' in this setup — the repo convention (OnlineZetaAnnulus/PoleRemoved) is `end <NamespaceName>`; (d) `def C0` built from Real division needs `noncomputable`; (e) `Complex.norm_exp : ‖exp z‖ = Real.exp z.re` (Trigonometric.lean:983) and `Complex.cpow_def_of_ne_zero : x^y = exp(log x * y)` (Pow/Complex.lean) are the cpow-norm tools for the pending hden.",
+  "NO RH CLAIM: this increment is a certified numeric lower bound on ‖Gamma‖ at one point for the local program (the Gamma factor of the J2 engine bound); it asserts no theorem about the Riemann zeta zeros beyond the formalized Lean statement above."
+ ],
+ "pins": {
+  "mathlib": "5001d742d4f4 (v4.33.1)",
+  "repo_head_before": "ccd1179",
+  "modules": [
+   "formal/RhAttack/OnlineZetaFFunCBase.lean (new)"
+  ],
+  "build": "lake build RhAttack.OnlineZetaFFunCBase → 8706 jobs green, 0 warnings; full lake build green"
+ }
+}
