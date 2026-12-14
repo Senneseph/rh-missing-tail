@@ -698,6 +698,31 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     ≈ 1.004η) — mechanical generator rerun; clearance 0.00767 must
     absorb `|∂comp/∂im|·η` (generator decides η). **(J1b) thin band
     (`0 ≤ Re ≤ 1`, `Im < T0`): 2D K=3 engine** — mechanical.
+    **⚠ J1a/J1b ETA-ENGINE ROUTE BLOCKED 2026-12-14 (discovery 0534,
+    unit 229)** — feasibility probes (annulus τ-brackets, η = 3/100, both
+    strips, THR down to 1e-10, re-centered centers) show the greedy cover
+    fails (~750/816 pieces uncertified).  Measured cause: on a σ-width
+    0.0002 piece at σ = 1/2 the certified component intervals have width
+    ~0.32–0.34 (Minkowski sum of the 49 term-intervals over the 0.03-wide
+    τ-bracket) while the TRUE components are ~0.0003–0.06 — the band
+    passes within 0.003 of the first zero u₀ = 1/2 + 14.1347251i, where
+    `etaEuler ≈ η = ζ·(1−2^{1−s}) → 0`.  The ~60× termwise cancellation
+    (true re-variation 0.005 vs termwise variation sum ~0.3) defeats every
+    interval-style refinement (term-interval, t-Taylor, Lipschitz,
+    monotonicity); a pointwise grid fine enough would need ~10⁶–10⁷
+    certified evaluations.  The count forces η ≈ 0.03 (w_min ≈ 0.0042,
+    T < A/w_min ≤ 2 → T ≤ 1 with A < 0.0084), so a thinner (resolvable)
+    band kills the count — the tension is fundamental, not tuning.  The
+    engine error is ABSOLUTE ((1/2)^K(1/(re+K)+e⁻¹)/(‖Γ‖‖D‖) ≈ 9.14e-12
+    at K=50; the circle's THR = 1/100 had a ~10⁹ margin) but lowering THR
+    does not help — the obstruction is certified interval WIDTH.  Routes
+    audited and rejected: K=3/K=21 engines (remainder too large near u₀);
+    two-radius Jensen, max-principle/two-constants (circular — need the
+    very zero-freeness); moving the count geometry (locked: pole at
+    Δ = 1/100 inside, u₀ ∈ D for the sign-change count).  **A genuinely
+    different route for the 2D band nonvanishing is required before the
+    disk count can proceed**; the J1-0 toolkit (left/right pieces) and
+    everything outside the bands is unaffected.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via
@@ -801,9 +826,10 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     aliasing error bound ✓ VALIDATED 2026-12-14 (0532/227) → **J3 machinery
     COMPLETE** → remaining: instantiate at `g = (1/2)·log h` (M, α from the
     contour shift), per-sample engine eval, Jensen wiring → J1-in/J1-out
-    (toolkit ✓ DONE 2026-12-14 (0533/228); remaining: J1a 39-piece re-emit
-    + J1b thin band, generator reruns, η ≈ 0.03) → sample certificates →
-    `zeroCount = 1` → N3 band → assembly.
+    (toolkit ✓ DONE 2026-12-14 (0533/228); **J1a/J1b eta-engine band route
+    BLOCKED 2026-12-14 (0534/229)** — new route for the 2D band
+    nonvanishing required, η ≈ 0.03 forced by the count) → sample
+    certificates → `zeroCount = 1` → N3 band → assembly.
   NO RH CLAIM.
 - **Phase 3 (disk count)** — after Phase 2: Jensen circular mean with a
   rigorous error band not crossing an integer, plus a bounded numerical

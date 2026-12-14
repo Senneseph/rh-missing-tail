@@ -1,0 +1,28 @@
+{
+ "id": "0534",
+ "ts": "2026-12-14T12:05:00Z",
+ "kind": "audit",
+ "status": "blocked-route",
+ "lane": "honline-n1-j1",
+ "unit": 229,
+ "no_rh_claim": true,
+ "title": "J1a BLOCKED: eta-engine band certificates defeated by 60x termwise cancellation near u_0",
+ "facts": [
+  "Feasibility probes for the planned J1a re-emit (annulus tau-brackets [tau_{R-eta}(sigma), tau_R(sigma)], eta = 3/100, scripts/rh probes via monkeypatched cert5e2_pieces): the greedy cover FAILS for both J1-in and J1-out — 816 pieces (max 800 bisections), ~750 uncertified — at THR = 1/100, 1e-6, 1e-8, 1e-10, and with re-centered centers (chat_j retargeted to the band midpoint t0 = 707/100 + R -/+ eta/2). No threshold/center/bisection fix exists.",
+  "Root cause (measured, /tmp/ann_diag2.py): on a piece around sigma = 1/2 of sigma-width 0.0002, the certified component intervals are re in [-0.155, +0.161] (width 0.316) and im in [-0.139, +0.206] (width 0.344), while the TRUE components across the band are re in [+0.00035, +0.00543] and im in [+0.00551, +0.06180]. The certified intervals straddle zero by ~60x the true scale.",
+  "Why the true components are tiny there: the band passes within 0.003 of the first zero u_0 = 1/2 + 14.1347251i (R - eta = 7.0677 vs ‖u_0 - C‖ = 7.0647), and etaEuler s 50 approximates eta(s) = ζ(s)·(1 - 2^{1-s}), which vanishes AT u_0 — so ‖etaEuler‖ ~ 0.005 near the band's inner edge at sigma = 1/2.",
+  "The 60x termwise cancellation is fundamental to interval methods: the true re(etaEuler) varies by 0.005 across the sigma=1/2 band, while the sum of termwise variations is ~0.3 (each term c_j e^{-σL_j} cos(t L_j) rotates by 0.03·L_j). The term-interval Minkowski sum, the t-Taylor remainder (derivative-sum bounds), the Lipschitz extension (‖∂etaEuler/∂t‖ ≤ Σ c_j L_j e^{-σL_j} ~ 1.5-10), and monotonicity arguments all inherit the termwise scale ~0.3 and cannot resolve the true margin ~0.005. A pointwise grid fine enough (spacing ~5e-4 in t) would need ~10^6-10^7 certified point evaluations — infeasible as generated Lean.",
+  "The counting architecture forces eta ≈ 0.03: w_min = log(R/(R-eta)) ≈ 0.0042 and T < A/w_min ≤ 2 → T ≤ 1 needs A < 0.0084 = 2·w_min. A thin band (eta ≤ 0.01, which the eta engine could resolve) gives w_min ≈ 0.0014 → T < 6 — the count fails. The certification-vs-counting tension is therefore fundamental for the eta-engine family, not a tuning issue.",
+  "Engine-bound structure re-checked (OnlineZetaEta6.etaEuler_engine_bound :1822): the error is ABSOLUTE, (1/2)^K·(1/(s.re+K) + e^{-1})/(‖Γ s‖·‖1-2^{1-s}‖) ≈ 9.14e-12 at K=50 on the band — the circle's THR = 1/100 carried a ~10^9 margin — but lowering THR does NOT help J1a (the obstruction is the certified interval WIDTH, not the threshold; probes at THR = 1e-10 still fail).",
+  "Both J1 bands are affected: J1-out (outer annulus) fails the same probe (754 uncertified) — its true margins near sigma = 1/2 are ~0.05-0.1 (u_0 is 0.033 below the outer band's inner edge) but the certified widths are still ~0.32.",
+  "Consequence: the scope doc's J1a/J1b plan (eta-engine re-emit with widened tau brackets, 'clearance 0.00767 absorbs |∂comp/∂im|·η') UNDERESTIMATED the obstacle — the issue is not arc clearance but 2D sign resolution of components over the band near u_0. The J1-0 toolkit (OnlineZetaJ1Base: ffun conversion, left/right pieces, discovery 0533) remains valid and is unaffected. A genuinely different route for the band nonvanishing is required; candidates audited in the scope doc correction (point-grid/Lipschitz infeasible; K=3/K=21 engine errors too large near u_0; two-radius Jensen and max-principle routes circular; the count geometry is locked by the pole Δ = 1/100 and u_0 ∈ D).",
+  "NO code was changed for this audit except probes in /tmp; the tree stays at the 0533 state (full build green, 17454 jobs)."
+ ],
+ "pins": {
+  "repo_head": "c28a05d",
+  "mathlib": "v4.33.1",
+  "files": [
+   "docs/ONLINE-FORMALIZATION-SCOPE.md"
+  ]
+ }
+}
