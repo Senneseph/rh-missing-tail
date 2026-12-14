@@ -709,7 +709,7 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `Real.cosh(7.07 π) ≤ (3^24+1)/2` (from `exp 1 < 3`, `7.07 π < 24`) gives  
     `‖Gamma C0‖ ≥ 10^{-6}`.  J2 needs only `> ~10^{-11}` (true `‖etaEuler C 50‖  
     = 1.744`, margin 1.9×10^{11}).  **`hden` DONE 2026-12-14** — `norm_cpow_one_sub_C0 : ‖(2:ℂ)^(1−C0)‖ = Real.exp(Real.log 2 / 2) = √2` and `hden : 1 − 2^{1−C0} ≠ 0` (via `Complex.cpow_def_of_ne_zero` + `Complex.norm_exp`; `exp(log 2/2) > 1` since `log 2 > 0`).  
-    **Remaining for J2:** the `‖etaEuler C 50‖ ≥ 1` evaluation (generator rerun of the 50 `sreTerm`/`simTerm` trig certificates at `7.07·log(j+1)`), and the engine combination → `riemannZeta C ≠ 0` → `ffun C ≠ 0`.  
+    **J2 COMPLETE 2026-12-14** — three modules green (discovery 0529, unit 224): `OnlineZetaEtaC0Centers.lean` (49 center evaluations at the NEW centers `ĉ_j ≈ 7.07·log(j+1)` via the 355/226 quarter-reduction; generator `scripts/rh/cert5e3_j2.py`), `OnlineZetaEtaC0Eval.lean` (49 point `sreTerm` enclosures at `(σ,t) = (1/2, 707/100)` + `sum_re` + **`one_le_re : 1 ≤ (etaEuler C0 50).re`**, certified bracket `[1.313348, 1.314336]` around the true `1.313725` — only the real part is needed since `‖z‖ ≥ |z.re|`), and hand-written `OnlineZetaC0Nonzero.lean` (**`zeta_nonzero_C0 : riemannZeta C0 ≠ 0`**, **`ffun_C0_ne_zero`**): the `‖1 − 2^{1−C0}‖` denominator cancels in `etaEuler_engine_bound C0 hs0 hσ1 50 hden`, so only the numerator factor `(1/2)^50·(2/101 + e^−1)·10^6 ≈ 3.4×10^{-10} < 1` is needed (with `‖Gamma C0‖ ≥ 10^{-6}` and `1 ≤ ‖etaEuler C0 50‖` via `Complex.abs_re_le_norm`), and the reverse triangle inequality gives `‖ζ(C0)‖ ≥ (1 − BB)·‖D‖^{-1} > 0`.  
   - **(J3) certified quadrature of `circleAverage (log ‖ffun‖)`** —
     trapezoid rule, `N ≈ 1500–2560` samples; error = aliasing
     `Σ_{m≠0} ĝ(mN)` with `g(t) = log‖ffun(z(t))‖` extended analytically
@@ -742,7 +742,7 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     (`[R−η, R]`) **plus J1-out** (`[R, R+η']`, η' ≈ 0.03) — each splits
     into upper-arc (39-piece re-emit) + thin-band (2D K=3) + left (FE —
     free again: `‖−2k−C‖ ≥ 7.499 > R+η'`).
-  - Order of work: J2 (small) → J3 machinery (riskiest first — validate
+  - Order of work: J2 ✓ DONE 2026-12-14 → J3 machinery (riskiest first — validate
     the contour-shift Fourier estimate in /tmp before any generator work)
     → J1-in/J1-out (generator reruns) → sample certificates → `zeroCount
     = 1` → N3 band → assembly.
