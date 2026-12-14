@@ -804,6 +804,33 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `linarith` (ring treats variable-exponent powers as atoms).  Next:
     generator for the σ-cell certificates (termwise intervals for the
     derivative sums), then the region-B assembly lemma.
+    **J1 REGION PLAN v2 (probe `/tmp/j1d3_probe.py`, dps=60, exact c_j)
+    2026-12-14** — refined 3-mechanism cover of the J1-in band
+    `{R−η ≤ |z−C| ≤ R} ∩ {0 < Re ≤ 1}`, η = 3/100:
+    - **Mechanism 1 (im): σ ∈ [~0.15, ~0.54].** im_edge(σ) = im(σ, τ_{R−η}(σ))
+      measures 0.0275 (0.25), 0.0115 (0.45), 0.0043 (0.51), 0.0011 (0.535),
+      crossing 0 at σ ≈ 0.545. ∂_t im measures 2.81 (0.25) → 2.04 (0.45) →
+      1.85 (0.51) vs termwise width S₂·0.03 = 2.33 → 1.37 → 1.17 — resolves
+      with margin ≥ 0.5 for σ ≳ 0.15. FAILS for σ ≲ 0.1: S₂ blows up as
+      σ→0 (S₂(0.05) ≈ 133 ⇒ width 4.0 > ∂_t im 3.87). Assembly: im(σ,t) ≥
+      im_edge(σ) + d·(t−τ_in) ≥ e > 0 via `etaEuler_im_sub_ge`; σ-cells
+      adaptive (δσ ≈ 2.6e-4 near 0.51, coarser below).
+    - **Mechanism 2 (re upper): σ ∈ [0, ~0.15]** (where im fails). re is
+      strongly negative there (re_arc(0.45) = −0.0922, decreasing in σ).
+      ∂_t re ≥ 0 via point-eval grid (slack budget = true ∂_t re ≈ 0.17,
+      S₂-Lipschitz ⇒ δ ≈ 0.003) ⇒ re(band) ≤ re_arc ≤ −0.09 (N2 circle
+      σ-certificates) ⇒ ‖etaEuler‖ ≥ 0.09. Grid ~300-400 points.
+    - **Mechanism 3 (re lower): σ ∈ [~0.51, 1].** re_arc(σ) = 0.024 (0.51),
+      0.069 (0.535), 0.095 (0.55), 0.64 (1.0) (N2 circle certs). ∂_t re ≤ c₂
+      via adaptive point-eval grid (δ < 0.006 near 0.51, coarse above) ⇒
+      re(band) ≥ re_arc − 0.03·c₂ ≥ 0.009 via the DUAL one-sided MVT
+      (`sub_le_of_deriv_le`, to be added — deriv f ≤ d ⇒ f b − f a ≤ d·(b−a)).
+      Grid ~500-1000 points (adaptive).
+    - Overlaps at σ ≈ 0.15 and σ ∈ [0.51, 0.54] close all gaps. Total
+      ~1500-2500 certificate points + ~500-1000 im σ-cells. The max-principle
+      route is NO LONGER NEEDED (grids suffice, no Mathlib risk).
+    Next: J1-D3 = dual MVT lemma + region-B im generator (cert5e3-style
+    exact-Fraction σ-cell emitter), then mechanism 2/3 ∂_t-re grids.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via

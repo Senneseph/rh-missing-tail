@@ -1,0 +1,24 @@
+{
+ "id": "0537",
+ "ts": "2026-12-14T15:05:00Z",
+ "kind": "increment",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 232,
+ "no_rh_claim": true,
+ "title": "J1-D3: dual one-sided MVT bounds + J1 region plan v2 (3-mechanism cover, grids replace max-principle)",
+ "facts": [
+  "OnlineZetaJ1Deriv extended with sub_le_of_deriv_le (dual one-sided MVT: deriv f <= d on (a,b) => f b - f a <= d*(b-a), direct via exists_deriv_eq_slope — deriv_neg at pin v4.33.1 is about the negATION FUNCTION deriv Neg.neg x = -1, NOT deriv (fun x => -f x); the dual was proved directly from the MVT instead of negating f) and the etaEuler specializations etaEuler_re_sub_le / etaEuler_im_sub_le. These power the region-C re_arc radial shift: re(t) >= re_arc - c_2*(tau_out - t) from sreDerivSum <= c_2.",
+  "J1 REGION PLAN v2 (probe scripts/rh/j1_region_probe.py, dps=60, exact Fraction c_j): the max-principle route is NO LONGER NEEDED. Three mechanisms cover the J1-in band: (1) im mechanism for sigma in [~0.15, ~0.54] — im_edge 0.0275(0.25) -> 0.0115(0.45) -> 0.0043(0.51) -> crossing 0 at sigma ~= 0.545; dt_im 2.81 -> 1.85 vs termwise width S_2*0.03 = 2.33 -> 1.17 (margin >= 0.5) BUT fails for sigma <~ 0.1 because S_2 blows up (S_2(0.05) ~= 133 => width 4.0 > dt_im 3.87); (2) re-upper mechanism for sigma in [0, ~0.15]: dt_re >= 0 via point-eval grid (delta ~= 0.003, slack budget = true dt_re ~= 0.17) => re(band) <= re_arc <= -0.09 (N2 circle certs); (3) re-lower mechanism for sigma in [~0.51, 1]: dt_re <= c_2 via adaptive grid (delta < 0.006 near 0.51) => re(band) >= re_arc - 0.03*c_2 >= 0.009 via the dual MVT. Overlaps at 0.15 and [0.51,0.54] close all gaps. Total ~1500-2500 certificate points + ~500-1000 im sigma-cells.",
+  "Verified: targeted lake build green (8762 jobs); direct lake env lean EXIT 0 zero diagnostics; #print axioms = [propext, Classical.choice, Quot.sound]; trailing newline confirmed; full build running.",
+  "NO RH CLAIM: MVT calculus bounds and numerical feasibility probes only — no nonvanishing statement in this increment."
+ ],
+ "pins": {
+  "repo_head": "1a293fb",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ1Deriv.lean",
+   "scripts/rh/j1_region_probe.py"
+  ]
+ }
+}

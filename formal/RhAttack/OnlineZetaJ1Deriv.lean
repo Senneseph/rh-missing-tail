@@ -451,4 +451,51 @@ lemma etaEuler_re_sub_ge {σ d a b : ℝ} (hab : a ≤ b)
       exact hge u hu)
 
 
+/-- Mean-value inequality, dual one-sided form: if `deriv f ≤ d` on `(a, b)`,
+then `f b − f a ≤ d · (b − a)` for `a ≤ b`. -/
+lemma sub_le_of_deriv_le {f : ℝ → ℝ} {a b d : ℝ} (hab : a ≤ b)
+    (hcont : ContinuousOn f (Set.Icc a b))
+    (hdiff : DifferentiableOn ℝ f (Set.Ioo a b))
+    (hle : ∀ u ∈ Set.Ioo a b, deriv f u ≤ d) :
+    f b - f a ≤ d * (b - a) := by
+  rcases eq_or_lt_of_le hab with rfl | hab'
+  · simp
+  · obtain ⟨c, hc, hc'⟩ := exists_deriv_eq_slope f hab' hcont hdiff
+    have hd : (f b - f a) / (b - a) ≤ d := by
+      rw [← hc']
+      exact hle c hc
+    have hb : 0 < b - a := sub_pos.mpr hab'
+    calc f b - f a = (f b - f a) / (b - a) * (b - a) :=
+        (div_mul_cancel₀ _ (ne_of_gt hb)).symm
+      _ ≤ d * (b - a) := mul_le_mul_of_nonneg_right hd hb.le
+
+/-- One-sided MVT bound (dual) for the real part: if the t-derivative of
+`(etaEuler (σ+·I) 50).re` is `≤ d` on `(a, b)`, then the increment is
+`≤ d · (b − a)`.  Used for the re_arc radial shift (region C). -/
+lemma etaEuler_re_sub_le {σ d a b : ℝ} (hab : a ≤ b)
+    (hle : ∀ u ∈ Set.Ioo a b, sreDerivSum σ u ≤ d) :
+    (OnlineZetaEta6.etaEuler ((σ:ℂ) + (b:ℂ) * Complex.I) 50).re
+        - (OnlineZetaEta6.etaEuler ((σ:ℂ) + (a:ℂ) * Complex.I) 50).re
+      ≤ d * (b - a) :=
+  sub_le_of_deriv_le hab
+    (fun u _ => (hasDerivAt_etaEuler_re σ u).continuousAt.continuousWithinAt)
+    (fun u _ => (hasDerivAt_etaEuler_re σ u).differentiableAt.differentiableWithinAt)
+    (fun u hu => by
+      rw [(hasDerivAt_etaEuler_re σ u).deriv]
+      exact hle u hu)
+
+/-- One-sided MVT bound (dual) for the imaginary part. -/
+lemma etaEuler_im_sub_le {σ d a b : ℝ} (hab : a ≤ b)
+    (hle : ∀ u ∈ Set.Ioo a b, simDerivSum σ u ≤ d) :
+    (OnlineZetaEta6.etaEuler ((σ:ℂ) + (b:ℂ) * Complex.I) 50).im
+        - (OnlineZetaEta6.etaEuler ((σ:ℂ) + (a:ℂ) * Complex.I) 50).im
+      ≤ d * (b - a) :=
+  sub_le_of_deriv_le hab
+    (fun u _ => (hasDerivAt_etaEuler_im σ u).continuousAt.continuousWithinAt)
+    (fun u _ => (hasDerivAt_etaEuler_im σ u).differentiableAt.differentiableWithinAt)
+    (fun u hu => by
+      rw [(hasDerivAt_etaEuler_im σ u).deriv]
+      exact hle u hu)
+
+
 end OnlineZetaJ1Deriv
