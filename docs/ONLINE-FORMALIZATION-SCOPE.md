@@ -723,6 +723,60 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     different route for the 2D band nonvanishing is required before the
     disk count can proceed**; the J1-0 toolkit (left/right pieces) and
     everything outside the bands is unaffected.
+    **J1 ROUTE-DESIGN STATE 2026-12-14 (probes /tmp/me_probe*.py)** —
+    candidate replacement engine "monotonicity + endpoint", measured at
+    dps=60 with exact truncated c_j (c_j = Σ_{k≥j}^{49} C(k,j)2^{−(k+1)};
+    termwise derivative sums S_m(σ) = Σ_j c_j L_j^m e^{−σL_j}): S_0(0.5) =
+    8.61, S_1(0.5) = 16.40, S_2(0.5) = 39.95, S_3(0.5) = 104.4.  Findings:
+    (i) ∂_t im at the band center is positive for every σ ∈ (0,1] (3.87 at
+    σ=0.05 down to 0.89 at σ=0.95) and exceeds S_2·(band halfwidth) by ≥
+    0.70 everywhere ⇒ **im is t-monotone (increasing) across the whole
+    band, certifiable per σ-cell** (center point-eval + S_2 variation).
+    (ii) im at the inner edge τ_{R−η}(σ) decreases 0.027 (σ=0.25) → 0.0055
+    (σ=0.50) → 0.00087 (σ=0.537) → negative (σ≥0.55): the im+ role covers
+    σ ≲ 0.51 with σ-interval cells of width δσ ≈ 2e-4 (termwise σ-derivative
+    scale S_1 + S_1·|t'| ≈ 17.5 ⇒ width ≈ 0.0035 vs edge min ≈ 0.0055);
+    ~2450 σ-cells over (0, 0.51].  (iii) For σ ≥ 0.55 the re component
+    takes over (re_edge 0.09 → 0.60) BUT re is NOT monotone-certifiable:
+    ∂_t re ≈ +0.10…+0.18 while S_2·halfwidth = 0.28…0.68 — the true re
+    variation across the band is ~0.005 vs termwise S_1·0.03 ≈ 0.49 (~100×
+    cancellation in the variation itself).  (iv) Escape for the re-region:
+    certify ∂_t re ∈ [c₁,c₂], c₁ > 0, on a 2D grid of POINT evaluations
+    (each resolves to ~5e-6 regardless of cancellation) with spacing set by
+    the termwise Lipschitz S_2 ≈ 40 (δ ≈ 0.004 ⇒ ~600–2000 grid points over
+    the re-region), then shift the ALREADY-CERTIFIED arc values (N2 circle
+    pieces) radially inward by ∫∂_t re ∈ [0.003, 0.008] — sign preserved.
+    (v) "Expand around an approximate zero ũ₀" (certified 2D winding-number
+    bisection, ~500–2000 point evals) + Taylor: linear-term dominance
+    |ζ| ≥ |ζ'(ũ₀)|·|s−ũ₀| − |ζ(ũ₀)| − higher resolves only |s−ũ₀| ≲ 0.1;
+    the GAP region 0.1 ≤ |s−ũ₀| ≤ 0.5 (|ζ| ~ 0.2–0.9) remains outside both
+    the Taylor disk and termwise resolution — the ∂_t-re grid (iv) is the
+    only identified closure for it.  Estimated total ~0.5–1M generated
+    lines + new Lean machinery (etaEuler t-derivative lemma, rational S_m
+    bounds, sqrt-intervals for τ_{R−η}); heavy but the only viable route
+    found.  NO RH CLAIM.
+    **J1 ROUTE REFINEMENT 2026-12-14 (same probes)** — the arc values
+    re_arc(σ) = re(σ, τ_R(σ)) are ALREADY certified by N2 (circle pieces)
+    wherever a component role is large; combining with a bound on ∂_t re
+    gives band bounds by radial shift: if ∂_t re ∈ [0, c₂] on the band then
+    re ∈ [re_arc − 0.03·c₂, re_arc].  Measured: ∂_t re ≈ +0.10…+0.18 > 0
+    (true), but certifying it needs a 2D POINT-EVAL grid (spacing from the
+    termwise Lipschitz S₂ ≈ 40 ⇒ δ ≈ 0.004; ~2000 pts over (0,1] × band).
+    Region plan: (A) σ ∈ (0, 0.45]: re ≤ re_arc ≤ −0.09 via ∂_t re ≥ 0 +
+    re_arc σ-certificates (~50 adaptive cells) — OR the harmonic maximum
+    principle for re(etaEuler) on the sub-band (max re = max boundary re;
+    boundary = inner/outer arc σ-certs + σ=0.45 segment (11 point evals) +
+    σ→0 end) which avoids the grid for A entirely — Mathlib maximum-
+    principle machinery for a 2D sub-band is UNVERIFIED (risk); (B)
+    σ ∈ [0.45, 0.515]: im t-monotone + im_edge σ-certs (adaptive, fine
+    near 0.515, ~300 cells); (C) σ ∈ [0.505, 1]: re ≥ re_arc − 0.03·c₂ via
+    the ∂_t-re grid + re_arc σ-certs (~150 cells; re_arc(0.505) ≈ 0.01,
+    re_arc(0.52) ≈ 0.042 — fine cells only near 0.505–0.52); (B)∩(C) =
+    [0.505, 0.515] overlap closes the gap.  With the harmonic shortcut for
+    (A): ~1200 certificates ≈ 0.3–0.4M generated lines.  First Lean piece
+    to build (riskiest new machinery): the etaEuler t-derivative lemma
+    (∂_t^m as explicit cpow sums, m ≤ 2) + rational S_m upper-bound
+    certificates + point-eval machinery for derivative values.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via
