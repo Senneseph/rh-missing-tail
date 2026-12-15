@@ -1,0 +1,34 @@
+{
+ "id": "0546",
+ "ts": "2026-12-15T14:10:00+01:00",
+ "kind": "increment",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 241,
+ "no_rh_claim": true,
+ "title": "J1-D8b/D8c: split-cell gap cover (149 cells, min im 5.0125e-4) + full J1-in band nonvanishing zeta_nonzero_band_J1",
+ "facts": [
+  "D8b route kills (evidence-based): (a) the direct bottom strip t in [TLO_DB, 14.1384] is infeasible — per-term sigma-exp bracket width ~10.6% dominates and the cancellation wall sum|terms| ~ 5.4 swamps the true im ~ 0.005-0.011 even at sigma-column width 50e-6; (b) raising the engine n dead-ends — reflection GLO plateaus at ~5.07e-12 (peak n~100) while the threshold stays > min_elo = 4.5091289e-5.",
+  "D8b adopted design: halve the 28 cells with edge bound < 1/2000 of the 121-cell full-gap cover -> 149-cell cover /tmp/imcells_gap_split.json with min edge bound 5.0125319e-4 (margin 5.49x over the n=50 engine-error threshold 9.124e-5; no subcell below 5e-4; argmin cell [525285, 525599]).",
+  "New modules: OnlineZetaJ1Edge500..555.lean (56 subcell edge certificates via the validated cert5e5_imemit.emit_edge_module at idx >= 500, emitter scripts/rh/cert5e8_gapge2.py); OnlineZetaJ1GapTauS.lean (2346 lines — the 56 tau_in_memS box memberships CONSOLIDATED into one module, same qd25_le/qd25_ge template as the EdgeW modules, saving 55 build units); OnlineZetaJ1GapTau.lean (gap-wide tauIn_mem_gap : sigma in [460937/10^6, 17/32] -> tauIn sigma in [TLO_DB, THI_DB], emitter scripts/rh/cert5e8_gaptau.py); OnlineZetaJ1GapImGe2.lean (im_ge_gap2 : 5.0125319e-4 <= (etaEuler (sigma+t*I) 50).im — 149-leaf balanced case tree; the 93 unchanged cells keep their landed EdgeW/Edge references).",
+  "D8c: OnlineZetaJ1BandNonzero.lean (270 lines, emitter scripts/rh/cert5e8_bandnz.py) — zeta_nonzero_band_J1 {s} (hs0 : 0 < s.re) (hs1 : s.re <= 1) (htlo : tauIn s.re <= s.im) (hthi : s.im <= tauOut s.re) : riemannZeta s ≠ 0. Three-piece assembly: LEFT re_le_neg_targ_seg (re <= -21/2000), GAP im_ge_gap2 (im >= 5.0125319e-4), RIGHT re_ge_targ_seg (re >= +21/2000), against etaEuler_engine_bound (K=50) + norm_Gamma_lower_J1in (Glo = 37759884935897/10^25); product-form contradiction min_bound*Glo <= ‖etaEuler‖*‖Gamma‖ <= (1/2)^50*(1/50+e^-1) < min_bound*Glo, margins 5.49x (gap) / 115x (sides).",
+  "Denominator certificate: one_sub_two_cpow_ne_zero_band — 1 - 2^(1-s) ≠ 0 on the band because s.im*log 2 in (9.7, 9.83) can never equal -n*2*pi (n >= 0: RHS <= 0; n = -1: 2*pi < 6.2832 < 9.7; n <= -2: 4*pi > 12.5663 > 9.83), via Complex.cpow_def_of_ne_zero + Complex.exp_eq_one_iff + Real.pi_lt_d20/pi_gt_d20 + Real.log_two_gt_d9/lt_d9 (structure copied from OnlineZetaArcMain.one_sub_two_cpow_ne_zero, sphere hypotheses replaced by band t-bounds 1407/100 <= s.im <= 1417/100).",
+  "Band geometry side-lemmas: tauOut_le_T02_add_R; tauIn_ge_1407_100 (Rin^2 >= 197/4 via the qd25 witness); t_lo_le_tauIn (the 7.8e-5 margin (t_lo-T02)^2 <= Rin^2-1/4 via 502353/10000 - Q - 1/4 >= (t_lo-T02)^2, margin ~1e-9 over the 80-digit qd25 witness); T02_add_R_le_t_hi (sqrt(502349/10000) <= 70876583/10^7 via sqrt_le_of_le_sq).",
+  "Traps recorded: T02 := T0/2 is an ATOM to linarith — every linarith touching T02 numerically needs T02_eq : T02 = 707/100 in context (three sites); Real.exp_neg_one_lt_d9.le has type exp(-1) <= 0.3678794412 (decimal literal) — a hand-written rational form 3678794412/10^10 does NOT unify, use the decimal; RelSegR's Icc upper bound is (1/1:ℝ) — hs1 : s.re <= 1 needs `by linarith`, not `exact`; named argument (sigma := s.re) must be parenthesized INSIDE le_trans; the Mathlib cdot linter flags every newline-bullet tree dot (296 in GapImGe2) — set_option linter.style.cdot false (the newline-bullet form is the established GapIm/GapImGe pattern); EdgeW000's tau_in_mem UPPER literal is the CELL-local tauIn max, not the gap-wide THI_DB (gap-wide brackets must come from the landed constants).",
+  "Verification: targeted lake builds green (GapTau, GapTauS, 56x Edge, GapImGe2, BandNonzero); axiom probes on zeta_nonzero_band_J1 / im_ge_gap2 / tau_in_memS000 / tauIn_mem_gap / Edge500.edge / one_sub_two_cpow_ne_zero_band all give [propext, Classical.choice, Quot.sound]; full lake build green. The ENTIRE J1-in band (0 < re <= 1, tauIn re <= im <= tauOut re) now carries etaEuler != 0 certificates."
+ ],
+ "pins": {
+  "repo_head": "bd4a2da",
+  "mathlib": "v4.33.1 (5001d742d4f4)",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ1BandNonzero.lean",
+   "formal/RhAttack/OnlineZetaJ1GapImGe2.lean",
+   "formal/RhAttack/OnlineZetaJ1GapTauS.lean",
+   "formal/RhAttack/OnlineZetaJ1GapTau.lean",
+   "formal/RhAttack/OnlineZetaJ1Edge500.lean (x56, through 555)",
+   "scripts/rh/cert5e8_gapge2.py",
+   "scripts/rh/cert5e8_gaptau.py",
+   "scripts/rh/cert5e8_bandnz.py"
+  ]
+ }
+}

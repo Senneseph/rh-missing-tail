@@ -1062,12 +1062,50 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     product-of-quotients form; `div_le_div_right`/`div_le_div_iff` do
     NOT exist at this pin — `gcongr` closes the division-monotonicity
     steps autonomously.
-    Next: J1-D8b — gap STRIP rectangle-im certificates (bottom strip
-    t ∈ [min τ_in, min τ_in + 8e-4], ~22 σ-columns, one t-row) raising
-    the gap lower bound to c_gap ≈ 4.1e-4, then J1-D8c
-    `OnlineZetaJ1BandNonzero.lean` (band case assembly → ζ≠0 → ffun≠0
-    via `etaEuler_engine_bound` + `norm_Gamma_lower_J1in` + the three
-    band mechanisms).
+    **J1-D8b DONE 2026-12-15** (discovery 0546, unit 241): the
+    strip+top plan was REPLACED by a full split-cell cover after two
+    route kills: (a) the direct bottom strip t ∈ [TLO_DB, 14.1384] is
+    infeasible — the per-term σ-exp bracket width (~10.6%) dominates
+    and the cancellation wall Σ|terms| ≈ 5.4 swamps the true im ≈
+    0.005–0.011 even at σ-column width 50e-6; (b) raising the engine n
+    dead-ends — the reflection GLO plateaus at ≈ 5.07e-12 (peak n≈100)
+    while the threshold stays > min_elo = 4.5e-5.  Instead: halving the
+    28 cells with edge bound < 1/2000 of the 121-cell cover gives a
+    149-cell cover with min edge bound **5.0125319e-4** (margin 5.49×
+    over the n=50 engine threshold 9.124e-5; no subcell below 5e-4).
+    New modules: `OnlineZetaJ1Edge500…555.lean` (56 subcell edge
+    certificates — the validated `cert5e5_imemit.emit_edge_module`
+    reused at idx ≥ 500, emitter `scripts/rh/cert5e8_gapge2.py`),
+    `OnlineZetaJ1GapTauS.lean` (the 56 `tau_in_memS` box memberships
+    CONSOLIDATED into one module — the EdgeW template collapsed to save
+    55 build units), `OnlineZetaJ1GapTau.lean` (gap-wide
+    `tauIn_mem_gap`, emitter `scripts/rh/cert5e8_gaptau.py`), and
+    `OnlineZetaJ1GapImGe2.lean` (`im_ge_gap2 : 5.0125319e-4 ≤ im` —
+    149-leaf balanced case tree; the 93 unchanged cells keep their
+    landed EdgeW/Edge references).
+    **J1-D8c DONE 2026-12-15** (discovery 0546, unit 241):
+    `OnlineZetaJ1BandNonzero.lean` (270 lines, emitter
+    `scripts/rh/cert5e8_bandnz.py`) — `zeta_nonzero_band_J1 :
+    0 < s.re → s.re ≤ 1 → tauIn s.re ≤ s.im → s.im ≤ tauOut s.re →
+    riemannZeta s ≠ 0`: the three-piece assembly (LEFT re ≤ −21/2000 /
+    GAP im ≥ 5.0125e-4 / RIGHT re ≥ +21/2000) against
+    `etaEuler_engine_bound` (K=50) + `norm_Gamma_lower_J1in`
+    (Glo = 3.775988e-12), product-form contradiction
+    `min_bound·Glo ≤ ‖etaEuler‖·‖Γ‖ ≤ (1/2)^50(1/50+e⁻¹) <
+    min_bound·Glo` with margins 5.49× (gap) / 115× (sides).  The
+    denominator `1 − 2^(1−s)` is certified nonzero on the whole band
+    because s.im·log 2 ∈ (9.7, 9.83) can never equal −n·2π (n=−1 gives
+    2π < 9.7, n ≤ −2 gives 4π > 9.83), via `Complex.exp_eq_one_iff` +
+    `Real.pi_lt_d20/pi_gt_d20` + `Real.log_two_gt_d9/lt_d9`.  Band
+    geometry side-lemmas: `tauOut_le_T02_add_R`, `tauIn_ge_1407_100`,
+    `t_lo_le_tauIn` (the 7.8e-5 t_lo margin via the qd25 witness),
+    `T02_add_R_le_t_hi`.  Full `lake build` green; axioms
+    `[propext, Classical.choice, Quot.sound]`.  **The ENTIRE J1-in band
+    now carries etaEuler≠0 certificates.**
+    Next: J1-out — `[R, R+η']`, η' ≈ 0.03; upper-arc 39-piece re-emit +
+    thin-band 2D K=3 + left FE with `‖−2k−C‖ ≥ 7.499 > R+η'`.  Then
+    sample certificates → `zeroCount C |R| ffun = 1` → N3 annulus →
+    assembly → honline.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via
