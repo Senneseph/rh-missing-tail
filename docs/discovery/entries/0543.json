@@ -1,0 +1,26 @@
+{
+ "id": "0543",
+ "ts": "2026-12-14T22:30:00Z",
+ "kind": "increment",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 238,
+ "no_rh_claim": true,
+ "title": "J1-D6c: per-cell wiring (tau_in_mem + im_pos) + binary-tree gap assembly im_pos_gap — im(etaEuler . 50) > 0 on the full N2 gap x band",
+ "facts": [
+  "New emitter scripts/rh/cert5e5_gapwire.py emits three families: (1) OnlineZetaJ1GapBase.lean — R_eq, Rin_sq_expand (Rin^2 = 502353/10000 - sqrt(502349/10000)/25) and the sqrt-crossing lemmas qd25_le/qd25_ge; (2) 121 x OnlineZetaJ1EdgeWNNN.lean — tau_in_mem (the cell's inner-edge height tauIn sigma lies inside the edge certificate's t-bracket, via exact squared checks over Rin^2) and im_pos (edge certificate + wide derivative box fed through OnlineZetaJ1Deriv.etaEuler_im_pos_of_edge); (3) OnlineZetaJ1GapIm.lean — im_pos_gap with a balanced binary case tree (depth 7) over the 121 cells.",
+  "Every cell pre-validated in Python with exact Fractions before emission: q1 >= 0, 502349/10000 <= (25 q1)^2 (lower tau bracket), q2 >= 0, (25 q2)^2 <= 502349/10000 (upper tau bracket), TLO <= ilo, ihi <= THI, elo > 0, DLO > 0, plus the assembly's R <= THI - T02 check. Lean only replays norm_num/linarith.",
+  "All three sigma-case branches of tau_in_mem validated in scratch before full emission: below-1/2 (cell 0), split (cell 39), above-1/2 (cell 80) — each compiled via `lake env lean` with zero diagnostics.",
+  "Theorem im_pos_gap {sigma t} (hsigma : sigma in Icc 0.460937 0.53125) (ht : tauIn sigma <= t) (htU : t <= T02 + R) : 0 < (etaEuler (sigma + t*I) 50).im — the im mechanism now covers the ENTIRE neither-re band of the J1-in annulus; remaining band segments (sigma in [0, 0.460937] and [0.53125, 1]) are the D7 re-mechanisms."
+ ],
+ "pins": {
+  "repo_head": "76bef49",
+  "mathlib": "v4.33.1@5001d742d4f4",
+  "files": [
+   "scripts/rh/cert5e5_gapwire.py",
+   "formal/RhAttack/OnlineZetaJ1GapBase.lean",
+   "formal/RhAttack/OnlineZetaJ1EdgeW000.lean (.. through OnlineZetaJ1EdgeW120.lean)",
+   "formal/RhAttack/OnlineZetaJ1GapIm.lean"
+  ]
+ }
+}

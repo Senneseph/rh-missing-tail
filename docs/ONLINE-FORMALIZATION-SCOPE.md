@@ -936,6 +936,42 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     [~0.4974, ~0.5005] (~5–10 edge cells, ~10× less emission) — verify the
     N2 re_arc coverage and the gap edge-elo before committing.  Next:
     edge (E) emission + sum theorems, then the v3/v4 coverage decision.
+    **J1-D6b DONE 2026-12-14** (discovery 0542, unit 237): full-gap cover
+    adopted — the N2 pieces audit showed the true neither-re band is
+    [0.4609375, 0.53125] ('re+' pieces cannot reach below 0.5313, 're-'
+    cannot extend past 0.4609375), so region-plan v3's "re-lower from
+    0.51" would have left a coverage hole at [0.52, 0.5313];
+    `cert5e4_imcells.cover(460937, 531250)` → 121 contiguous cells (min
+    dlo 1.419703, min elo 0.000045091, exact Fractions).  Emitter
+    `cert5e5_imemit.py` now has two families: `--mode derivbox` → ONE
+    `OnlineZetaJ1DerivBox.lean` (49 `simDerivTerm` theorems + `deriv_box`
+    over the whole gap box σ ∈ [0.460937, 0.53125] × t ∈ [min τ_in, max
+    τ_out]; DLO = 0.522885 > 0 — the derivative mechanism needs only this
+    ONE wide cell) and `--mode edge` → 121 × `OnlineZetaJ1EdgeNNN.lean`
+    (49 `etterm` theorems + `edge` sum theorem on each cell's τ_in
+    range).  Trap: `linarith` cannot normalize the ~10⁴⁹-digit
+    `Set.Icc_subset_Icc` side goals — replaced by exact `le_of_eq`
+    replays.  All 122 modules green in the throttled batch-of-4 build
+    (each lean worker ~6 GB RAM; unthrottled 32-way parallelism OOMs the
+    124 GB box — and GNU `seq` is FIRST INCREMENT LAST).
+    **J1-D6c DONE 2026-12-14** (discovery 0543, unit 238): wiring emitter
+    `scripts/rh/cert5e5_gapwire.py` emits three families: (1)
+    `OnlineZetaJ1GapBase.lean` — `R_eq`, `Rin_sq_expand` (Rin² =
+    502353/10000 − √(502349/10000)/25) and the sqrt-crossing lemmas
+    `qd25_le`/`qd25_ge`; (2) 121 × `OnlineZetaJ1EdgeWNNN.lean` —
+    `tau_in_mem` (the cell's inner-edge height τ_in(σ) lies inside the
+    edge certificate's t-bracket, via exact squared checks over Rin²) and
+    `im_pos` (edge certificate + wide derivative box fed through
+    `etaEuler_im_pos_of_edge`); (3) `OnlineZetaJ1GapIm.lean` —
+    `im_pos_gap` with a balanced binary case tree (depth 7) over the 121
+    cells.  Every cell pre-validated in Python with exact Fractions
+    (q1/q2 squared checks, bracket order, elo/DLO positivity) before
+    emission; all three σ-case branches (below/split/above 1/2)
+    scratch-validated (cells 0/39/80) first.  Axiom probe: only
+    [propext, Classical.choice, Quot.sound].  The im mechanism now covers
+    the ENTIRE neither-re band of the J1-in annulus; the remaining band
+    segments σ ∈ [0, 0.460937] ∪ [0.53125, 1] are the D7 re-mechanisms.
+    Next: J1-D7 re grids, then the band assembly + ζ≠0/ffun≠0 wiring.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via
