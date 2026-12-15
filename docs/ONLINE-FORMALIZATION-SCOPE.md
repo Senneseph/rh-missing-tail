@@ -1039,6 +1039,35 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `OnlineZetaJ1BandNonzero.lean`: band case assembly → ζ≠0 → ffun≠0.
     Then J1-out, sample certificates, zeroCount = 1, N3, assembly,
     honline.
+    **J1-D8a DONE 2026-12-15** (discovery 0545, unit 240, commit
+    `d320d3a`): module `OnlineZetaJ1Engine.lean` (364 lines, emitter
+    `scripts/rh/cert5e7_engine.py`) — `norm_Gamma_lower_J1in :
+    3.775988e-12 ≤ ‖Gamma s‖` for `0 < s.re ≤ 1`, `14.1199499053 ≤
+    s.im ≤ 14.1676583`, via the reflection formula
+    `Gamma s · Gamma (1−s) = π/sin(πs)`, `‖sin(πs)‖² ≤ cosh(π s.im)²
+    ≤ CHI²` (CHI = FAC·S_lit^64 ≈ 1.4667e19, FAC = (1+1/e)/2, S_lit ≥
+    exp(1391/2000) via `Real.exp_bound'`, `Real.exp_nat_mul`), and
+    `‖Gamma (1−s)‖²·P ≤ (50!)²` via the recurrence
+    `Gamma (1−s)·∏_{k<50}(k+1−s) = Gamma (51−s)` +
+    `cGammaLeRealGammaRe` + `Real.Gamma_strictMonoOn_Ici` +
+    `Real.Gamma_nat_eq_factorial`, with `P = ∏_{k<50}(k²+t_lo²)`.
+    Engine-error consequence (ERR = 2^−50(1/50+1/e_lo) = 3.445061e-16):
+    SIDE segments margin 115.1× (TARG = 0.0105 ≫ ERR/GLO); GAP margin
+    4.51× with the strip+top lower bound c_gap = 4.111108e-4.  Full
+    `lake build` green (17454 jobs); axioms `[propext, Classical.choice,
+    Quot.sound]`.  Traps recorded in 0545: `30.factorial` parser break;
+    multi-line calc RHS breaks the calc parser; `Real.exp_bound'` needs
+    explicit `(x := …) (n := …)`; the DIVISION form of the final
+    2300-digit inequality makes `norm_num` return FALSE — use the
+    product-of-quotients form; `div_le_div_right`/`div_le_div_iff` do
+    NOT exist at this pin — `gcongr` closes the division-monotonicity
+    steps autonomously.
+    Next: J1-D8b — gap STRIP rectangle-im certificates (bottom strip
+    t ∈ [min τ_in, min τ_in + 8e-4], ~22 σ-columns, one t-row) raising
+    the gap lower bound to c_gap ≈ 4.1e-4, then J1-D8c
+    `OnlineZetaJ1BandNonzero.lean` (band case assembly → ζ≠0 → ffun≠0
+    via `etaEuler_engine_bound` + `norm_Gamma_lower_J1in` + the three
+    band mechanisms).
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via
