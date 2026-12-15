@@ -1,0 +1,27 @@
+{
+ "id": "0545",
+ "ts": "2026-12-15T21:40:00+01:00",
+ "kind": "increment",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 240,
+ "no_rh_claim": true,
+ "title": "J1-D8a: reflection Gamma lower bound — engine-error margins 115x (sides) / 4.5x (gap)",
+ "facts": [
+  "New module formal/RhAttack/OnlineZetaJ1Engine.lean (364 lines, emitter scripts/rh/cert5e7_engine.py): theorem norm_Gamma_lower_J1in {s : ℂ} (hs0 : 0 < s.re) (hs1 : s.re ≤ 1) (htlo : t_lo ≤ s.im) (hthi : s.im ≤ t_hi) : (37759884935897/10^25 : ℝ) ≤ ‖Complex.Gamma s‖ with t_lo = 141199499053/10^10, t_hi = 141676583/10^7.",
+  "Proof route (all squares, no sqrt in final comparisons): reflection Γ(s)Γ(1−s) = π/sin(πs) (Complex.Gamma_mul_Gamma_one_sub); ‖sin(πs)‖² ≤ cosh(π s.im)² via Complex.sin_add_mul_I + Pythagoras (linear_combination); cosh(π t) ≤ CHI := FAC·S_lit^64 with FAC = (1+1/e)/2 (cosh x ≤ FAC·e^x for x ≥ 1), S_lit ≥ exp(1391/2000) via Real.exp_bound' (n=30), exp(44.512) = (exp(1391/2000))^64 via Real.exp_nat_mul; ‖Γ(1−s)‖²·P ≤ (50!)² via the recurrence Γ(1−s)·∏_{k<50}(k+1−s) = Γ(51−s) (Gamma_add_one induction) + cGammaLeRealGammaRe + Real.Gamma_strictMonoOn_Ici + Real.Gamma_nat_eq_factorial, and P = ∏_{k<50}(k²+t_lo²) ≤ (∏‖k+1−s‖)² pointwise.",
+  "Constants (exact rationals, /tmp/d8a_consts.py): CHI ≈ 1.4667e19 (≥ cosh(π t_hi) = 1.069e19), P ≈ 10^303, GLO = 3.775988e-12; the final check Glo²·(CHI²·(50!)²) ≤ π_lo²·P is a product-of-quotients norm_num over ~2300-digit rationals (3.3 s); NOTE: the DIVISION form of the same inequality makes norm_num return False — always cross-multiply or use the product-of-quotients form.",
+  "Engine-error consequence: at ζ(s) = 0 the eta-engine bound gives ‖etaEuler(s,50)‖ ≤ 2^{-50}(1/(σ+50)+e^{-1})/‖Γ(s)‖ ≤ 3.445e-16/3.776e-12 = 9.13e-14·... — concretely ERR := 2^{-50}(1/50+1/e_lo) = 3.445061e-16 and the margins are: SIDE segments need TARG = 21/2000 = 0.0105 > ERR/GLO (margin 115.1×); GAP needs c_gap > ERR/GLO = 9.12e-14/... — with the strip+top decomposition c_gap = 4.111108e-4 (margin 4.51×).",
+  "CORRECTION recorded this increment (commit 86103f4 + wiki): the earlier 'sharpened remainder' claim ((1−e^{−t})^K ≤ (1−e^{−1})^K on (1,∞)) is FALSE — the factor is increasing in t; the repo's e^{-1} tail bound is near-optimal. Discovery 0544 fact 6 stands as historical record; the scope doc carries the corrected plan.",
+  "Full lake build green (17454 jobs); axiom probe on norm_Gamma_lower_J1in / cosh_pi_le_CHI / P_le_prod_sq / norm_Gamma_one_sub_mul_prod_le: [propext, Classical.choice, Quot.sound] only.",
+  "New Lean traps measured: (30).factorial as `30.factorial` breaks the parser (decimal-point trap, same as 12.factorial); multi-line calc step RHS breaks the calc parser (restructure to haves+linarith); Real.exp_bound' needs EXPLICIT (x := xexp) (n := 30) or the implicit binders stay unresolvable; `show` tactic trips the style linter (use have+exact); unscoped `set_option maxHeartbeats` is rejected (use the repo's linter.style.setOption false + bare set_option convention); norm_ne_zero_iff/sq_le_sq/le_div_iff₀/Complex.norm_real confirmed at pin v4.33.1; div_le_div_right/div_le_div_iff family DOES NOT EXIST under those names — use gcongr (it closed all three division-monotonicity steps autonomously) or cross-multiply with le_div_iff₀."
+ ],
+ "pins": {
+  "repo_head": "d320d3a",
+  "mathlib": "v4.33.1 (5001d742d4f4)",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ1Engine.lean",
+   "scripts/rh/cert5e7_engine.py"
+  ]
+ }
+}
