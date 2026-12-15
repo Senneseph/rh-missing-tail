@@ -119,9 +119,9 @@ def _leaf_lines(cells, k, ind, celltag, side):
     proj = '.2' if side == 'left' else '.1'
     a(f"{ind}have hcell := (OnlineZetaJ1{celltag}{cidx:03d}.re_cell σ t hσ hmem){proj}")
     if side == 'left':
-        a(f"{ind}have hfin : ({lit(hi)}:ℝ) < 0 := by norm_num")
+        a(f"{ind}have hfin : ({lit(hi)}:ℝ) ≤ -{lit(TARG)} := by norm_num")
     else:
-        a(f"{ind}have hfin : (0:ℝ) < {lit(lo)} := by norm_num")
+        a(f"{ind}have hfin : {lit(TARG)} ≤ ({lit(lo)}:ℝ) := by norm_num")
     a(f"{ind}linarith")
     return L
 
@@ -131,9 +131,13 @@ def _tchain(cells, k, ind, celltag, side, L):
     n = len(cells)
     a = L.append
     if k == n - 1:
-        a(f"{ind}-- final segment: t > junction {n - 2}" if n > 1
-          else f"{ind}-- single cell")
-        L.extend(_leaf_lines(cells, k, ind + "  ", celltag, side))
+        if n == 1:
+            # no bullet above: leaf tactics must sit at the by-block column
+            a(f"{ind}-- single cell")
+            L.extend(_leaf_lines(cells, k, ind, celltag, side))
+        else:
+            a(f"{ind}-- final segment: t > junction {n - 2}")
+            L.extend(_leaf_lines(cells, k, ind + "  ", celltag, side))
         return
     a(f"{ind}rcases lt_or_ge t {lit(cells[k + 1][1])} with hc{k} | hc{k}")
     a(f"{ind}· -- t < junction {k}: cell {cells[k][0]:03d}")
@@ -150,7 +154,9 @@ def emit_wire_module(side, cidx, col):
     TLO, THI = col['TLO'], col['THI']
     case, rmax, xhi, rmin, xlo, q1, q2 = bridge_checks(col)
     cells = col['cells']
-    concl = '< 0' if side == 'left' else '0 <'
+    concl = ('≤ -' + lit(TARG)) if side == 'left' else ('≥ ' + lit(TARG))
+    concl_raw = '< 0' if side == 'left' else '0 <'
+    targ_lit = lit(TARG)
     A = []
     a = A.append
     a("/- NO RH CLAIM. J1-in band re mechanism: COLUMN WIRING for the sigma-piece")
@@ -218,7 +224,10 @@ def emit_wire_module(side, cidx, col):
     # re_bound: t-chain over the column's t-cells
     a(f"theorem re_bound {{σ t : ℝ}} (hσ : σ ∈ Set.Icc {lit(sa)} {lit(sb)})")
     a("    (ht : tauIn σ ≤ t) (htU : t ≤ tauOut σ) :")
-    a(f"    (OnlineZetaEta6.etaEuler ((σ:ℂ) + (t:ℂ) * Complex.I) 50).re {concl} := by")
+    if side == 'left':
+        a(f"    (OnlineZetaEta6.etaEuler ((σ:ℂ) + (t:ℂ) * Complex.I) 50).re ≤ -{targ_lit} := by")
+    else:
+        a(f"    {targ_lit} ≤ (OnlineZetaEta6.etaEuler ((σ:ℂ) + (t:ℂ) * Complex.I) 50).re := by")
     a(f"  have htlo : {lit(TLO)} ≤ t := le_trans (tauIn_ge hσ) ht")
     a(f"  have hthi : t ≤ {lit(THI)} := le_trans htU (tauOut_le hσ)")
     a("  have hre : ((σ:ℂ) + (t:ℂ) * Complex.I).re = σ := by simp")
@@ -252,8 +261,8 @@ def emit_seg_module(side, cols, segA, segB):
     tag = 'L' if side == 'left' else 'R'
     ns = f"OnlineZetaJ1RelSeg{tag}"
     wprefix = f"OnlineZetaJ1RelW{tag}"
-    concl = '< 0' if side == 'left' else '0 <'
-    lemma = 're_neg_seg' if side == 'left' else 're_pos_seg'
+    concl = '≤ -21/2000' if side == 'left' else '≥ 21/2000'
+    lemma = 're_le_neg_targ_seg' if side == 'left' else 're_ge_targ_seg'
     sa, sb = F(segA, DEN), F(segB, DEN)
     A = []
     a = A.append
@@ -282,8 +291,13 @@ def emit_seg_module(side, cols, segA, segB):
     a("")
     a(f"theorem {lemma} {{σ t : ℝ}} (hσ : σ ∈ Set.Icc {lit(sa)} {lit(sb)})")
     a("    (ht : tauIn σ ≤ t) (htU : t ≤ tauOut σ) :")
-    a(f"    (OnlineZetaEta6.etaEuler ((σ:ℂ) + (t:ℂ) * Complex.I) 50).re {concl} := by")
-    A.extend(_seg_tree_lines(cols, 0, len(cols) - 1, "  ", wprefix, lemma, side))
+    if side == 'left':
+        a("    (OnlineZetaEta6.etaEuler ((σ:ℂ) + (t:ℂ) * Complex.I) 50).re ≤ -(21/2000:ℝ) := by")
+    else:
+        a("    (21/2000:ℝ) ≤ (OnlineZetaEta6.etaEuler ((σ:ℂ) + (t:ℂ) * Complex.I) 50).re := by")
+    A.extend(["  rcases hσ with ⟨hσa, hσb⟩"])
+    A.extend(_seg_tree_lines(cols, 0, len(cols) - 1, "  ", wprefix, 're_bound',
+                             side))
     a("")
     a(f"end {ns}")
     return "\n".join(A) + "\n"
