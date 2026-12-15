@@ -1001,25 +1001,44 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     (quantitative `e + d·(t−a) ≤ im`) + `OnlineZetaJ1GapImGe.im_ge_gap`
     (`4.5091289e-5 ≤ im` on the whole gap, new emitter
     `cert5e6_imge.py`) — the engine wiring needs numeric bounds, not just
-    positivity.  Engine-wiring feasibility validated with exact rationals
-    (`/tmp/d8_margin_check.py`): the eta-engine bound carries
-    1/‖Γ(s)‖ with ‖Γ(½+14.14i)‖ ≈ 5.7e-10, and the existing
-    `norm_Gamma_lower_band` only covers |Im| ≤ 3/100; the route forward is
-    (A) SHARPENED REMAINDER (keep the tail factor (1−e^{−t})^K ≤
-    (1−e^{−1})^K on (1,∞): majorant 1/(σ+50) + 4.03e-11 instead of
-    1/(σ+50) + e^{−1}) and (B) REFLECTION Γ BOUND (‖Γ(s)‖ =
-    π/(‖sin πs‖·‖Γ(1−s)‖), ‖sin πs‖ ≤ cosh πt, ‖Γ(1−s)‖ ≤
-    n!/∏_{j≤n}‖j−s‖ via `Gamma_add_one` + `cGammaLeRealGammaRe` +
-    `Real.Gamma_strictMonoOn_Ici`): at n=50, ‖Γ‖ ≥ 2.59e-12 vs required
-    3.94e-13 — margin 6.57×; final ERR·‖den‖ ≤ 6.87e-6 < min_elo.
-    Mathlib anchors confirmed: `Complex.Gamma_mul_Gamma_one_sub`,
-    `Complex.Gamma_add_one`, `Real.Gamma_strictMonoOn_Ici`.
+    positivity.  Engine-wiring feasibility (exact rationals,
+    `/tmp/d8_margin_check.py`, CORRECTED 2026-12-15): the eta-engine bound
+    carries 1/‖Γ(s)‖ with ‖Γ(½+14.14i)‖ ≈ 5.7e-10, and the existing
+    `norm_Gamma_lower_band` only covers |Im| ≤ 3/100; the Γ route is
+    REFLECTION: ‖Γ(s)‖ = π/(‖sin πs‖·‖Γ(1−s)‖), ‖sin πs‖ ≤ cosh πt
+    (|sin(x+iy)|² = sin²x+sinh²y), ‖Γ(1−s)‖ ≤ n!/∏_{j≤n}‖j−s‖ via
+    `Gamma_add_one` + `cGammaLeRealGammaRe` + `Real.Gamma_strictMonoOn_Ici`:
+    at n=50, ‖Γ‖ ≥ 2.59e-12.  NOTE: an earlier draft of this block
+    claimed a “sharpened remainder” (1−e^{−t})^K ≤ (1−e^{−1})^K on
+    (1,∞) giving a 19× better majorant — WRONG: (1−e^{−t})^K is
+    INCREASING in t, so that inequality is false (the tail factor → 1);
+    the repo’s e^{−1} tail bound is near-optimal (true tail ≈ 0.14–0.32).
+    Consequences with the unsharpened error bound ERR·‖den‖ ≤
+    2^{−50}(1/(σ+50)+e^{−1})/2.59e-12 ≤ 1.33e-4: LEFT/RIGHT segments are
+    fine (TARG = 0.0105, margin 79×); the GAP needs its lower bound raised
+    above 1.33e-4 (min_elo = 4.509e-5 falls short by 2.95×) — route:
+    STRIP+TOP decomposition of the gap band — a thin bottom strip
+    t ∈ [min τ_in, min τ_in + w], w ≈ 5–7e-4, gets a DIRECT rectangle im
+    certificate (true im ≈ 0.005 there, termwise width ≈ 2w ≪ 0.005);
+    the top t ≥ min τ_in + w uses `elo + DLO·(t − τ_in) ≥
+    4.509e-5 + 0.5229·(w − 7e-5) ≈ 2.7–3.7e-4 > 1.33e-4` (τ_in varies by
+    only 7e-5 across the gap).  Mathlib anchors confirmed: `Complex.Gamma_
+    mul_Gamma_one_sub`, `Complex.Gamma_add_one`, `Real.Gamma_strictMonoOn_
+    Ici`.  Ruled out: unsharpened-remainder reflection (caps 2.6e-12 vs
+    needed 7.64e-12); ‖sin‖-bounds with Γ(1−σ) upper (cosh factor fatal);
+    Weierstrass product (absent from Mathlib); larger engine K
+    (certificates are K=50-specific); functional equation (maps the band
+    to itself); recurrence-shifted reflection (worse constants).
     STATE: the ENTIRE J1-in band now carries etaEuler≠0 certificates
     (left re ≤ −TARG, gap im ≥ 4.509e-5, right re ≥ +TARG).  Next:
-    J1-D8 — `OnlineZetaJ1Engine.lean` (sharpened remainder + sharpened
-    engine bound + reflection Γ lower bound) and
-    `OnlineZetaJ1BandNonzero.lean` (band case assembly → ζ≠0 → ffun≠0),
-    then J1-out, sample certificates, zeroCount = 1, N3, assembly, honline.
+    J1-D8 — (a) `OnlineZetaJ1Engine.lean`: reflection Γ lower bound
+    (‖Γ‖ ≥ 2.5e-12 on the band; the engine bound itself already exists
+    as `etaEuler_engine_bound`); (b) gap STRIP certificates: direct
+    rectangle im cells on the thin bottom strip (raises the gap lower
+    bound above the 1.33e-4 engine error); (c)
+    `OnlineZetaJ1BandNonzero.lean`: band case assembly → ζ≠0 → ffun≠0.
+    Then J1-out, sample certificates, zeroCount = 1, N3, assembly,
+    honline.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via
