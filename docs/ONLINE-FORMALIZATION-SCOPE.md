@@ -971,7 +971,15 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     [propext, Classical.choice, Quot.sound].  The im mechanism now covers
     the ENTIRE neither-re band of the J1-in annulus; the remaining band
     segments σ ∈ [0, 0.460937] ∪ [0.53125, 1] are the D7 re-mechanisms.
-    Next: J1-D7 re grids, then the band assembly + ζ≠0/ffun≠0 wiring.
+    Next: J1-D7 — feasibility from the existing probes: the termwise
+    sreDerivTerm bracket over the FULL band t-width (~0.03) is S₂·0.03 ≈
+    1.4–4.0 vs true ∂_t re ≈ 0.14–0.19, so mechanisms 2/3 need 2D (σ × t)
+    cells (δt ≲ 0.001–0.004, ~60–120 modules; new sreDerivTerm term-data
+    = sin shape + L_j prefactor); the endpoint re-bounds reuse the existing
+    N2 re−/re+ piece certificates (no new emission).  Assembly: left via
+    `etaEuler_re_sub_ge` (d=0) + re_arc ≤ −TARG, right via
+    `etaEuler_re_sub_le` (d=c₂) + re_arc ≥ +TARG; then the band assembly +
+    ζ≠0/ffun≠0 wiring via the eta engine bound.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via
