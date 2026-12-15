@@ -1,0 +1,25 @@
+{
+ "id": "0542",
+ "ts": "2026-12-14T21:40:00Z",
+ "kind": "increment",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 237,
+ "no_rh_claim": true,
+ "title": "J1-D6b (complete): 121-cell edge certificates + wide derivative box for the full N2 gap [0.460937, 0.53125] — all green",
+ "facts": [
+  "Full-gap cover adopted after the N2 pieces audit: the true neither-re band is [0.4609375, 0.53125] ('re+' pieces cannot reach below 0.5313, 're-' cannot extend past 0.4609375), so region-plan v3's 're-lower from 0.51' would have left a coverage hole at [0.52, 0.5313]. cert5e4_imcells.cover(460937, 531250) -> 121 contiguous cells, min dlo 1.419703, min elo 0.000045091 (exact Fractions).",
+  "Emitter scripts/rh/cert5e5_imemit.py extended to two module families: --mode derivbox emits ONE OnlineZetaJ1DerivBox.lean (49 simDerivTerm theorems + deriv_box sum theorem over the whole gap box sigma in [0.460937, 0.53125], t in [TLO, THI] = [min tau_in, max tau_out]; DLO = 0.522885 > 0 — the derivative mechanism needs only this ONE wide cell); --mode edge emits 121 x OnlineZetaJ1EdgeNNN.lean (49 etterm theorems + edge sum theorem on each cell's tau_in t-range).",
+  "Trap fixed: the sum theorems' Set.Icc_subset_Icc side goals carry ~10^49-digit rationals where linarith fails to normalize; replaced by `exact le_of_eq hsum.symm` / `exact le_of_eq hsum` (Python-verified term-sum brackets == cell bounds exactly before emission).",
+  "All 122 modules (121 edge + derivbox) compiled green in the throttled batch build. Build-resource lesson: each lean worker on these modules uses ~6 GB RAM; the unthrottled 122-target lake invocation spawned 32 workers and exhausted the 124 GB box (OOM risk, load average > 1000). Fixed with batch-of-4 shell driver; GNU seq argument order is FIRST INCREMENT LAST (a seq a b c misread put 41 targets in one batch)."
+ ],
+ "pins": {
+  "repo_head": "bc262d1",
+  "mathlib": "v4.33.1@5001d742d4f4",
+  "files": [
+   "scripts/rh/cert5e5_imemit.py",
+   "formal/RhAttack/OnlineZetaJ1DerivBox.lean",
+   "formal/RhAttack/OnlineZetaJ1Edge000.lean (.. through OnlineZetaJ1Edge120.lean)"
+  ]
+ }
+}
