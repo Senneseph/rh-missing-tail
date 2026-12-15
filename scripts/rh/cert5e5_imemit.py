@@ -307,7 +307,7 @@ def _match_fns(A, a, names, brackets, jmax):
     """emit `def name : ℕ → ℝ` match functions from per-j bracket lists."""
     for name, idxk in names:
         a(f"def {name} : ℕ → ℝ")
-        a(f"  | 0 => {lit(F(0))}")
+        a(f"  | 0 => {lit(brackets[0][idxk])}")
         for j in range(1, jmax + 1):
             v = brackets[j][idxk]
             a(f"  | {j} => {lit(v)}")
