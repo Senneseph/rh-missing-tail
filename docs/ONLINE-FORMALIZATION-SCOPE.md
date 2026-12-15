@@ -980,6 +980,46 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `etaEuler_re_sub_ge` (d=0) + re_arc ≤ −TARG, right via
     `etaEuler_re_sub_le` (d=c₂) + re_arc ≥ +TARG; then the band assembly +
     ζ≠0/ffun≠0 wiring via the eta engine bound.
+    **J1-D7 DONE 2026-12-15** (discovery 0544, unit 239): the two side
+    segments landed via a SIMPLER route than the D6c "Next" sketch —
+    DIRECT 2D rectangle re certificates, no derivative/MVT/endpoint bridge:
+    each cell is a (σ × t) rectangle inside its σ-column's band t-range
+    [τ_in σ, τ_out σ]; the re sum is enclosed in [relo, rehi] with
+    rehi ≤ −TARG (left) / relo ≥ +TARG (right), TARG = 21/2000.  Data
+    layer `scripts/rh/cert5e6_recells.py` (exact-Fraction cover validated
+    before emission): LEFT [0, 0.460937] → 62 cells (3 σ splits, min
+    slack 4.78e-4); RIGHT [0.53125, 1] → 50 cells (3 σ splits, min slack
+    1.87e-3).  Emitter `cert5e6_reemit.py` → 112 modules
+    `OnlineZetaJ1REL000..061`/`RER000..049` (49 `sterm_j` + `re_cell`);
+    wiring `cert5e6_rewire.py` → 44 column modules (`tauIn_ge`/`tauOut_le`
+    bridges + `re_bound` t-case chains) + 2 segment assemblies
+    `re_le_neg_targ_seg`/`re_ge_targ_seg` (22-column σ trees).  Traps
+    fixed: `lt_or_ge` (not `le_or_lt`) at pin v4.33.1; single-t-cell
+    columns need leaf tactics at the by-block column; segment trees
+    `rcases hσ` first (linarith cannot unfold `Set.Icc` membership).
+    **D8 PREP also landed**: `OnlineZetaJ1DerivGe.etaEuler_im_ge_of_edge`
+    (quantitative `e + d·(t−a) ≤ im`) + `OnlineZetaJ1GapImGe.im_ge_gap`
+    (`4.5091289e-5 ≤ im` on the whole gap, new emitter
+    `cert5e6_imge.py`) — the engine wiring needs numeric bounds, not just
+    positivity.  Engine-wiring feasibility validated with exact rationals
+    (`/tmp/d8_margin_check.py`): the eta-engine bound carries
+    1/‖Γ(s)‖ with ‖Γ(½+14.14i)‖ ≈ 5.7e-10, and the existing
+    `norm_Gamma_lower_band` only covers |Im| ≤ 3/100; the route forward is
+    (A) SHARPENED REMAINDER (keep the tail factor (1−e^{−t})^K ≤
+    (1−e^{−1})^K on (1,∞): majorant 1/(σ+50) + 4.03e-11 instead of
+    1/(σ+50) + e^{−1}) and (B) REFLECTION Γ BOUND (‖Γ(s)‖ =
+    π/(‖sin πs‖·‖Γ(1−s)‖), ‖sin πs‖ ≤ cosh πt, ‖Γ(1−s)‖ ≤
+    n!/∏_{j≤n}‖j−s‖ via `Gamma_add_one` + `cGammaLeRealGammaRe` +
+    `Real.Gamma_strictMonoOn_Ici`): at n=50, ‖Γ‖ ≥ 2.59e-12 vs required
+    3.94e-13 — margin 6.57×; final ERR·‖den‖ ≤ 6.87e-6 < min_elo.
+    Mathlib anchors confirmed: `Complex.Gamma_mul_Gamma_one_sub`,
+    `Complex.Gamma_add_one`, `Real.Gamma_strictMonoOn_Ici`.
+    STATE: the ENTIRE J1-in band now carries etaEuler≠0 certificates
+    (left re ≤ −TARG, gap im ≥ 4.509e-5, right re ≥ +TARG).  Next:
+    J1-D8 — `OnlineZetaJ1Engine.lean` (sharpened remainder + sharpened
+    engine bound + reflection Γ lower bound) and
+    `OnlineZetaJ1BandNonzero.lean` (band case assembly → ζ≠0 → ffun≠0),
+    then J1-out, sample certificates, zeroCount = 1, N3, assembly, honline.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via
