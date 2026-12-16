@@ -1230,9 +1230,21 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
   `fourierCoeffOn_eq_integral` + the `AddCircle.liftIoc` bridge;
   (iv) **the true critical path is quantitative `‖ffun‖` bounds on the
   WHOLE η-annulus** (the strip image wraps around `C`: includes
-  `s ≈ 1`, `Re s > 1`, `Re s < 0`; the K=50 engine only covers the thin
-  `Im ≥ 14.12` sliver): split Re s ≥ 1+δ (Dirichlet series), 0 < Re s ≤ 1
-  (eta engine away from s=1), Re s < 0 (functional equation);
+  `s ≈ 1`, `Re s > 1`, `Re s < 0`).  **CORRECTION 2026-12-16: there is
+  NO middle-range gap** — the annulus is thin (radii
+  `[R·e^{−α}, R·e^{α}] = [7.067917, 7.127534]`) and wraps around `C`, so
+  points with `Re s ∈ (−0.07, 1.07)` are forced into `|Im s| ≤ 0.06`
+  (thin band) or `Im s ∈ [14.12022, 14.19753]` — the latter strictly
+  between `tauIn σ` and `tauP σ` since `R·e^{−α} > Rin` and
+  `R·e^{α} < R+3/100`, i.e. inside the J1-in ∪ J1-out engine bands.
+  FINAL gap-free region split: (1) `Re s ≥ 1.07`: Dirichlet series
+  (`‖ζ‖ ≤ ∑n^{−1.07} ≤ 22`); (2) `Re s ≤ −0.07`: functional equation
+  `riemannZeta_one_sub` → `ζ(1−s)`, `Re(1−s) ≥ 1.07` → Dirichlet +
+  bounded prefactor; (3) `−0.07 < Re s < 1.07`, `|Im| ≤ 0.06`: eta-trick
+  split `{σ ≤ 0.93: ‖1−2^{1−s}‖ ≥ 0.048}` ∪ `{D(1,0.1): integral rep,
+  ratio ≤ 1.554}`; (4) upper branch: J1 engine bands (existing Γ lower
+  bounds).  Shared core work: a `‖etaEuler s K‖` UPPER-bound lemma
+  (termwise) — regions 3+4 need it.
   (v) **near s=1 no Laurent expansion is needed**:
   `ffun = (s−1)·η/(1−2^{1−s})` and `1−e^{−w} = w·∫₀¹ e^{−wt} dt` give
   `‖(s−1)/(1−2^{1−s})‖ ≤ 1/(log 2 − 0.051)` on `D(1, 0.07)`, with
