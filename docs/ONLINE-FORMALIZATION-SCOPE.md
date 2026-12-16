@@ -1172,10 +1172,34 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     re_add_im s]` for the etaEuler congruence.  0 errors / 0 warnings;
     6/6 axiom probes clean; full build green (17454 jobs).
     **The ENTIRE J1-out band now carries etaEuler≠0 certificates.**
-    Next: the N1-level J1-out geometry (upper-arc 39-piece re-emit +
-    thin-band 2D K=3 + left FE with `‖−2k−C‖ ≥ 7.499 > R+η'`), then
-    sample certificates → `zeroCount C |R| ffun = 1` → N3 annulus →
-    assembly → honline.
+    **J1-D11 DONE 2026-12-16** (discovery 0549, unit 244, commit
+    `9d8240c`): `OnlineZetaGammaWide.lean` (445 lines) —
+    `zeta_nonzero_band_wide : 0 < s.re → s.re ≤ 1 → |s.im| ≤ 6/100 →
+    1-(2:ℂ)^(1-s) ≠ 0 → riemannZeta s ≠ 0` plus
+    `norm_Gamma_lower_band_wide` (‖Γ s‖ > 2/5 on the wide band).
+    Motivation: the annulus thin part reaches
+    `Im = 707/100 − (R+3/100) ≈ −0.0577` at `Re = 1/2`, below the old
+    `|Im| ≤ 3/100` width.  The Part B estimate is linear in `|t|` with
+    constant 6; replacing the `(0,1]` majorant `−log x ≤ 2x^(−1/2)` by
+    `e^{−x}x^σ(−log x) ≤ −log x` (integral `∫₀¹(−log x) = 1` via
+    `intervalIntegral.intervalIntegrable_log'` + `integral_log_from_zero`)
+    drops the constant to 3, so `3·(6/100) = 9/50` and the chain
+    `(121/300)/(501/500) = 605/1503 > 2/5` survives.  Denominator:
+    `|s.im·log 2| < 0.042 < 2π` forces `n = 0`, hence `s = 1`.
+    0 errors / 0 warnings; 6/6 axioms clean; full build green.
+    Next: **J1-D12 — the full annulus assembly** `ffun ≠ 0` on
+    `{R−3/100 ≤ ‖z−C‖ ≤ R+3/100}`: left FE
+    (`ffun_ne_zero_left_annulus_out` ✓) + right
+    (`ffun_ne_zero_right_of_one_le_re` ✓) + thin band
+    (`zeta_nonzero_band_wide` + `one_sub_two_cpow_ne_zero_band_wide`,
+    with `z = 1` handled by `ffun_one`) + high band
+    (`zeta_nonzero_band_J1` on `[tauIn, tauOut]` +
+    `zeta_nonzero_band_J1out` on `[tauOut, tauP]`, ffun-level via
+    `ffun_eq_off_one`, `z ≠ 1` since `Im z ≥ 14.15`); geometry split
+    `Im z ≤ 6/100 ∨ tauIn (Re z) ≤ Im z ≤ tauP (Re z)` via the sqrt
+    monotonicity with the SQ_LO/SQ_HI 16-digit bounds.  Then sample
+    certificates → `zeroCount C |R| ffun = 1` → N3 annulus → assembly
+    → honline.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via

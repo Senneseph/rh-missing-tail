@@ -1,0 +1,25 @@
+{
+ "id": "0549",
+ "ts": "2026-12-16T09:40:00+01:00",
+ "kind": "increment",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 244,
+ "no_rh_claim": true,
+ "title": "J1-D11: wide thin band |Im| <= 6/100 — zeta_nonzero_band_wide GREEN (annulus thin-part prerequisite)",
+ "facts": [
+  "OnlineZetaGammaWide.lean (445 lines): zeta_nonzero_band_wide : 0 < s.re → s.re ≤ 1 → |s.im| ≤ 6/100 → 1-(2:ℂ)^(1-s) ≠ 0 → riemannZeta s ≠ 0, plus norm_Gamma_lower_band_wide (‖Γ s‖ > 2/5 on the wide band), norm_Gamma_add_it_sub_real_Gamma_le_wide (Part B at |t| ≤ 6/100), pointwise_maj_log_le, norm_le_five_hundred_one (‖s‖ ≤ 501/500), one_sub_two_cpow_ne_zero_band_wide.",
+  "Motivation: the J1 annulus assembly (D12) needs the 0 < Re ≤ 1 sector of {R-3/100 ≤ |z−C| ≤ R+3/100} zero-free; its thin part reaches Im = 707/100 − (R+3/100) ≈ −0.0577 at Re = 1/2, below the old |Im| ≤ 3/100 width (zeta_nonzero_band). 6/100 covers it with margin 0.0023.",
+  "Key analysis move: Part B's |t|-dependence is linear with constant 6 (4|t| from (0,1] via −log x ≤ 2x^(−1/2), plus 2|t| from (1,∞)). Replacing the (0,1] majorant by e^{−x}x^σ(−log x) ≤ −log x (integral ∫₀¹(−log x) = 1 via intervalIntegral.intervalIntegrable_log' + integral_log_from_zero) drops the constant to 3, so 3·(6/100) = 9/50 and the chain ‖Γ s‖ ≥ (7/12−9/50)/‖s‖ = (121/300)/(501/500) = 605/1503 > 2/5 survives (3025 > 3006).",
+  "Denominator on the wide band: |s.im·log 2| < 0.042 < 2π forces n = 0 in exp_eq_one_iff, hence s = 1 — excluded by hypothesis (ffun 1 = 1 ≠ 0 handled at the ffun level in D12).",
+  "Traps: Real.rpow_le_one needs 0 ≤ σ explicitly (pointwise majorant takes hσ : 0 < σ); mul_le_mul side arguments elaborated against the wrong slot — explicit two-step mul_le_mul_of_nonneg_right/left + le_trans; norm_num at hn splits the product equation into a disjunction and folds ↑(Real.log 2) into Complex.log 2 (handled via the hlog rewrite); lake-build whitespace linter false-positive on the (6:ℝ) ascription — dropped it (direct lake env lean run authoritative: 0 warnings).",
+  "House rules: no sorry/admit/new axioms — all 6 axiom probes clean [propext, Classical.choice, Quot.sound]; 0 errors / 0 warnings; full lake build green (17454 jobs)."
+ ],
+ "pins": {
+  "repo_head": "9d8240c",
+  "mathlib": "v4.33.1 (5001d742d4f4)",
+  "files": [
+   "formal/RhAttack/OnlineZetaGammaWide.lean"
+  ]
+ }
+}
