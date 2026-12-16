@@ -1122,10 +1122,42 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `T02_add_R_le_t_hi`.  Full `lake build` green; axioms
     `[propext, Classical.choice, Quot.sound]`.  **The ENTIRE J1-in band
     now carries etaEuler≠0 certificates.**
-    Next: J1-out — `[R, R+η']`, η' ≈ 0.03; upper-arc 39-piece re-emit +
-    thin-band 2D K=3 + left FE with `‖−2k−C‖ ≥ 7.499 > R+η'`.  Then
-    sample certificates → `zeroCount C |R| ffun = 1` → N3 annulus →
-    assembly → honline.
+    **J1-D9 DONE 2026-12-16** (discovery 0547, unit 242, code commit
+    `6ac8e98`): the outer-band re mechanism is GREEN — 164 files, 0
+    errors / 0 warnings, full build 17454 jobs, all 10 axiom probes
+    clean.  D9a: `OnlineZetaJ1Engine.lean` extended with
+    `norm_Gamma_lower_J1out` (cosh bound at t ≤ 71/5: xexp2 = 279/400,
+    S_lit2 = 80349/40000, GLO2 = 16611811990177/5·10²⁴) and
+    `OnlineZetaJ1BandOut.lean` adds the tauP geometry (`tauP σ = T02 +
+    sqrt((R+3/100)² − (σ−1/2)²)`; `tauOut_le_tauP`, `tauP_le_142_10`,
+    `tauOut_ge_1415_100`, `tauOut_sub_tauIn_ge`).  D9b:
+    `OnlineZetaJ1DerivBoxOut.lean` — ONE wide derivative box over the
+    outer gap box (dlo = 0.133335 > 0; option α from the D9 probe — no
+    new edge cells needed).  D9c: outer covers with the patched
+    `band_t_range` (left 70 cells / min slack 0.000963658, right 41 /
+    0.000951358) → 111 RE-cell rectangle certificates (idx 200+),
+    23+22 column wirings (`tauOut_ge` / `tauP_le` bridges + `re_bound`
+    t-chain), 2 segment trees (`re_le_neg_targ_seg_out` /
+    `re_ge_targ_seg_out`): on the outer band, re ≤ −21/2000 (left) /
+    ≥ +21/2000 (right), margin 101.3× over the K=50 engine error.
+    Bridge traps: (i) the J1-in “drop sqrt” witness is INVALID for
+    `tauOut_ge` — the sqrt term of R² is ADDED (dropping it loses
+    0.1417); fix = 16-digit rational lower bound
+    SQ_LO = 7087658287474079/10¹⁵ ≤ sqrt(502349/10000).  (ii) the final
+    `nlinarith` cannot chain the (R+3/100)² substitution — restructured
+    to explicit `hexp` (ring) + `hgoal` (norm_num) + `linarith`.
+    Also this increment: the BINDING build-resources policy
+    (`docs/BUILD-RESOURCES.md`) — the machine hosts the LLM, so builds
+    run batch-of-4 and strictly sequential (a 158-target invocation
+    spawned 33 workers / 211 GB RSS → near-OOM; `taskset` verified
+    useless against lake's worker pool).
+    Next: J1-out assembly — the gap piece of the outer band (im via the
+    DerivBoxOut monotonicity + the landed J1-in edge bound, since
+    im(tauOut σ) ≥ im(tauIn σ) ≥ 5.0125e-4 on the gap), then
+    `zeta_nonzero_band_J1out`; after that the N1-level J1-out geometry
+    (upper-arc 39-piece re-emit + thin-band 2D K=3 + left FE with
+    `‖−2k−C‖ ≥ 7.499 > R+η'`).  Then sample certificates →
+    `zeroCount C |R| ffun = 1` → N3 annulus → assembly → honline.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via

@@ -1,0 +1,39 @@
+{
+ "id": "0547",
+ "ts": "2026-12-16T07:40:00+01:00",
+ "kind": "increment",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 242,
+ "no_rh_claim": true,
+ "title": "J1-D9: outer-band re mechanism GREEN — 111 RE-cells + 45 column wirings + 2 segment trees (tauOut <= t <= tauP)",
+ "facts": [
+  "D9 completes the sigma-side re mechanism for the J1-out annulus band: for 0 < re <= 1 and tauOut sigma <= t <= tauP sigma (tauP = T02 + sqrt((R+3/100)^2 - (sigma-1/2)^2)), etaEuler(.50).re <= -21/2000 on the left segment [0, 460937/10^6] and >= +21/2000 on the right [531250/10^6, 1] — margin 101.3x over the K=50 engine error on the side route.",
+  "D9a: OnlineZetaJ1Engine.lean extended with norm_Gamma_lower_J1out (cosh bound at t <= 71/5: t_hi2 = 71/5, xexp2 = 279/400, S_lit2 = 80349/40000, GLO2 = 16611811990177/5e24); OnlineZetaJ1BandOut.lean adds the tauP geometry: tauOut_le_tauP, tauP_le_142_10, tauOut_ge_1415_100, tauOut_sub_tauIn_ge.",
+  "D9b: OnlineZetaJ1DerivBoxOut.lean — ONE wide derivative box over the outer gap box (dlo = 0.133335 > 0, dhi = 3.652905), option (alpha) confirmed by /tmp/d9_probe.py — no new edge cells needed for the outer gap.",
+  "D9c: outer covers recomputed with the patched band_t_range (tauP upper): left [0, 460937] = 70 cells (min slack 0.000963658), right [531250, 10^6] = 41 cells (min slack 0.000951358); 111 RE-cell rectangle certificates (idx 200+, no collision with J1-in 0..111), 23+22 column wiring modules (tauOut_ge / tauP_le bridges + re_bound t-chain), 2 segment assembly modules (sigma case trees, re_le_neg_targ_seg_out / re_ge_targ_seg_out).",
+  "Bridge trap found and fixed: the J1-in 'drop sqrt' witness is INVALID for tauOut_ge because the sqrt term of R^2 is ADDED (R^2 = R2_CONST + sqrt(502349/10000)/50 + R2_TAIL) — dropping it loses 0.1417 and the rational check fails (q1 = -0.1418 on column [0, 25000]). Fix: 16-digit rational LOWER bound SQ_LO = 7087658287474079/10^15 <= sqrt(502349/10000) (gap 4e-17, verified SQ_LO^2 <= SQ exactly) — the q1 check then passes on all 45 columns with ~1e-6 margin.",
+  "tauP_le bridge: (R+3/100)^2 = R2_CONST + (2/25)*sqrt(502349/10000) + 16/10000 exactly (hRdef : R = sqrt + 1/100 by simp+norm_num, then ring); squared witness q2pp = (THI-T02)^2 - R2_CONST - 16/10000 + xlo with q2pp >= (2/25)*sqrt via sq_le_sq.mp; final nlinarith CANNOT chain the substitution — restructured to explicit hexp (ring) + hgoal (norm_num over exact rationals) + linarith [hw, hxlo, hgoal].",
+  "House rules: no sorry/admit/new axioms — all 10 axiom probes clean [propext, Classical.choice, Quot.sound] (re_le_neg_targ_seg_out, re_ge_targ_seg_out, re_bound x2, norm_Gamma_lower_J1out, deriv_box, tauOut_le_tauP, tauP_le_142_10, tauOut_ge_1415_100, tauOut_sub_tauIn_ge); 0 errors / 0 warnings on all 164 files (cdot linter disabled in generated wire/seg headers, D8c pattern); full lake build green (17454 jobs).",
+  "Build-resources incident + policy: the first D9 batch build (158 targets, one invocation) spawned 33 lean workers / 211 GB RSS with the LLM resident — near-OOM, killed in ~2 min; taskset -c 0-3 verified NOT to constrain lake (33 workers / 193 GB RSS). New BINDING policy in docs/BUILD-RESOURCES.md (owner directive): <=4 targets per lake build invocation, strictly sequential invocations; the 10 'failed' cells in the first run were OOM kills, not elaboration errors — all rebuilt clean under the batch-of-4 policy."
+ ],
+ "pins": {
+  "repo_head": "6ac8e98",
+  "mathlib": "v4.33.1 (5001d742d4f4)",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ1Engine.lean",
+   "formal/RhAttack/OnlineZetaJ1BandOut.lean",
+   "formal/RhAttack/OnlineZetaJ1DerivBoxOut.lean",
+   "formal/RhAttack/OnlineZetaJ1REL200.lean (x70, through 269)",
+   "formal/RhAttack/OnlineZetaJ1RER200.lean (x41, through 240)",
+   "formal/RhAttack/OnlineZetaJ1RelWOL00.lean (x23)",
+   "formal/RhAttack/OnlineZetaJ1RelWOR00.lean (x22)",
+   "formal/RhAttack/OnlineZetaJ1RelSegOutL.lean",
+   "formal/RhAttack/OnlineZetaJ1RelSegOutR.lean",
+   "scripts/rh/cert5e7_engine.py",
+   "scripts/rh/cert5e9_dboxout.py",
+   "scripts/rh/cert5e9_reout.py",
+   "docs/BUILD-RESOURCES.md"
+  ]
+ }
+}
