@@ -1187,19 +1187,29 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `(121/300)/(501/500) = 605/1503 > 2/5` survives.  Denominator:
     `|s.im·log 2| < 0.042 < 2π` forces `n = 0`, hence `s = 1`.
     0 errors / 0 warnings; 6/6 axioms clean; full build green.
-    Next: **J1-D12 — the full annulus assembly** `ffun ≠ 0` on
-    `{R−3/100 ≤ ‖z−C‖ ≤ R+3/100}`: left FE
-    (`ffun_ne_zero_left_annulus_out` ✓) + right
-    (`ffun_ne_zero_right_of_one_le_re` ✓) + thin band
-    (`zeta_nonzero_band_wide` + `one_sub_two_cpow_ne_zero_band_wide`,
-    with `z = 1` handled by `ffun_one`) + high band
-    (`zeta_nonzero_band_J1` on `[tauIn, tauOut]` +
-    `zeta_nonzero_band_J1out` on `[tauOut, tauP]`, ffun-level via
-    `ffun_eq_off_one`, `z ≠ 1` since `Im z ≥ 14.15`); geometry split
-    `Im z ≤ 6/100 ∨ tauIn (Re z) ≤ Im z ≤ tauP (Re z)` via the sqrt
-    monotonicity with the SQ_LO/SQ_HI 16-digit bounds.  Then sample
-    certificates → `zeroCount C |R| ffun = 1` → N3 annulus → assembly
-    → honline.
+    **J1-D12 DONE 2026-12-16** (discovery 0550, unit 245, commit
+    `95d5d1e`): `OnlineZetaJ1Annulus.lean` (221 lines) —
+    `ffun_nonzero_annulus : R−3/100 ≤ ‖z−C‖ → ‖z−C‖ ≤ R+3/100 →
+    ffun z ≠ 0` — the FULL annulus nonvanishing.  The rational-radius
+    η-annulus contains the α-annulus `R·e^{±α}` of the Fourier contour
+    shift (since `R·(e^α−1) ≈ 0.0298 < 3/100`).  Split: left FE /
+    right `re ≥ 1` (J1Base) / `0 < re ≤ 1` via `geom_split` — thin band
+    (`z.im ≤ 6/100`, lower edge via `R ≤ 71/10`) by `D11`, high band
+    `[tauIn, tauOut] ∪ [tauOut, tauP]` by D8c+D10, `z = 1` excluded in
+    the high band since `z.im ≥ tauIn ≥ 707/100`.  **J1 IS COMPLETE
+    (in + out): the J3 quadrature strip for `g = (1/2)·log h` is
+    zero-free and every zero of `ffun` in `D` has certified weight
+    `[-3/100, -1/100]`.**  Traps: whitespace linter flags signature
+    lines combining `‖z−C‖` with unspaced `3/100` (write `R + 3 / 100`);
+    `simp [C, T02, T0]` on `C.im` needs a `norm_num` tail.
+    Next: **J3 quadrature instantiation** — `g = (1/2)·log h` on the
+    circle, `h(t) = ffun(z(t))·ffun(1−conj z(t))` zero-free in the strip
+    by D12 + the zero-set symmetry `ζ(ρ)=0 → ζ(1−conj ρ)=0`; per-sample
+    certified values of `log‖ffun(z(t_j))‖` at `N ≈ 1500–2560` nodes
+    (budget 8e−5/sample; K=50 engine right arc, FE left arc, K=3 thin);
+    trapezoid aliasing bound `2M·e^{−Nα}/(1−e^{−Nα}) < 0.002`;
+    Jensen wiring (`AnalyticOnNhd.circleAverage_log_norm`) → `zeroCount
+    C |R| ffun = 1` → N3 annulus → assembly → honline.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via

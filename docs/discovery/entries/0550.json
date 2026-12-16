@@ -1,0 +1,24 @@
+{
+ "id": "0550",
+ "ts": "2026-12-16T10:30:00+01:00",
+ "kind": "increment",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 245,
+ "no_rh_claim": true,
+ "title": "J1-D12: full annulus nonvanishing ffun_nonzero_annulus GREEN — J1 COMPLETE (in + out)",
+ "facts": [
+  "OnlineZetaJ1Annulus.lean (221 lines): ffun_nonzero_annulus : R - 3/100 <= ‖z−C‖ → ‖z−C‖ ≤ R + 3/100 → ffun z ≠ 0. The η-annulus with rational radii contains the α-annulus {R·e^{−α} ≤ ‖z−C‖ ≤ R·e^{α}} (α ≈ 0.0042) needed by the J3 Fourier contour shift, since R·(e^α−1) ≈ 0.0298 < 3/100. THIS COMPLETES J1 (J1-in + J1-out): every zero of ffun in the disk D has Jensen weight already-certified [-3/100, -1/100], and the quadrature strip for g = (1/2)·log h is zero-free.",
+  "Case split: left (z.re ≤ 0) via ffun_ne_zero_left_annulus_out (FE); right (1 ≤ z.re) via ffun_ne_zero_right_of_one_le_re (z=1 via ffun_one); 0 < z.re ≤ 1 via geom_split: thin band (z.im ≤ 6/100, lower edge z.im ≥ 707/100−(R+3/100) ≥ −6/100 via R ≤ 71/10) covered by zeta_nonzero_band_wide (D11), z ≠ 1 by hypothesis; high band tauIn ≤ z.im ≤ tauP split at tauOut into zeta_nonzero_band_J1 (D8c) + zeta_nonzero_band_J1out (D10); ffun level via ffun_ne_zero_of_zeta_ne_zero (z = 1 excluded since z.im ≥ tauIn ≥ 707/100).",
+  "Geometry: ‖z−C‖² = (z.re−1/2)² + (z.im−707/100)²; R ≤ 71/10 and R ≥ 709/100 via rational bounds on √(502349/10000) (709² = 502681 ≥ 502349 ≥ 708² = 501264 ·10⁻⁴); high-band sqrt inequalities via OnlineZetaArcMain.sqrt_le_of_le_sq + Real.sqrt_le_sqrt; the 'z.im > 6/100 forces z.im ≥ 707/100' step by contradiction with the factorization (701/100)² − (707/100−z.im)² = (z.im−6/100)·(positive).",
+  "Traps: simp [C, T02, T0] on C.im leaves 707/50/2 = 707/100 unsolved (needs norm_num); the Mathlib whitespace linter flags signature lines combining ‖z−C‖ with unspaced 3/100 — writing 'R + 3 / 100' with spaces (J1Base style) silences it (direct lake env lean was already 0-warning — linter-vs-direct discrepancy class); nested Or.inr ⟨?_, ?_⟩ bullets break indentation — compute conjunction components as separate haves then exact Or.inr ⟨hlo, hhi⟩.",
+  "House rules: no sorry/admit/new axioms — all 6 axiom probes clean [propext, Classical.choice, Quot.sound]; 0 errors / 0 warnings; full lake build green (17454 jobs)."
+ ],
+ "pins": {
+  "repo_head": "95d5d1e",
+  "mathlib": "v4.33.1 (5001d742d4f4)",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ1Annulus.lean"
+  ]
+ }
+}
