@@ -1151,13 +1151,31 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     run batch-of-4 and strictly sequential (a 158-target invocation
     spawned 33 workers / 211 GB RSS → near-OOM; `taskset` verified
     useless against lake's worker pool).
-    Next: J1-out assembly — the gap piece of the outer band (im via the
-    DerivBoxOut monotonicity + the landed J1-in edge bound, since
-    im(tauOut σ) ≥ im(tauIn σ) ≥ 5.0125e-4 on the gap), then
-    `zeta_nonzero_band_J1out`; after that the N1-level J1-out geometry
-    (upper-arc 39-piece re-emit + thin-band 2D K=3 + left FE with
-    `‖−2k−C‖ ≥ 7.499 > R+η'`).  Then sample certificates →
-    `zeroCount C |R| ffun = 1` → N3 annulus → assembly → honline.
+    **J1-D10 DONE 2026-12-16** (discovery 0548, unit 243, code commit
+    `8bca4cb`): `OnlineZetaJ1BandNonzeroOut.lean` (278 lines, emitter
+    `scripts/rh/cert5e10_bandnzout.py`) — `zeta_nonzero_band_J1out :
+    0 < s.re → s.re ≤ 1 → tauOut s.re ≤ s.im → s.im ≤ tauP s.re →
+    riemannZeta s ≠ 0`.  GAP piece reuses the landed J1-in edge bound
+    (`im_ge_gap2` at t = tauOut σ — its t-upper `T02 + R` covers tauOut)
+    plus the outer derivative-box monotonicity (`DerivBoxOut.deriv_box`,
+    dlo = 0.1333351670) from tauOut up to s.im; margins ~4.8× (gap,
+    conservative) / ~101× (sides) against `norm_Gamma_lower_J1out`
+    (Glo2).  Denominator: s.im ∈ [14.15, 14.2] ⇒ s.im·log 2 ∈ (9.8,
+    9.85) ≠ −n·2π.  New side-lemmas `tauIn_le_tauOut`,
+    `tauOut_ge_TLO_DB`, `tauP_le_THI_OUT` (16-digit sqrt UPPER bound
+    7087658287474080/10¹⁵ — mirror of D9's SQ_LO).  Emitter discipline
+    upgraded: literals regex-extracted from the BUILT modules (the
+    2026-12-16 reboot wiped the /tmp stashes).  Traps: `im_ge_gap2` /
+    `deriv_box` take the 17/32 gap-upper literal, not 531250/10⁶
+    (explicit `hsigma'` rewrite needed); implicit σ must be explicit in
+    `tauOut_ge_TLO_DB (σ := s.re)` inside fact lists; `rw [Complex.
+    re_add_im s]` for the etaEuler congruence.  0 errors / 0 warnings;
+    6/6 axiom probes clean; full build green (17454 jobs).
+    **The ENTIRE J1-out band now carries etaEuler≠0 certificates.**
+    Next: the N1-level J1-out geometry (upper-arc 39-piece re-emit +
+    thin-band 2D K=3 + left FE with `‖−2k−C‖ ≥ 7.499 > R+η'`), then
+    sample certificates → `zeroCount C |R| ffun = 1` → N3 annulus →
+    assembly → honline.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via

@@ -1,0 +1,26 @@
+{
+ "id": "0548",
+ "ts": "2026-12-16T08:50:00+01:00",
+ "kind": "increment",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 243,
+ "no_rh_claim": true,
+ "title": "J1-D10: J1-out band nonvanishing zeta_nonzero_band_J1out GREEN (outer band tauOut <= t <= tauP)",
+ "facts": [
+  "OnlineZetaJ1BandNonzeroOut.lean (278 lines, emitter scripts/rh/cert5e10_bandnzout.py): zeta_nonzero_band_J1out : 0 < s.re -> s.re <= 1 -> tauOut s.re <= s.im -> s.im <= tauP s.re -> riemannZeta s != 0. Three pieces: LEFT re <= -21/2000 (RelSegOutL.re_le_neg_targ_seg_out), GAP im >= 5.0125e-4 (J1-in edge bound at t = tauOut sigma via im_ge_gap2 — whose t-upper T02+R covers tauOut — plus outer derivative-box monotonicity from tauOut up to s.im via DerivBoxOut.deriv_box dlo = 0.1333351670), RIGHT re >= +21/2000 (RelSegOutR.re_ge_targ_seg_out).",
+  "Product-form contradiction against etaEuler_engine_bound (K=50) + norm_Gamma_lower_J1out (Glo2 = 16611811990177/5e24): margins ~4.8x (gap, conservative 50125/10^8 edge) / ~101x (sides). Denominator 1-2^(1-s) nonzero on the band: s.im in [14.15, 14.2] (tauOut_ge_1415_100 / tauP_le_142_10) gives s.im*log 2 in (9.8, 9.85), which can never equal -n*2*pi (n=-1: 2*pi < 9.8; n <= -2: 4*pi > 9.85).",
+  "New side-lemmas: tauIn_le_tauOut (via BandOut.tauOut_sub_tauIn_ge >= 3/100), tauOut_ge_TLO_DB, tauP_le_THI_OUT (needs a 16-digit rational UPPER bound sqrt(502349/10000) <= 7087658287474080/10^15 — the mirror of the D9 SQ_LO lower bound; margin 3.8e-16).",
+  "Emitter discipline upgraded: C_GEO/DLO/TLO_DB/THI_OUT literals are regex-extracted from the BUILT GapImGe2/DerivBoxOut modules — no /tmp stashes (the 2026-12-16 reboot wiped /tmp/d8c_q.txt, /tmp/d8c_melo.txt, /tmp/recells_out.json.*).",
+  "Traps fixed: (1) im_ge_gap2 and deriv_box take the gap upper literal 17/32, NOT 531250/10^6 — mathematically equal but not definitionally/unifiable; an explicit hsigma' : s.re ∈ Icc (460937/10^6) (17/32) via `have h : (531250/1000000:ℝ) = 17/32 := by norm_num; linarith` is required. (2) tauOut_ge_TLO_DB (σ := s.re) must be given explicitly — inside a linarith fact list the anonymous-constructor membership leaves the implicit σ unresolved and linarith fails with a bizarre goal. (3) congr 1 on the etaEuler congruence reduces to the wrong level — use rw [Complex.re_add_im s]. (4) unused hypothesis hσ in tauP_le_THI_OUT -> _hσ.",
+  "House rules: no sorry/admit/new axioms — all 6 axiom probes clean [propext, Classical.choice, Quot.sound]; 0 errors / 0 warnings standalone and in the full build (17454 jobs, RC=0)."
+ ],
+ "pins": {
+  "repo_head": "8bca4cb",
+  "mathlib": "v4.33.1 (5001d742d4f4)",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ1BandNonzeroOut.lean",
+   "scripts/rh/cert5e10_bandnzout.py"
+  ]
+ }
+}
