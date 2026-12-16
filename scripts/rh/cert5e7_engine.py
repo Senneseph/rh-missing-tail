@@ -9,6 +9,9 @@ import json, os
 
 c = json.load(open('/tmp/d8a_consts.json'))
 PN, PD = c['P']; CN, CD = c['CHI']; GN, GD = c['GLO_lit']; PL, PLD = c['PI_LO']
+c9 = json.load(open('/tmp/d9a_consts.json'))
+THI2 = c9['t_hi2']; XE2 = c9['xexp2']; SL2 = c9['S_lit2']
+CN2, CD2 = c9['CHI2']; GN2, GD2 = c9['GLO_lit2']
 NF = 30414093201713378043612608166064768844377641568960512000000000000
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -377,6 +380,229 @@ theorem norm_Gamma_lower_J1in {{s : ℂ}} (hs0 : 0 < s.re) (hs1 : s.re ≤ 1)
   rw [hfinal] at hchain
   have h1 : |(Glo:ℝ)| ≤ |‖Complex.Gamma s‖| := sq_le_sq.mp hchain
   rwa [abs_of_nonneg Glo_nonneg, abs_of_nonneg (norm_nonneg _)] at h1
+
+
+/-! ### J1-out extension: the same reflection bound up to t_hi2 = 142/10 -/
+
+noncomputable def t_hi2 : ℝ := {THI2[0]} / {THI2[1]}
+noncomputable def xexp2 : ℝ := {XE2[0]} / {XE2[1]}
+noncomputable def S_lit2 : ℝ := {SL2[0]} / {SL2[1]}
+noncomputable def CHI2 : ℝ := ({CN2}:ℝ) / ({CD2}:ℝ)
+noncomputable def Glo2 : ℝ := {GN2} / {GD2}
+
+lemma one_le_t_hi2 : 1 ≤ t_hi2 := by norm_num [t_hi2]
+lemma CHI2_pos : 0 < CHI2 := by norm_num [CHI2]
+lemma Glo2_nonneg : 0 ≤ Glo2 := by norm_num [Glo2]
+lemma S_lit2_pos : 0 < S_lit2 := by norm_num [S_lit2]
+
+lemma pi_t_hi2_le : π * t_hi2 ≤ (64:ℕ) * xexp2 := by
+  have h1 : π * t_hi2 ≤ 3.14159265358979323847 * t_hi2 :=
+    mul_le_mul_of_nonneg_right Real.pi_lt_d20.le (by linarith [one_le_t_hi2])
+  have h2 : (3.14159265358979323847:ℝ) * t_hi2 ≤ (64:ℕ) * xexp2 := by
+    norm_num [t_hi2, xexp2]
+  exact h1.trans h2
+
+lemma exp_xexp2_le_S2 : Real.exp xexp2 ≤ S_lit2 := by
+  have h := Real.exp_bound' (x := xexp2) (by norm_num [xexp2])
+    (by norm_num [xexp2]) (n := 30) (by norm_num)
+  have h2 : ∑ m ∈ Finset.range 30, xexp2 ^ m / (m.factorial : ℝ)
+      + xexp2 ^ 30 * ((30:ℝ) + 1) / ((Nat.factorial 30 : ℝ) * (30:ℝ)) ≤ S_lit2 := by
+    norm_num [xexp2, S_lit2]
+  linarith
+
+lemma cosh_pi_le_CHI2 {{t : ℝ}} (ht1 : 1 ≤ t) (ht2 : t ≤ t_hi2) :
+    Real.cosh (π * t) ≤ CHI2 := by
+  have hpi : (0:ℝ) < π := Real.pi_pos
+  have h1 : Real.cosh (π * t) ≤ Real.cosh (π * t_hi2) := by
+    rw [Real.cosh_le_cosh,
+      abs_of_nonneg (mul_nonneg hpi.le (by linarith)),
+      abs_of_nonneg (mul_nonneg hpi.le (by linarith [one_le_t_hi2]))]
+    exact mul_le_mul_of_nonneg_left ht2 hpi.le
+  have h2 : Real.cosh (π * t_hi2) ≤ FAC * Real.exp (π * t_hi2) := by
+    have h3 : Elo * Real.exp (-(π * t_hi2)) < Real.exp (π * t_hi2) := by
+      have h5 : Real.exp (π * t_hi2) * Real.exp (-(π * t_hi2)) = 1 := by
+        rw [← Real.exp_add]
+        simp
+      have h6 : Elo < Real.exp (π * t_hi2) * Real.exp (π * t_hi2) := by
+        have e2 : Real.exp (π * t_hi2) * Real.exp (π * t_hi2)
+            = Real.exp (2 * (π * t_hi2)) := by
+          rw [← Real.exp_add]
+          congr 1
+          ring
+        rw [e2]
+        have h7 : Real.exp (1:ℝ) < Real.exp (2 * (π * t_hi2)) := by
+          apply Real.exp_lt_exp.mpr
+          have hpi1 : (1:ℝ) < π := by linarith [Real.pi_gt_d20]
+          have hthi1 : (1:ℝ) ≤ t_hi2 := one_le_t_hi2
+          nlinarith [Real.pi_gt_d20]
+        have hE : Elo < Real.exp (1:ℝ) := by
+          rw [show Elo = (2.7182818283:ℝ) by norm_num [Elo]]
+          exact Real.exp_one_gt_d9
+        linarith
+      have hpos : (0:ℝ) < Real.exp (-(π * t_hi2)) := Real.exp_pos _
+      have hstep : Elo * Real.exp (-(π * t_hi2))
+          < (Real.exp (π * t_hi2) * Real.exp (π * t_hi2)) * Real.exp (-(π * t_hi2)) :=
+        mul_lt_mul_of_pos_right h6 hpos
+      have hstep2 : (Real.exp (π * t_hi2) * Real.exp (π * t_hi2))
+          * Real.exp (-(π * t_hi2)) = Real.exp (π * t_hi2) := by
+        rw [mul_assoc, mul_comm (Real.exp (π * t_hi2)) (Real.exp (-(π * t_hi2))),
+          ← mul_assoc, h5, one_mul]
+      linarith
+    have h4 : Real.exp (-(π * t_hi2)) ≤ Real.exp (π * t_hi2) / Elo :=
+      ((lt_div_iff₀ Elo_pos).mpr (by rw [mul_comm]; exact h3)).le
+    have h8 : (2:ℝ) * FAC = 1 + 1 / Elo := by norm_num [FAC, Elo]
+    rw [Real.cosh_eq]
+    calc (Real.exp (π * t_hi2) + Real.exp (-(π * t_hi2))) / 2
+      _ ≤ (Real.exp (π * t_hi2) + Real.exp (π * t_hi2) / Elo) / 2 := by gcongr
+      _ = (1 + 1 / Elo) * Real.exp (π * t_hi2) / 2 := by
+        field_simp
+      _ = FAC * Real.exp (π * t_hi2) := by rw [← h8]; ring
+  have h9 : Real.exp (π * t_hi2) ≤ Real.exp ((64:ℕ) * xexp2) :=
+    Real.exp_le_exp_of_le pi_t_hi2_le
+  have h10 : Real.exp ((64:ℕ) * xexp2) = Real.exp xexp2 ^ 64 :=
+    Real.exp_nat_mul xexp2 64
+  have h11 : Real.exp xexp2 ^ 64 ≤ S_lit2 ^ 64 :=
+    pow_le_pow_left₀ (le_of_lt (Real.exp_pos _)) exp_xexp2_le_S2 64
+  calc Real.cosh (π * t) ≤ Real.cosh (π * t_hi2) := h1
+  _ ≤ FAC * Real.exp (π * t_hi2) := h2
+  _ ≤ FAC * Real.exp ((64:ℕ) * xexp2) :=
+    mul_le_mul_of_nonneg_left h9 FAC_nonneg
+  _ = FAC * (Real.exp xexp2 ^ 64) := by rw [h10]
+  _ ≤ FAC * S_lit2 ^ 64 := mul_le_mul_of_nonneg_left h11 FAC_nonneg
+  _ = CHI2 := by norm_num [FAC, S_lit2, CHI2]
+
+theorem norm_Gamma_lower_J1out {{s : ℂ}} (hs0 : 0 < s.re) (hs1 : s.re ≤ 1)
+    (htlo : t_lo ≤ s.im) (hthi : s.im ≤ t_hi2) : Glo2 ≤ ‖Complex.Gamma s‖ := by
+  have him_ne : s.im ≠ 0 := by linarith [t_lo_pos, htlo]
+  have hsin : Complex.sin ((π:ℂ) * s) ≠ 0 := by
+    intro hz
+    rw [Complex.sin_eq_zero_iff] at hz
+    rcases hz with ⟨k, hk⟩
+    have hks : s = (k:ℂ) := by
+      apply mul_right_cancel₀ (a := s) (b := (π:ℂ)) (c := (k:ℂ))
+      · exact Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+      · calc s * (π:ℂ) = (π:ℂ) * s := mul_comm _ _
+        _ = (k:ℂ) * (π:ℂ) := by rw [hk]
+    have him : s.im = 0 := by rw [hks]; simp
+    exact absurd him him_ne
+  have hnorm : ‖Complex.Gamma s‖ * ‖Complex.Gamma (1 - s)‖
+      = π / ‖Complex.sin ((π:ℂ) * s)‖ := by
+    have h := congrArg (norm : ℂ → ℝ) (Complex.Gamma_mul_Gamma_one_sub s)
+    rw [norm_mul, norm_div] at h
+    rwa [Complex.norm_real, Real.norm_of_nonneg Real.pi_pos.le] at h
+  have hsin2 : ‖Complex.sin ((π:ℂ) * s)‖^2 ≤ CHI2^2 := by
+    have h1 := norm_sin_pi_mul_sq_le s
+    have h2 : Real.cosh (π * s.im) ≤ CHI2 :=
+      cosh_pi_le_CHI2 (by linarith [one_le_t_lo, htlo]) hthi
+    have h3 : 0 ≤ Real.cosh (π * s.im) := (Real.cosh_pos _).le
+    have h4 : Real.cosh (π * s.im) * Real.cosh (π * s.im) ≤ CHI2 * CHI2 :=
+      mul_self_le_mul_self h3 h2
+    nlinarith
+  have hB : ‖Complex.Gamma (1 - s)‖^2 * P ≤ nfact^2 := by
+    have h1 := norm_Gamma_one_sub_mul_prod_le him_ne hs0.le hs1 50 (by norm_num)
+    have h2 := P_le_prod_sq hs1 htlo
+    have h3 : 0 ≤ ‖Complex.Gamma (1 - s)‖ := norm_nonneg _
+    have h4 : 0 ≤ ∏ k ∈ Finset.range 50, ‖((k:ℂ) + 1) - s‖ :=
+      Finset.prod_nonneg (fun i _ => norm_nonneg _)
+    have h5 : 0 ≤ (Nat.factorial 50 : ℝ) := by exact_mod_cast Nat.zero_le _
+    have h6 : (‖Complex.Gamma (1 - s)‖
+        * ∏ k ∈ Finset.range 50, ‖((k:ℂ) + 1) - s‖)^2 ≤ (Nat.factorial 50:ℝ)^2 :=
+      pow_le_pow_left₀ (mul_nonneg h3 h4) h1 2
+    have h7 : ‖Complex.Gamma (1 - s)‖^2 * P
+        ≤ ‖Complex.Gamma (1 - s)‖^2
+          * (∏ k ∈ Finset.range 50, ‖((k:ℂ) + 1) - s‖)^2 :=
+      mul_le_mul_of_nonneg_left h2 (by positivity)
+    have h8 : ‖Complex.Gamma (1 - s)‖^2
+        * (∏ k ∈ Finset.range 50, ‖((k:ℂ) + 1) - s‖)^2
+        = (‖Complex.Gamma (1 - s)‖
+          * ∏ k ∈ Finset.range 50, ‖((k:ℂ) + 1) - s‖)^2 := by ring
+    have h9 : ‖Complex.Gamma (1 - s)‖^2 * P ≤ (Nat.factorial 50 : ℝ)^2 := by
+      linarith
+    exact h9
+  have hne1 : ‖Complex.sin ((π:ℂ) * s)‖ ≠ 0 := norm_ne_zero_iff.mpr hsin
+  have hne2 : ‖Complex.Gamma (1 - s)‖ ≠ 0 := by
+    apply norm_ne_zero_iff.mpr
+    apply Complex.Gamma_ne_zero
+    intro m hm
+    have : s.im = 0 := by
+      have him := congrArg Complex.im hm
+      simp at him
+      linarith
+    exact absurd this him_ne
+  have hbig : (Glo2:ℝ)^2 ≤ (Pil:ℝ)^2 * P / (CHI2^2 * nfact^2) := by
+    rw [le_div_iff₀ (by
+      have : (0:ℝ) < CHI2^2 * nfact^2 := by norm_num [CHI2, nfact]
+      exact this)]
+    norm_num [Glo2, Pil, P, CHI2, nfact, t_lo]
+  have hfinal : π^2 / (‖Complex.sin ((π:ℂ) * s)‖^2 * ‖Complex.Gamma (1 - s)‖^2)
+      = ‖Complex.Gamma s‖^2 := by
+    have h1 : ‖Complex.Gamma s‖
+        = π / (‖Complex.sin ((π:ℂ) * s)‖ * ‖Complex.Gamma (1 - s)‖) := by
+      field_simp [hne1, hne2] at hnorm ⊢
+      linear_combination hnorm
+    rw [h1, div_pow]
+    congr 1
+    ring
+  have hpi : Pil ≤ π := by
+    rw [show Pil = (3.14159265358979323846:ℝ) by norm_num [Pil]]
+    linarith [Real.pi_gt_d20]
+  have hD : (0:ℝ) < CHI2^2 * nfact^2 := by norm_num [CHI2, nfact]
+  have hbig' : (Glo2:ℝ)^2 * (CHI2^2 * nfact^2) ≤ (Pil:ℝ)^2 * P :=
+    (le_div_iff₀ hD).mp hbig
+  have hE : (Pil:ℝ)^2 * P * (‖Complex.sin ((π:ℂ) * s)‖^2
+      * ‖Complex.Gamma (1 - s)‖^2) ≤ π^2 * (CHI2^2 * nfact^2) := by
+    have hp2 : (Pil:ℝ)^2 ≤ π^2 := by
+      have h1 : (0:ℝ) ≤ Pil := by norm_num [Pil]
+      nlinarith
+    have hP2 : P * (‖Complex.sin ((π:ℂ) * s)‖^2
+        * ‖Complex.Gamma (1 - s)‖^2) ≤ CHI2^2 * nfact^2 := by
+      have h1 : P * (‖Complex.sin ((π:ℂ) * s)‖^2
+          * ‖Complex.Gamma (1 - s)‖^2)
+          = ‖Complex.sin ((π:ℂ) * s)‖^2 * (‖Complex.Gamma (1 - s)‖^2 * P) := by
+        ring
+      rw [h1]
+      have h2 : ‖Complex.sin ((π:ℂ) * s)‖^2 * (‖Complex.Gamma (1 - s)‖^2 * P)
+          ≤ ‖Complex.sin ((π:ℂ) * s)‖^2 * nfact^2 :=
+        mul_le_mul_of_nonneg_left hB (by positivity)
+      have h3 : ‖Complex.sin ((π:ℂ) * s)‖^2 * nfact^2
+          ≤ CHI2^2 * nfact^2 :=
+        mul_le_mul_of_nonneg_right hsin2 (by positivity)
+      linarith
+    have hre : (Pil:ℝ)^2 * P * (‖Complex.sin ((π:ℂ) * s)‖^2
+        * ‖Complex.Gamma (1 - s)‖^2)
+        = (Pil:ℝ)^2 * (P * (‖Complex.sin ((π:ℂ) * s)‖^2
+          * ‖Complex.Gamma (1 - s)‖^2)) := by ring
+    rw [hre]
+    exact mul_le_mul hp2 hP2
+      (mul_nonneg (le_of_lt P_pos) (mul_nonneg (sq_nonneg _) (sq_nonneg _)))
+      (sq_nonneg _)
+  have hF : (Glo2:ℝ)^2 * (‖Complex.sin ((π:ℂ) * s)‖^2
+      * ‖Complex.Gamma (1 - s)‖^2) ≤ π^2 := by
+    have h1 : (Glo2:ℝ)^2 * (CHI2^2 * nfact^2)
+        * (‖Complex.sin ((π:ℂ) * s)‖^2 * ‖Complex.Gamma (1 - s)‖^2)
+        ≤ (Pil:ℝ)^2 * P
+          * (‖Complex.sin ((π:ℂ) * s)‖^2 * ‖Complex.Gamma (1 - s)‖^2) :=
+      mul_le_mul_of_nonneg_right hbig'
+        (mul_nonneg (sq_nonneg _) (sq_nonneg _))
+    have h2 : (Glo2:ℝ)^2 * (CHI2^2 * nfact^2)
+        * (‖Complex.sin ((π:ℂ) * s)‖^2 * ‖Complex.Gamma (1 - s)‖^2)
+        ≤ π^2 * (CHI2^2 * nfact^2) := le_trans h1 hE
+    have h3 : (Glo2:ℝ)^2 * (‖Complex.sin ((π:ℂ) * s)‖^2
+        * ‖Complex.Gamma (1 - s)‖^2) * (CHI2^2 * nfact^2)
+        ≤ π^2 * (CHI2^2 * nfact^2) := by
+      rw [show (Glo2:ℝ)^2 * (‖Complex.sin ((π:ℂ) * s)‖^2
+          * ‖Complex.Gamma (1 - s)‖^2) * (CHI2^2 * nfact^2)
+          = (Glo2:ℝ)^2 * (CHI2^2 * nfact^2)
+            * (‖Complex.sin ((π:ℂ) * s)‖^2 * ‖Complex.Gamma (1 - s)‖^2) by ring]
+      exact h2
+    exact le_of_mul_le_mul_right h3 hD
+  have hchain : (Glo2:ℝ)^2 ≤ π^2
+      / (‖Complex.sin ((π:ℂ) * s)‖^2 * ‖Complex.Gamma (1 - s)‖^2) :=
+    (le_div_iff₀ (mul_pos
+      (sq_pos_of_ne_zero hne1) (sq_pos_of_ne_zero hne2))).mpr hF
+  rw [hfinal] at hchain
+  have h1 : |(Glo2:ℝ)| ≤ |‖Complex.Gamma s‖| := sq_le_sq.mp hchain
+  rwa [abs_of_nonneg Glo2_nonneg, abs_of_nonneg (norm_nonneg _)] at h1
 
 end OnlineZetaJ1Engine
 '''
