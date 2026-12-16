@@ -44,6 +44,26 @@ away). `kl-lookup --cite NAME` gives the span-locked T1 citation;
 `--status` checks pack drift. Pin moves: re-extract → `verify` →
 coverage diff → build (see the integration doc).
 
+## Build resources (BINDING, owner directive 2026-12-15): see docs/BUILD-RESOURCES.md
+
+**The machine hosts the LLM (~60–65 GB resident); realistic build
+headroom is ~55–60 GB of the 124 GB, NOT the whole box.** Hard rules
+(full detail + incident log in `docs/BUILD-RESOURCES.md`):
+
+- **At most 4 module targets per `lake build` invocation, strictly one
+  invocation at a time** (batch-of-4 sequential script).
+- This `lake` has **no `-j`/`--jobs` flag**, and **`taskset` does not
+  constrain it** (verified 2026-12-15: 33 workers / 193 GB RSS under
+  `taskset -c 0-3`). Do not retry affinity tricks.
+- Each lean worker on the certificate modules uses ~6 GB RSS; a
+  158-target invocation spawned 33 workers / 211 GB RSS (2026-12-15
+  near-OOM, killed in time). Monitor with
+  `ps aux | grep [l]ean | awk '{rss+=$6; n++} END {print n, int(rss/1048576), "GB"}'`
+  + `free -g`; kill with `pkill -x lake; pkill -9 -x lean` (never
+  `pkill -f`).
+- Single-module validation stays 1-process and safe:
+  `lake env lean RhAttack/X.lean`.
+
 ## The target statement
 
 The B25 endpoint (`RHEnd.rh_program78_stripfront_mach_unifiedContinuumAnchor_PT2`,

@@ -597,7 +597,10 @@ kernel — is specific enough to fail.
   log-magnitude T2; phase exactly mod 2π, T3a/T3b), plus the 5/5 E7a
   oracle cross-check and the 16/16 B-4 point cross-check (run +
   recorded output in the tree). One-command verifiable:
-  `lake build && lake exe rhattack`.
+  `lake build && lake exe rhattack` — but note the **binding build
+  resource limits** in [docs/BUILD-RESOURCES.md](docs/BUILD-RESOURCES.md):
+  this box hosts the LLM, so builds must run batch-of-4 and sequential
+  (never one wide invocation; `taskset` does not constrain lake).
 - **The Lean proof files (direct links)** — the machine-checked
   pieces, one per file (`formal/`, Lean 4.33.1 + Mathlib; the
   `rhattack` executable re-runs all runtime cross-checks):
