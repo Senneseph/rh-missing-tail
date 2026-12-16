@@ -1202,14 +1202,52 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `[-3/100, -1/100]`.**  Traps: whitespace linter flags signature
     lines combining `‖z−C‖` with unspaced `3/100` (write `R + 3 / 100`);
     `simp [C, T02, T0]` on `C.im` needs a `norm_num` tail.
-    Next: **J3 quadrature instantiation** — `g = (1/2)·log h` on the
-    circle, `h(t) = ffun(z(t))·ffun(1−conj z(t))` zero-free in the strip
-    by D12 + the zero-set symmetry `ζ(ρ)=0 → ζ(1−conj ρ)=0`; per-sample
-    certified values of `log‖ffun(z(t_j))‖` at `N ≈ 1500–2560` nodes
-    (budget 8e−5/sample; K=50 engine right arc, FE left arc, K=3 thin);
-    trapezoid aliasing bound `2M·e^{−Nα}/(1−e^{−Nα}) < 0.002`;
-    Jensen wiring (`AnalyticOnNhd.circleAverage_log_norm`) → `zeroCount
-    C |R| ffun = 1` → N3 annulus → assembly → honline.
+    Next: **J3 quadrature instantiation** — design INVESTIGATED
+    2026-12-16 (see the J3-D13..D18 plan below).
+
+- **J3 instantiation plan (investigated 2026-12-16, post-D12)** —
+  the remaining pipeline to `zeroCount C |R| ffun = 1` and beyond.
+  Setup: `g(t) = log‖ffun(z(t))‖`, `z(t) = C + R·e^{it}`;
+  `A := circleAverage (log ‖ffun‖) C R − log ‖ffun C‖ = ∑ divisor·log(R/‖C−u‖)`
+  (Jensen, `AnalyticOnNhd.circleAverage_log_norm`, JensenFormula.lean:377;
+  `zeroCount = ∑ᶠ divisor`, OnlineZetaDisk.lean:43).  The count needs
+  `0 < A < 2·log(R/(R−3/100)) ≈ 0.0085` (true `A ≈ 0.0047`).
+  **Findings**: (i) the analytic continuation of `g` is
+  `h(t) = ffun(C+R·e^{it})·ffun(conj C+R·e^{−it})` — entire, 2π-periodic,
+  `h = ‖ffun‖² > 0` on ℝ, and zero-free on `|Im t| < α ≈ 0.0042` by D12 +
+  `riemannZeta_conj`/`Complex.Gamma_conj` (the second factor is
+  `conj(ffun)` of a point in the conjugate annulus);  (ii) **Mathlib has
+  NO "zero-free + simply connected ⇒ analytic log" theorem** — the branch
+  `L = (1/2)log h` must come from a primitive construction
+  (`MeasureTheory/Integral/CurveIntegral/Poincare.lean` convex-set API)
+  or be avoided;  (iii) **the g′-route avoids the branch for the Fourier
+  decay**: `g′ = (1/2)·h′/h` is analytic (h zero-free), the contour shift
+  (`J3Shift.norm_integral_exp_mul_le`) gives `‖ĝ′(k)‖ ≤ M′·e^{−kα′}`,
+  and integration by parts (boundary terms cancel by periodicity) gives
+  `ĝ(k) = ĝ′(k)/(ik)` for `k ≠ 0`, hence decay `‖ĝ k‖ ≤ (M′/(e(α′−α)))·e^{−kα}`;
+  pointwise Fourier convergence `hser` follows from
+  `has_pointwise_sum_fourier_series_of_summable` (AddCircle.lean:504) +
+  `fourierCoeffOn_eq_integral` + the `AddCircle.liftIoc` bridge;
+  (iv) **the true critical path is quantitative `‖ffun‖` bounds on the
+  WHOLE η-annulus** (the strip image wraps around `C`: includes
+  `s ≈ 1`, `Re s > 1`, `Re s < 0`; the K=50 engine only covers the thin
+  `Im ≥ 14.12` sliver): split Re s ≥ 1+δ (Dirichlet series), 0 < Re s ≤ 1
+  (eta engine away from s=1), Re s < 0 (functional equation);
+  (v) **near s=1 no Laurent expansion is needed**:
+  `ffun = (s−1)·η/(1−2^{1−s})` and `1−e^{−w} = w·∫₀¹ e^{−wt} dt` give
+  `‖(s−1)/(1−2^{1−s})‖ ≤ 1/(log 2 − 0.051)` on `D(1, 0.07)`, with
+  `‖η‖ ≤ ‖etaEuler s 50‖ + tiny` from the engine;  (vi) **A > 0 is
+  FREE via a Riemann-Xi sign change**: `Xi(t) = ξ(1/2+it)` is real, and a
+  certified sign change on a narrow interval inside `(14, 14.1677)` (both
+  endpoints ≥ the engine's `t_lo = 14.12`, e.g. `(14.13, 14.14)`) yields a
+  genuine zero `u′ = 1/2+it₀ ∈ D` (the ξ prefactor is nonzero there), so
+  `A ≥ log(R/‖C−u′‖) > 0` — **the quadrature is needed only for the upper
+  bound**.  Increments: **D13** annulus `‖ffun‖` bounds (upper+lower,
+  three-region split + s≈1 disk); **D14** h/branch/strip machinery
+  (periodicity, zero-freeness, log branch or g′-route); **D15** quadrature
+  + aliasing instantiation (N ≈ 2000–2600 at α ≈ 0.0042, M from D13);
+  **D16** Jensen wiring → `zeroCount C |R| ffun = 1` (+ Xi sign change for
+  A > 0); **D17** N3 annulus; **D18** assembly → `honline`.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via
