@@ -1260,6 +1260,23 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
   + aliasing instantiation (N ≈ 2000–2600 at α ≈ 0.0042, M from D13);
   **D16** Jensen wiring → `zeroCount C |R| ffun = 1` (+ Xi sign change for
   A > 0); **D17** N3 annulus; **D18** assembly → `honline`.
+    **J1-D13a DONE 2026-12-16** (discovery 0551, unit 246, commit
+    `1f03abe`): module `OnlineZetaAnnulusBound.lean` (154 lines) —
+    `norm_zeta_le_of_one_le_re' : (107:ℝ)/100 ≤ s.re → ‖riemannZeta s‖ ≤ 16`,
+    the FIRST region (Re s ≥ 1.07) of the D13 annulus ‖ffun‖ upper bound.
+    Proof: `zeta_eq_tsum_one_div_nat_add_one_cpow` + termwise MVT
+    telescoping `(m+1)^{−107/100} ≤ (100/7)·(m^{−7/100} −
+    (m+1)^{−7/100})`, partial sums ≤ `1 + 100/7 = 107/7 ≤ 16`.
+    Key new names: `Summable.tsum_le_tsum` (bare `tsum_le_tsum` moved),
+    `Real.antitoneOn_rpow_Ioi_of_exponent_nonpos`,
+    `Real.deriv_rpow_const`, `Complex.norm_cpow_eq_rpow_re_of_pos`.
+    Traps fixed: `/**` docstring breaks parser (use `/--`);
+    zeta tsum base is `(↑n + 1)` not `↑(n+1)` (need `base_cast` lemma);
+    `(107:ℝ)/100` without spaces trips whitespace linter. 5/5 axiom
+    probes clean; full build green (17454 jobs).
+    D13 remaining regions: (2) Re s ≤ −0.07 via FE → Dirichlet +
+    bounded Γ prefactor; (3) thin band |Im| ≤ 0.06 via eta-trick;
+    (4) upper branch via J1-in/J1-out engine.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via

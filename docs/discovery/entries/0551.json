@@ -1,0 +1,26 @@
+{
+ "id": "0551",
+ "ts": "2026-12-16T13:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 246,
+ "no_rh_claim": true,
+ "title": "J1-D13a: Dirichlet-region zeta bound norm_zeta_le_of_one_le_re' GREEN",
+ "facts": [
+  "New module formal/RhAttack/OnlineZetaAnnulusBound.lean (154 lines), namespace OnlineZetaAnnulusBound.",
+  "norm_zeta_le_of_one_le_re' {s : ℂ} (hs : (107:ℝ)/100 ≤ s.re) : ‖riemannZeta s‖ ≤ 16 — first region of the D13 annulus ‖ffun‖ bound.",
+  "Proof: zeta_eq_tsum_one_div_nat_add_one_cpow + norm_tsum_le_tsum_norm + termwise MVT telescoping.",
+  "Key lemmas: succ_rpow_le_telescope (MVT on x^{−7/100}, antitoneOn_rpow_Ioi_of_exponent_nonpos), partial_sum_le (induction, bound 1 + 100/7), tsum_succ_rpow_le, norm_one_div_cpow, base_cast (cast normalization).",
+  "Mathlib names resolved: Summable.tsum_le_tsum (moved from bare tsum_le_tsum), Real.antitoneOn_rpow_Ioi_of_exponent_nonpos, Real.deriv_rpow_const, Real.zero_rpow, Complex.norm_cpow_eq_rpow_re_of_pos, Real.summable_nat_rpow_inv.",
+  "Traps hit+fixed: (a) docstring /** before lemma breaks parser (use /--); (b) zeta tsum base is (↑n + 1) not ↑(n+1) — need base_cast lemma with push_cast;ring; (c) (107:ℝ)/100 without spaces trips whitespace linter (use (107 : ℝ) / 100); (d) hasDerivAt_rpow_const needs Or.inl (ne_of_gt hx0) with explicit hx0 from Icc/Ioo membership + hmR cast.",
+  "Gates: standalone 0 errors/0 warnings; lake build RhAttack.OnlineZetaAnnulusBound 8706 jobs 0 errors/0 warnings; 5/5 axiom probes clean [propext, Classical.choice, Quot.sound]; full lake build green (17454 jobs); 0 lean procs after."
+ ],
+ "pins": {
+  "repo_head": "1f03abe8530a1adf451a42cdb52dd9939eee442a",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaAnnulusBound.lean"
+  ]
+ }
+}
