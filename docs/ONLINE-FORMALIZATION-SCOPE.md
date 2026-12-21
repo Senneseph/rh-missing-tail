@@ -1349,7 +1349,7 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     probes clean; targeted + full build green.
 
     **J1-D13 region-3 D(1,0.07) ratio bound DONE 2026-12-21**
-    (discovery 0556, unit 251, commit `625465b`): same module (now 663
+    (discovery 0556, unit 251, commit `625465b`): same module (now 662
     lines) — `norm_sdiv_one_sub_two_cpow_le : s ≠ 1 → ‖s−1‖ ≤ 7/100 →
     ‖(s−1)/(1−2^{1−s})‖ ≤ 1/(log 2 · (1 − (7/100) log 2))`, the s≈1 piece
     of the thin band (region 3): the ratio factor of
@@ -1368,7 +1368,7 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     targeted + full build green (17454 jobs).
 
     **J1-D13 region-3 η-composition ingredient DONE 2026-12-21**
-    (discovery 0557, unit 252, commit `ac45646`): same module (now 742
+    (discovery 0557, unit 252, commit `ac45646`): same module (now 722
     lines) — `norm_etaZetaFun_le_etaEuler : 0 < Re s ≤ 1 → 1−2^{1−s} ≠ 0 →
     ‖etaZetaFun s‖ ≤ ‖etaEuler s K‖ + 2^{−K}(1/(Re s+K)+e^{−1})/‖Γ s‖`, the
     η-factor of the D(1,0.1) `‖ffun‖` bound (the `‖η‖ ≤ ‖etaEuler s K‖ + tiny`
