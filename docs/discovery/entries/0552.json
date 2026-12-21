@@ -1,0 +1,27 @@
+{
+ "id": "0552",
+ "ts": "2026-12-20T14:30:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 247,
+ "no_rh_claim": true,
+ "title": "J1-D13b: FE-region zeta bound norm_zeta_le_of_re_le GREEN",
+ "facts": [
+  "Extend formal/RhAttack/OnlineZetaAnnulusBound.lean (now 324 lines) with the functional-equation-region zeta bound — second region of the D13 annulus ||ffun|| bound.",
+  "norm_zeta_le_of_re_le {s : ℂ} (hσ : s.re ≤ -(7:ℝ)/100) (hσ' : -(67:ℝ)/10 ≤ s.re) (hIM : |s.im| ≤ 143/10) : ‖riemannZeta s‖ ≤ 2 * 5040 * 16 * (2.7182818286^22 * (867/500)).",
+  "Route: riemannZeta_one_sub at 1-s gives ζ s = 2(2π)^{s-1} Γ(1-s) cos(π(1-s)/2) ζ(1-s); factorwise bounds: ζ(1-s) ≤ 16 (D13a), ‖2(2π)^{s-1}‖ ≤ 2 (Re(s-1) ≤ -1.07 < 0), ‖Γ(1-s)‖ ≤ 5040, ‖cos(π(1-s)/2)‖ ≤ 2.7182818286^22·(867/500).",
+  "New helpers: realGamma_le_on (Γ ≤ 5040 = 7! on [107/100, 77/10] via Real.Gamma_strictMonoOn_Ici monotoneOn + Real.Gamma_add_one recurrence split at real part 2), exp_forty_fifths (exp(45/2) ≤ 2.7182818286^22·(867/500) via Real.exp_add/exp_nat_mul/exp_one_lt_d9 + OnlineZetaGammaUpperBand.exp_eleven_twentieths), norm_cos_pi_one_sub_div_two_le (cos prefactor via Complex.cos def + OnlineZetaGammaUpperBand.norm_exp_mul_I + norm_add_le triangle inequality).",
+  "Γ cap 5040 = Γ(8) = 7!: case split on 2 ≤ y; above 2 use Gamma_strictMonoOn_Ici.monotoneOn vs 8, below 2 use recurrence Γ(y+1)=y·Γ(y) with Γ(3)=2, then div_le_div chain.",
+  "Mathlib names resolved: riemannZeta_one_sub, Complex.norm_cpow_eq_rpow_re_of_pos, Real.rpow_le_rpow_of_exponent_le, Real.rpow_zero, Real.pi_gt_three, Real.pi_lt_d4, Real.Gamma_strictMonoOn_Ici, Real.Gamma_nat_eq_factorial, Real.Gamma_add_one, Real.exp_le_exp, Real.exp_nat_mul, Real.exp_one_lt_d9, pow_le_pow_left₀, eq_div_iff, mul_le_mul_of_nonneg_left, le_abs_self, neg_le_abs.",
+  "Traps hit+fixed: (a) FE base (2 * ↑π) is not a real cast — norm_cpow_eq_rpow_re_of_pos needs ↑(2π); rewrite base via push_cast;ring first; (b) gcongr discharges all five factor goals from hb1..hb5 in context + positivity, so the · bullets were surplus ('no goals'); (c) whitespace linter flags bare (N:ℝ)/M and unparenthesized 143/10 in signature binders — write (107 : ℝ) / 100, 143 / 10; parenthesized (45/2),(867/500) in bodies are not flagged; (d) Mathlib has NO ‖cos z‖ ≤ cosh-style lemma — derive from Complex.cos def; (e) Real.pi_gt_d3 absent (use Real.pi_gt_three); (f) norm_num [Nat.factorial] at h collapses hyp to True — state casted form Real.Gamma ((7:ℝ)+1) = (Nat.factorial 7 : ℝ) via exact_mod_cast first.",
+  "Gates: targeted lake build RhAttack.OnlineZetaAnnulusBound 8708 jobs 0 errors/0 warnings; 5/5 axiom probes clean [propext, Classical.choice, Quot.sound] (4 new + D13a); full lake build green (17454 jobs, only pre-existing W2SAtZeros ring_nf warnings)."
+ ],
+ "pins": {
+  "repo_head": "2a31ca14ea546e9ed4eb4b8a2ea43925a4250958",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaAnnulusBound.lean"
+  ]
+ }
+}

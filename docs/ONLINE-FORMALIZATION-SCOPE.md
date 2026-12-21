@@ -1274,9 +1274,29 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     zeta tsum base is `(↑n + 1)` not `↑(n+1)` (need `base_cast` lemma);
     `(107:ℝ)/100` without spaces trips whitespace linter. 5/5 axiom
     probes clean; full build green (17454 jobs).
-    D13 remaining regions: (2) Re s ≤ −0.07 via FE → Dirichlet +
-    bounded Γ prefactor; (3) thin band |Im| ≤ 0.06 via eta-trick;
-    (4) upper branch via J1-in/J1-out engine.
+    **J1-D13b DONE 2026-12-20** (discovery 0552, unit 247, commit
+    `2a31ca1`): same module (now 324 lines) —
+    `norm_zeta_le_of_re_le : s.re ≤ −7/100 → −67/10 ≤ s.re →
+    |Im s| ≤ 143/10 → ‖riemannZeta s‖ ≤ 2·5040·16·(2.7182818286^22·(867/500))`,
+    the SECOND region (Re s ≤ −0.07) of the D13 annulus ‖ffun‖ upper bound.
+    Proof: `riemannZeta_one_sub` at `1−s` gives
+    `ζ s = 2(2π)^{s−1}Γ(1−s)cos(π(1−s)/2)ζ(1−s)`; factorwise
+    `ζ(1−s) ≤ 16` (D13a), `‖2(2π)^{s−1}‖ ≤ 2`, `‖Γ(1−s)‖ ≤ 5040 = 7!`
+    (`realGamma_le_on` via `Gamma_strictMonoOn_Ici` + recurrence split at 2),
+    `‖cos(π(1−s)/2)‖ ≤ 2.7182818286^22·(867/500)`
+    (`norm_cos_pi_one_sub_div_two_le`, power trick).  New names:
+    `realGamma_le_on`, `exp_forty_fifths`, `norm_cos_pi_one_sub_div_two_le`.
+    Traps fixed: FE base `(2 * ↑π)` is not a real cast (rewrite to `↑(2π)`
+    via `push_cast;ring` before `norm_cpow_eq_rpow_re_of_pos`); `gcongr`
+    discharges all five factor goals from context (surplus bullets give
+    "no goals"); whitespace linter flags bare `(N:ℝ)/M` and unparenthesized
+    `143/10` in signature binders; no `‖cos‖ ≤ cosh` lemma in Mathlib
+    (derive from the `Complex.cos` def); `Real.pi_gt_d3` absent (use
+    `Real.pi_gt_three`).  5/5 axiom probes clean; full build green.
+
+    D13 remaining regions: (3) thin band |Im| ≤ 0.06 via eta-trick;
+    (4) upper branch via J1-in/J1-out engine; plus the D13 LOWER
+    bound (shared termwise ‖etaEuler s K‖ upper-bound lemma).
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via
