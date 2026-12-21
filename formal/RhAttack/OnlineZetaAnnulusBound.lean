@@ -493,4 +493,90 @@ lemma norm_zeta_le_thin_band {s : ℂ} (hσ0 : 0 < s.re) (hσ : s.re ≤ (93 : �
         add_le_add (hengine.trans_lt heng).le hterm
     _ ≤ 40 := by norm_num
 
+/-- Termwise norm of the complex sine power-series summand. -/
+lemma norm_sin_term (z : ℂ) (n : ℕ) :
+    ‖(-1 : ℂ) ^ n * z ^ (2 * n + 1) / (Nat.factorial (2 * n + 1) : ℂ)‖
+      = ‖z‖ ^ (2 * n + 1) / (Nat.factorial (2 * n + 1) : ℝ) := by
+  rw [norm_div, Complex.norm_natCast]
+  congr 1
+  rw [norm_mul, norm_pow]
+  simp
+
+/-- Majorant series summability: `∑ ‖z‖^(2n+1)` converges for `‖z‖ < 1`. -/
+lemma summable_majorant (z : ℂ) (hz : ‖z‖ < 1) :
+    Summable (fun n : ℕ => ‖z‖ ^ (2 * n + 1) : ℕ → ℝ) := by
+  refine Summable.of_norm_bounded
+    (summable_geometric_of_abs_lt_one
+      (by have h2 : ‖z‖ ^ 2 < 1 := by nlinarith [norm_nonneg z]
+          rwa [abs_of_nonneg (sq_nonneg ‖z‖)]))
+    (fun n => ?_)
+  rw [Real.norm_of_nonneg (by positivity)]
+  have h1 : ‖z‖ ^ (2 * n + 1) = ‖z‖ * (‖z‖ ^ 2) ^ n := by
+    rw [show (2 * n + 1 : ℕ) = 1 + 2 * n by omega, pow_add, pow_one, ← pow_mul]
+  rw [h1]
+  calc ‖z‖ * (‖z‖ ^ 2) ^ n
+      ≤ 1 * (‖z‖ ^ 2) ^ n :=
+        mul_le_mul_of_nonneg_right (by linarith [norm_nonneg z]) (by positivity)
+    _ = (‖z‖ ^ 2) ^ n := by ring
+
+/-- Factorial-denominator series summability for `‖z‖ < 1` (comparison). -/
+lemma summable_factorial_series (z : ℂ) (hz : ‖z‖ < 1) :
+    Summable (fun n : ℕ => ‖z‖ ^ (2 * n + 1) / (Nat.factorial (2 * n + 1) : ℝ)) := by
+  refine Summable.of_norm_bounded (summable_majorant z hz) (fun n => ?_)
+  have hnonneg : (0:ℝ) ≤ ‖z‖ ^ (2 * n + 1) / (Nat.factorial (2 * n + 1) : ℝ) := by positivity
+  rw [Real.norm_of_nonneg hnonneg]
+  have hfac1 : (1:ℝ) ≤ (Nat.factorial (2 * n + 1) : ℝ) := by
+    exact_mod_cast Nat.succ_le_of_lt (Nat.factorial_pos _)
+  calc ‖z‖ ^ (2 * n + 1) / (Nat.factorial (2 * n + 1) : ℝ)
+      ≤ ‖z‖ ^ (2 * n + 1) / 1 := by gcongr
+    _ = ‖z‖ ^ (2 * n + 1) := by ring
+
+/-- **Proportional complex sine bound.**  For `‖z‖ < 1`,
+`‖sin z‖ ≤ ‖z‖ / (1 - ‖z‖²)`.  Mathlib has no such bound at this pin (the
+`Trigonometric/Bounds.lean` estimates are real-only); derived here from the
+power series `sin z = ∑' n, (-1)^n z^{2n+1}/(2n+1)!` with termwise norm
+`≤ ‖z‖^{2n+1}` and geometric sum `‖z‖/(1-‖z‖²)`.  Prerequisite for the D13
+region-3 `Re s ≤ 0` sliver, where the `cos(π(1−s)/2) = sin(πs/2)` FE factor
+must vanish linearly against the pole of `ζ(1−s)` at `s = 0`. -/
+lemma norm_sin_le (z : ℂ) (hz : ‖z‖ < 1) :
+    ‖Complex.sin z‖ ≤ ‖z‖ / (1 - ‖z‖ ^ 2) := by
+  have hsumnorm :
+      Summable (fun n : ℕ =>
+        ‖(-1 : ℂ) ^ n * z ^ (2 * n + 1) / (Nat.factorial (2 * n + 1) : ℂ)‖) := by
+    have hEq : (fun n => ‖(-1 : ℂ) ^ n * z ^ (2 * n + 1) / (Nat.factorial (2 * n + 1) : ℂ)‖)
+        = (fun n => ‖z‖ ^ (2 * n + 1) / (Nat.factorial (2 * n + 1) : ℝ)) := by
+      funext n; exact norm_sin_term z n
+    rw [hEq]
+    exact summable_factorial_series z hz
+  have htsum : ∑' n : ℕ, ‖z‖ ^ (2 * n + 1) = ‖z‖ / (1 - ‖z‖ ^ 2) := by
+    have hgeo : HasSum (fun n : ℕ => (‖z‖ ^ 2) ^ n) (1 - ‖z‖ ^ 2)⁻¹ :=
+      hasSum_geometric_of_abs_lt_one (by
+        have h2 : ‖z‖ ^ 2 < 1 := by nlinarith [norm_nonneg z]
+        rwa [abs_of_nonneg (sq_nonneg ‖z‖)])
+    have hmul : HasSum (fun n : ℕ => ‖z‖ * (‖z‖ ^ 2) ^ n) (‖z‖ * (1 - ‖z‖ ^ 2)⁻¹) :=
+      hgeo.mul_left ‖z‖
+    have hsum : HasSum (fun n : ℕ => ‖z‖ ^ (2 * n + 1)) (‖z‖ * (1 - ‖z‖ ^ 2)⁻¹) := by
+      have hfun : (fun n : ℕ => ‖z‖ ^ (2 * n + 1)) = (fun n : ℕ => ‖z‖ * (‖z‖ ^ 2) ^ n) := by
+        funext n
+        rw [show (2 * n + 1 : ℕ) = 1 + 2 * n by omega, pow_add, pow_one, ← pow_mul]
+      rw [hfun]
+      exact hmul
+    rw [hsum.tsum_eq, div_eq_mul_inv]
+  calc ‖Complex.sin z‖
+      = ‖∑' n : ℕ, (-1 : ℂ) ^ n * z ^ (2 * n + 1) / (Nat.factorial (2 * n + 1) : ℂ)‖ := by
+        rw [(Complex.hasSum_sin z).tsum_eq]
+    _ ≤ ∑' n : ℕ, ‖(-1 : ℂ) ^ n * z ^ (2 * n + 1) / (Nat.factorial (2 * n + 1) : ℂ)‖ :=
+        norm_tsum_le_tsum_norm hsumnorm
+    _ = ∑' n : ℕ, ‖z‖ ^ (2 * n + 1) / (Nat.factorial (2 * n + 1) : ℝ) := by
+        congr 1; ext n; exact norm_sin_term z n
+    _ ≤ ∑' n : ℕ, ‖z‖ ^ (2 * n + 1) :=
+        Summable.tsum_le_tsum (fun n => by
+          have hfac1 : (1:ℝ) ≤ (Nat.factorial (2 * n + 1) : ℝ) := by
+            exact_mod_cast Nat.succ_le_of_lt (Nat.factorial_pos _)
+          calc ‖z‖ ^ (2 * n + 1) / (Nat.factorial (2 * n + 1) : ℝ)
+              ≤ ‖z‖ ^ (2 * n + 1) / 1 := by gcongr
+            _ = ‖z‖ ^ (2 * n + 1) := by ring)
+        (summable_factorial_series z hz) (summable_majorant z hz)
+    _ = ‖z‖ / (1 - ‖z‖ ^ 2) := htsum
+
 end OnlineZetaAnnulusBound
