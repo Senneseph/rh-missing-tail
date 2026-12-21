@@ -2,6 +2,7 @@ import Mathlib
 import RhAttack.OnlineZetaGammaBound
 import RhAttack.OnlineZetaGammaUpperBand
 import RhAttack.OnlineZetaEta6
+import RhAttack.OnlineZetaGammaWide
 
 /-
 OnlineZetaAnnulusBound.lean — J1-D13a: the Dirichlet-region bound on `ζ`
@@ -402,5 +403,94 @@ lemma norm_etaEuler_le_K_div_two {s : ℂ} (hs : 0 ≤ s.re) (K : ℕ) :
   have h4 : ∑ k ∈ Finset.range K, (1/2:ℝ) = (K:ℝ) * (1/2) := by
     simp [Finset.sum_const, Finset.card_range]
   linarith
+
+/-- Denominator bound for the eta-trick: `‖1 − 2^{1−s}‖ ≥ 6/125` for `Re s ≤ 93/100`
+(reverse triangle + `2^{1−Re s} ≥ 2^{7/100} ≥ 1 + (7/100)·log 2 ≥ 1 + 6/125`). -/
+lemma norm_one_sub_two_cpow_ge {s : ℂ} (hs : s.re ≤ (93 : ℝ) / 100) :
+    ‖(1 : ℂ) - (2 : ℂ) ^ (1 - s)‖ ≥ (6 : ℝ) / 125 := by
+  have hnorm2 : ‖(2 : ℂ) ^ (1 - s)‖ = (2 : ℝ) ^ (1 - s.re) := by
+    have hb : (2 : ℂ) = ((2 : ℝ) : ℂ) := by push_cast; ring
+    rw [hb, Complex.norm_cpow_eq_rpow_re_of_pos (by norm_num)]
+    simp
+  have hrt : (2 : ℝ) ^ (1 - s.re) - 1 ≤ ‖(1 : ℂ) - (2 : ℂ) ^ (1 - s)‖ := by
+    have h1 : ‖(2:ℂ)^(1-s)‖ ≤ ‖(2:ℂ)^(1-s) - 1‖ + ‖(1:ℂ)‖ := by
+      calc ‖(2:ℂ)^(1-s)‖ = ‖((2:ℂ)^(1-s) - 1) + 1‖ := by congr 1; ring
+        _ ≤ ‖(2:ℂ)^(1-s) - 1‖ + ‖(1:ℂ)‖ := norm_add_le _ _
+    have h2 : ‖(1:ℂ)‖ = 1 := by simp
+    have h3 : ‖(2:ℂ)^(1-s) - 1‖ = ‖(1:ℂ) - (2:ℂ)^(1-s)‖ := by
+      rw [← norm_neg]; congr 1; ring
+    rw [hnorm2] at h1
+    linarith
+  have hmono : (2:ℝ) ^ ((7 : ℝ) / 100) ≤ (2:ℝ) ^ (1 - s.re) :=
+    Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+  have hbig : (2:ℝ) ^ ((7 : ℝ) / 100) - 1 ≥ (6 : ℝ) / 125 := by
+    have hae : Real.log 2 * ((7 : ℝ) / 100) + 1 ≤
+        Real.exp (Real.log 2 * ((7 : ℝ) / 100)) := Real.add_one_le_exp _
+    have hrw : (2:ℝ) ^ ((7 : ℝ) / 100) =
+        Real.exp (Real.log 2 * ((7 : ℝ) / 100)) :=
+      Real.rpow_def_of_pos (by norm_num) _
+    have hlt : (0.6931471803 : ℝ) < Real.log 2 := Real.log_two_gt_d9
+    have hmul : (0.6931471803 : ℝ) * ((7 : ℝ) / 100) <
+        Real.log 2 * ((7 : ℝ) / 100) := mul_lt_mul_of_pos_right hlt (by norm_num)
+    have hnum : (0.6931471803 : ℝ) * ((7 : ℝ) / 100) ≥ (6 : ℝ) / 125 := by norm_num
+    linarith
+  linarith
+
+/-- D13 region 3 (thin band), eta-engine range `0 < Re s ≤ 93/100`, `|Im s| ≤ 6/100`:
+`‖ζ s‖ ≤ 40`. Route: eta engine `ζ = etaEuler s 3/(1−2^{1−s}) + remainder`,
+termwise `‖etaEuler s 3‖ ≤ 3/2` (shared core), denominator `≥ 6/125`,
+`‖Γ s‖ > 2/5` (D11), engine error `< 625/72`, termwise `≤ 125/4`.
+The `Re s ≤ 0` sliver of the thin band is handled separately (pole at s=1 via 1−s). -/
+lemma norm_zeta_le_thin_band {s : ℂ} (hσ0 : 0 < s.re) (hσ : s.re ≤ (93 : ℝ) / 100)
+    (ht : |s.im| ≤ (6 : ℝ) / 100) : ‖riemannZeta s‖ ≤ 40 := by
+  have hden6 : ‖(1 : ℂ) - (2 : ℂ) ^ (1 - s)‖ ≥ (6 : ℝ) / 125 :=
+    norm_one_sub_two_cpow_ge hσ
+  have hden : (1 : ℂ) - (2 : ℂ) ^ (1 - s) ≠ 0 := by
+    intro h; rw [h] at hden6; norm_num at hden6
+  have hG : ‖Complex.Gamma s‖ > (2 : ℝ) / 5 :=
+    OnlineZetaGammaWide.norm_Gamma_lower_band_wide hσ0 (by linarith) ht
+  have hK2 : ‖OnlineZetaEta6.etaEuler s 3‖ ≤ (3 : ℝ) / 2 :=
+    norm_etaEuler_le_K_div_two (by linarith) 3
+  have hengine : ‖riemannZeta s - OnlineZetaEta6.etaEuler s 3 / (1 - (2:ℂ)^(1-s))‖ ≤
+      (1/2:ℝ)^3 * (1/(s.re + 3) + Real.exp (-1)) /
+        (‖Complex.Gamma s‖ * ‖(1:ℂ) - (2:ℂ)^(1-s)‖) :=
+    OnlineZetaEta6.etaEuler_engine_bound s hσ0 (by linarith) 3 hden
+  have hterm : ‖OnlineZetaEta6.etaEuler s 3 / (1 - (2:ℂ)^(1-s))‖ ≤ (125 : ℝ) / 4 := by
+    rw [norm_div]
+    calc ‖OnlineZetaEta6.etaEuler s 3‖ / ‖(1:ℂ) - (2:ℂ)^(1-s)‖
+        ≤ ((3:ℝ)/2) / ((6:ℝ)/125) := by gcongr
+      _ = (125:ℝ)/4 := by norm_num
+  have heng : (1/2:ℝ)^3 * (1/(s.re + 3) + Real.exp (-1)) /
+      (‖Complex.Gamma s‖ * ‖(1:ℂ) - (2:ℂ)^(1-s)‖) < (625 : ℝ) / 72 := by
+    have hN : (1/2:ℝ)^3 * (1/(s.re + 3) + Real.exp (-1)) < (1:ℝ)/6 := by
+      have hinv : 1/(s.re + 3) < (1:ℝ)/3 :=
+        one_div_lt_one_div_of_lt (by norm_num) (by linarith)
+      have hexp1 : Real.exp (-1) < (1:ℝ) := Real.exp_lt_one_iff.mpr (by norm_num)
+      have hp3 : (1/2:ℝ)^3 = 1/8 := by norm_num
+      rw [hp3]; nlinarith
+    have hD : ‖Complex.Gamma s‖ * ‖(1:ℂ) - (2:ℂ)^(1-s)‖ > (12 : ℝ) / 625 := by
+      have hd0 : (0:ℝ) < ‖(1:ℂ) - (2:ℂ)^(1-s)‖ := by linarith
+      have h1 : (2/5:ℝ) * ‖(1:ℂ) - (2:ℂ)^(1-s)‖ <
+          ‖Complex.Gamma s‖ * ‖(1:ℂ) - (2:ℂ)^(1-s)‖ := mul_lt_mul_of_pos_right hG hd0
+      have h2 : (2/5:ℝ) * (6/125:ℝ) ≤ (2/5:ℝ) * ‖(1:ℂ) - (2:ℂ)^(1-s)‖ :=
+        mul_le_mul_of_nonneg_left hden6 (by norm_num)
+      have h3 : (2/5:ℝ) * (6/125:ℝ) = (12:ℝ)/625 := by norm_num
+      linarith
+    calc (1/2:ℝ)^3 * (1/(s.re + 3) + Real.exp (-1)) /
+        (‖Complex.Gamma s‖ * ‖(1:ℂ) - (2:ℂ)^(1-s)‖)
+        < ((1:ℝ)/6) / (‖Complex.Gamma s‖ * ‖(1:ℂ) - (2:ℂ)^(1-s)‖) := by gcongr
+      _ < ((1:ℝ)/6) / ((12:ℝ)/625) := by gcongr
+      _ = (625:ℝ)/72 := by norm_num
+  calc ‖riemannZeta s‖
+      ≤ ‖riemannZeta s - OnlineZetaEta6.etaEuler s 3 / (1 - (2:ℂ)^(1-s))‖
+        + ‖OnlineZetaEta6.etaEuler s 3 / (1 - (2:ℂ)^(1-s))‖ := by
+          have := norm_add_le (riemannZeta s - OnlineZetaEta6.etaEuler s 3 / (1 - (2:ℂ)^(1-s)))
+            (OnlineZetaEta6.etaEuler s 3 / (1 - (2:ℂ)^(1-s)))
+          have hEq : (riemannZeta s - OnlineZetaEta6.etaEuler s 3 / (1 - (2:ℂ)^(1-s)))
+            + OnlineZetaEta6.etaEuler s 3 / (1 - (2:ℂ)^(1-s)) = riemannZeta s := by ring
+          rw [hEq] at this; exact this
+    _ ≤ (625:ℝ)/72 + (125:ℝ)/4 :=
+        add_le_add (hengine.trans_lt heng).le hterm
+    _ ≤ 40 := by norm_num
 
 end OnlineZetaAnnulusBound
