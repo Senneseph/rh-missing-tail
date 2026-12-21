@@ -1348,9 +1348,29 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     doesn't bind `n` for a following `rw` (use `funext` + `rw`).  4/4 axiom
     probes clean; targeted + full build green.
 
+    **J1-D13 region-3 D(1,0.07) ratio bound DONE 2026-12-21**
+    (discovery 0556, unit 251, commit `625465b`): same module (now 663
+    lines) — `norm_sdiv_one_sub_two_cpow_le : s ≠ 1 → ‖s−1‖ ≤ 7/100 →
+    ‖(s−1)/(1−2^{1−s})‖ ≤ 1/(log 2 · (1 − (7/100) log 2))`, the s≈1 piece
+    of the thin band (region 3): the ratio factor of
+    `ffun = (s−1)·η/(1−2^{1−s})` where the eta engine's denominator
+    `1−2^{1−s}` vanishes linearly at `s = 1`.  Tightens the plan's
+    `≤ 1/(log 2 − 0.051)` (since `(7/100)(log 2)² ≤ 0.051`); ≈ 1.516 vs
+    1.554.  Route (Taylor-remainder, no Laurent expansion): `w = (1−s) log 2`,
+    `2^{1−s} = exp w` (`cpow_def_of_ne_zero` + `ofReal_log`);
+    `1−2^{1−s} = −(exp w − 1)`; reverse triangle + `‖exp w − 1 − w‖ ≤ ‖w‖²`
+    (`norm_exp_sub_one_sub_id_le`, `‖w‖ ≤ 1`) give `‖exp w − 1‖ ≥ ‖w‖(1−‖w‖)`;
+    `‖w‖ = ‖s−1‖ log 2 ≤ (7/100) log 2`; cancel `‖s−1‖ ≠ 0`.  Traps:
+    `Real.log_two_pos` absent (derive from `log_two_gt_d9`); `rw [hwid]`
+    mangles `exp w` (prove the `norm_sub_le` instance first, then `rw … at`);
+    module doesn't `open Complex` (qualify all `Complex.*`); signature binder
+    needs `(7 : ℝ) / 100` with spaces (whitespace linter).  Axiom probe clean;
+    targeted + full build green (17454 jobs).
+
     D13 remaining: (3) thin-band region-3 — the `Re s ≤ 0` sliver (pole at
     s = 1 via 1−s; sine-bound prerequisite DONE, pole cancellation still
-    open) and the `D(1, 0.1)` integral-rep part (ratio ≤ 1.554);
+    open) and the `D(1, 0.1)` integral-rep part (ratio bound DONE 0556; the
+    `‖η‖ ≤ ‖etaEuler s 50‖ + tiny` engine composition remains);
     (4) upper branch via J1-in/J1-out engine; plus the D13 LOWER bound.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
