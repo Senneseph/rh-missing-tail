@@ -1,0 +1,28 @@
+{
+ "id": "0553",
+ "ts": "2026-12-21T01:10:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 248,
+ "no_rh_claim": true,
+ "title": "J1-D13 shared core integrated: etaEuler termwise upper bound + K/2 corollary GREEN",
+ "facts": [
+  "Move the validated etaEuler upper-bound lemmas from scripts/rh/validated/etaEuler_upper_bound.lean (commit 6c350ce, not in the lake build) into the built module formal/RhAttack/OnlineZetaAnnulusBound.lean (now 406 lines) as the D13 SHARED CORE the plan calls for on the thin-band (region 3) eta-engine zeta bound.",
+  "norm_etaEuler_le (s : ℂ) (K : ℕ) : ‖etaEuler s K‖ ≤ ∑ k ∈ Finset.range K, ‖(1/2:ℂ)^(k+1)‖ * ‖deltaEta s k‖ — via norm_sum_le + norm_mul on etaEuler = ∑ k<K, (1/2)^(k+1)·deltaEta s k.",
+  "norm_half_pow (k) : ‖(1/2:ℂ)^(k+1)‖ = (1/2:ℝ)^(k+1) — norm_pow + simp (natural power, Monoid.npow, NOT cpow).",
+  "norm_deltaEta_le (s) (k) : ‖deltaEta s k‖ ≤ ∑ j ∈ Finset.range (k+1), ((k.choose j : ℕ):ℝ) * (1 / (((j+1):ℝ)^(s.re))) — norm_sum_le + norm_mul + Complex.norm_cpow_eq_rpow_re_of_pos on each summand of deltaEta = ∑ j≤k, (-1)^j·C(k,j)·(j+1)^{−s}.",
+  "norm_deltaEta_le_two_pow {s} (hs : 0 ≤ s.re) (k) : ‖deltaEta s k‖ ≤ (2:ℝ)^k — since (j+1)^{Re s} ≥ 1 for Re s ≥ 0 (Real.one_le_rpow), each 1/(j+1)^{Re s} ≤ 1 (div_le_one), and ∑ j≤k C(k,j) = 2^k (Nat.sum_range_choose after ← Nat.cast_sum).",
+  "norm_etaEuler_le_K_div_two {s} (hs : 0 ≤ s.re) (K) : ‖etaEuler s K‖ ≤ (K:ℝ)/2 — the headline shared-core corollary: termwise (1/2)^{k+1}·2^k = 1/2 (pow_succ' + mul_assoc + ← mul_pow + norm_num), sum of K copies of 1/2 = K/2. This is the ingredient that turns the eta-engine identity ζ = etaEuler/(1−2^{1−s}) + remainder into an explicit ‖ζ‖ bound on Re s ≥ 0.",
+  "Mathlib names resolved: norm_sum_le (SeminormedCommGroup.norm_sum_le), norm_mul, norm_pow, norm_div, Complex.norm_cpow_eq_rpow_re_of_pos, Real.one_le_rpow, div_le_one, mul_le_mul_of_nonneg_left, Nat.sum_range_choose, Nat.cast_sum, pow_succ', mul_pow, Finset.sum_le_sum, Finset.sum_const, Finset.card_range.",
+  "Traps hit+fixed: (a) positivity cannot prove 0 < (j+1:ℝ)^(s.re) for a REAL exponent, nor 1 ≤ (j+1:ℝ) (not a positivity goal) — derive 0 < _ from 1 ≤ _ via lt_of_lt_of_le zero_lt_one h1, and prove 1 ≤ (j+1:ℝ) via exact_mod_cast (by omega : 1 ≤ j+1); (b) gcongr on a product with a Nat.cast factor gets typeclass-stuck (IsOrderedRing ?m) — use mul_le_mul_of_nonneg_left with Nat.cast_nonneg instead; (c) Nat.sum_range_choose will not match under a ℝ cast — rewrite ← Nat.cast_sum first to pull the cast out, then push_cast; (d) the ring 'info' at OnlineZetaAnnulusBound.lean:227 is PRE-EXISTING D13b code (stash-verified at line 220 before the import shift), not introduced here.",
+  "Gates: targeted lake build RhAttack.OnlineZetaAnnulusBound 8715 jobs 0 errors; 5/5 axiom probes clean [propext, Classical.choice, Quot.sound]; D13a norm_zeta_le_of_one_le_re' and D13b norm_zeta_le_of_re_le re-probed clean; full lake build green (17454 jobs, exit 0, OnlineZetaAnnulusBound 0 warnings, only pre-existing docstring/linter baseline in P4/W2/A1/B3 modules)."
+ ],
+ "pins": {
+  "repo_head": "c705ec2cfdb107914cf7a150611ac530b5e7579f",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaAnnulusBound.lean"
+  ]
+ }
+}

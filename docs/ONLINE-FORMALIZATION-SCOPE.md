@@ -1293,10 +1293,32 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `143/10` in signature binders; no `‖cos‖ ≤ cosh` lemma in Mathlib
     (derive from the `Complex.cos` def); `Real.pi_gt_d3` absent (use
     `Real.pi_gt_three`).  5/5 axiom probes clean; full build green.
+    **J1-D13 shared core DONE 2026-12-21** (discovery 0553, unit 248, commit
+    `c705ec2`): integrated the validated etaEuler termwise upper bound from
+    `scripts/rh/validated/etaEuler_upper_bound.lean` into the built module
+    `OnlineZetaAnnulusBound.lean` (now 406 lines) — the D13 SHARED CORE the
+    plan calls for.  New in-module lemmas: `norm_etaEuler_le`
+    (`‖etaEuler s K‖ ≤ ∑ k<K ‖(1/2)^{k+1}‖·‖deltaEta s k‖` via `norm_sum_le`
+    + `norm_mul`), `norm_half_pow`, `norm_deltaEta_le` (termwise
+    `‖deltaEta s k‖ ≤ ∑ j≤k C(k,j)(j+1)^{−Re s}`), `norm_deltaEta_le_two_pow`
+    (`0 ≤ Re s → ‖deltaEta s k‖ ≤ 2^k` via `Real.one_le_rpow` +
+    `Nat.sum_range_choose`), and the headline `norm_etaEuler_le_K_div_two`
+    (`0 ≤ Re s → ‖etaEuler s K‖ ≤ K/2`).  This is the ingredient that turns
+    the eta-engine identity `ζ = etaEuler/(1−2^{1−s}) + remainder` into an
+    explicit `‖ζ‖` bound on `Re s ≥ 0` (thin-band region 3).  Traps fixed:
+    `positivity` can't prove `0 < (j+1)^{Re s}` for a real exponent nor
+    `1 ≤ (j+1:ℝ)` (use `lt_of_lt_of_le zero_lt_one h1` / `exact_mod_cast
+    (by omega)`); `gcongr` on a product with a `Nat.cast` factor gets
+    typeclass-stuck (use `mul_le_mul_of_nonneg_left`); `Nat.sum_range_choose`
+    needs `← Nat.cast_sum` first to pull the ℝ cast out.  5/5 axiom probes
+    clean; D13a/D13b re-probed clean; full build green (17454 jobs,
+    OnlineZetaAnnulusBound 0 warnings).
 
-    D13 remaining regions: (3) thin band |Im| ≤ 0.06 via eta-trick;
-    (4) upper branch via J1-in/J1-out engine; plus the D13 LOWER
-    bound (shared termwise ‖etaEuler s K‖ upper-bound lemma).
+    D13 remaining: (3) thin-band region-3 wiring — denominator bound
+    `‖1−2^{1−s}‖ ≥ 0.048` for Re s ≤ 0.93 + the eta engine + the now-integrated
+    `‖etaEuler s K‖ ≤ K/2` shared core + Γ lower bound (D11), for `0 < Re s`;
+    the `Re s ≤ 0` sliver needs pole handling (ζ near s = 1 via 1−s);
+    (4) upper branch via J1-in/J1-out engine; plus the D13 LOWER bound.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via
