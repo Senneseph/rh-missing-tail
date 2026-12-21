@@ -1329,9 +1329,28 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `one_div_lt_one_div_of_lt`); a `git stash`+build+pop cycle leaves a STALE
     olean that a later full build cache-hits — always re-run the targeted build
     after a stash test.  2/2 axiom probes clean; full build green.
+    **J1-D13 sliver prerequisite (complex sine bound) DONE 2026-12-21**
+    (discovery 0555, unit 250, commit `44fbb1e`): same module (now 582 lines)
+    — `norm_sin_le : ‖z‖ < 1 → ‖Complex.sin z‖ ≤ ‖z‖ / (1 − ‖z‖²)`, the
+    proportional complex sine bound Mathlib lacks at this pin
+    (`Trigonometric/Bounds.lean` is real-only).  Route: power series
+    `sin z = ∑' n, (-1)^n z^{2n+1}/(2n+1)!` (`Complex.hasSum_sin`) +
+    termwise norm `≤ ‖z‖^{2n+1}` (`norm_tsum_le_tsum_norm`, factorial ≥ 1)
+    + geometric sum `∑' ‖z‖^{2n+1} = ‖z‖/(1−‖z‖²)`
+    (`hasSum_geometric_of_abs_lt_one`, `HasSum.mul_left`).  Helpers:
+    `norm_sin_term`, `summable_majorant`, `summable_factorial_series`.
+    Prerequisite for the D13 region-3 `Re s ≤ 0` sliver, where the FE factor
+    `cos(π(1−s)/2) = sin(πs/2)` must vanish linearly against the pole of
+    `ζ(1−s)` at `s = 0`.  Traps: `Geometric` is a section not a namespace
+    (geometric lemmas at root); `!` factorial notation doesn't parse (use
+    `Nat.factorial`); `Summable.const_smul` gets typeclass-stuck (use
+    `Summable.of_norm_bounded` + `HasSum.mul_left`); `convert … with n`
+    doesn't bind `n` for a following `rw` (use `funext` + `rw`).  4/4 axiom
+    probes clean; targeted + full build green.
 
     D13 remaining: (3) thin-band region-3 — the `Re s ≤ 0` sliver (pole at
-    s = 1 via 1−s) and the `D(1, 0.1)` integral-rep part (ratio ≤ 1.554);
+    s = 1 via 1−s; sine-bound prerequisite DONE, pole cancellation still
+    open) and the `D(1, 0.1)` integral-rep part (ratio ≤ 1.554);
     (4) upper branch via J1-in/J1-out engine; plus the D13 LOWER bound.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:

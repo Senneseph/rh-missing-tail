@@ -1,0 +1,26 @@
+{
+ "id": "0555",
+ "ts": "2026-12-21T08:56:39Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 250,
+ "no_rh_claim": true,
+ "title": "J1-D13 sliver prerequisite: proportional complex sine bound norm_sin_le GREEN",
+ "facts": [
+  "Extend formal/RhAttack/OnlineZetaAnnulusBound.lean (now 582 lines) with the proportional complex sine bound norm_sin_le — a prerequisite for the D13 region-3 Re s <= 0 sliver (the pole-at-s=1 piece reached via the functional equation at 1-s).",
+  "norm_sin_le {z : C} (hz : ||z|| < 1) : ||Complex.sin z|| <= ||z|| / (1 - ||z||^2) — the proportional complex sine bound. Mathlib has NO complex sine norm bound at this pin (Analysis/SpecialFunctions/Trigonometric/Bounds.lean is real-only; Real.sinh / Real.tanh_le absent from the pack). The route avoids sinh/cosh entirely: power series + termwise norm + geometric comparison.",
+  "Proof route: (a) Complex.hasSum_sin z : HasSum (fun n => (-1)^n * z^(2n+1) / (2n+1)!) (Complex.sin z); (b) norm_tsum_le_tsum_norm gives ||sin z|| <= sum' ||(-1)^n z^{2n+1}/(2n+1)!||; (c) termwise norm_sin_term: ||(-1)^n z^{2n+1}/(2n+1)!|| = ||z||^{2n+1}/(2n+1)! (norm_div, Complex.norm_natCast, norm_mul, norm_pow, simp); (d) Summable.tsum_le_tsum comparison ||z||^{2n+1}/(2n+1)! <= ||z||^{2n+1} since (2n+1)! >= 1 (Nat.factorial_pos); (e) geometric sum sum' ||z||^{2n+1} = ||z|| * sum' (||z||^2)^n = ||z||/(1-||z||^2) via hasSum_geometric_of_abs_lt_one + HasSum.mul_left.",
+  "Helper lemmas added: norm_sin_term (termwise norm identity), summable_majorant (sum ||z||^{2n+1} summable via Summable.of_norm_bounded against summable_geometric_of_abs_lt_one), summable_factorial_series (factorial-denominator series summable by comparison to the majorant).",
+  "Mathlib names resolved: Complex.hasSum_sin (Analysis/SpecialFunctions/Trigonometric/Series.lean:77), norm_tsum_le_tsum_norm (Analysis/Normed/Group/InfiniteSum.lean:149), hasSum_geometric_of_abs_lt_one / summable_geometric_of_abs_lt_one / tsum_geometric_of_abs_lt_one (Analysis/SpecificLimits/Normed.lean ~355-396, at ROOT not in a Geometric namespace), Complex.norm_natCast, Summable.of_norm_bounded, Summable.tsum_le_tsum, HasSum.mul_left (InfiniteSum/Ring.lean:39), Nat.factorial_pos, Real.norm_of_nonneg, norm_div, norm_mul, norm_pow, div_eq_mul_inv, pow_add, pow_mul, abs_of_nonneg, sq_nonneg.",
+  "Traps hit+fixed: (a) `Geometric` is a SECTION not a namespace at this pin — the geometric-series lemmas live at ROOT (hasSum_geometric_of_abs_lt_one etc.), NOT Geometric.hasSum_geometric_of_abs_lt_one; (b) the `!` postfix factorial notation does NOT parse at this pin — write Nat.factorial (2*n+1) explicitly (repo style OnlineZetaAnnulusBound.lean:173-188); (c) Summable.const_smul (= ConstSMul.Summable.const_smul) gets a STUCK ContinuousConstSMul typeclass here — avoid it, use Summable.of_norm_bounded comparison + HasSum.mul_left for scaling a geometric series; (d) `convert hmul using 1 with n` does NOT bind `n` into a following `rw` line (unknown identifier `n`) — replace with an explicit funext function-equality `have hfun : (fun n => ...) = (fun n => ...)` then `rw [hfun]`; (e) kl-lookup reports NOT IN PACK for Summable.tsum_le_tsum / Summable.congr / Summable.norm / general tsum_mul_left, yet Summable.tsum_le_tsum compiles (repo precedent OnlineZetaAnnulusBound.lean:158) — kl-lookup is unreliable for dot-lemma names; verify against Mathlib source + #check.",
+  "Gates: targeted lake build RhAttack.OnlineZetaAnnulusBound 0 errors / 0 new warnings (the lone 228:56 `ring` info is pre-existing, not in this diff; the 544 >100-char style warning was fixed by breaking the hsumnorm type across lines); 4/4 axiom probes clean [propext, Classical.choice, Quot.sound] for norm_sin_le / norm_sin_term / summable_majorant / summable_factorial_series; full lake build green (17454 jobs, exit 0, only pre-existing baseline warnings). OnlineZetaAnnulusBound is a LEAF (no importers), so the change is fully isolated."
+ ],
+ "pins": {
+  "repo_head": "44fbb1ec80ba50e9b2be89247216075cf89bf5e8",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaAnnulusBound.lean"
+  ]
+ }
+}
