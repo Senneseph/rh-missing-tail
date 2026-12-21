@@ -1313,11 +1313,25 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     needs `← Nat.cast_sum` first to pull the ℝ cast out.  5/5 axiom probes
     clean; D13a/D13b re-probed clean; full build green (17454 jobs,
     OnlineZetaAnnulusBound 0 warnings).
+    **J1-D13 region 3 (eta-engine range) DONE 2026-12-21** (discovery 0554,
+    unit 249, commit `2ab1b2b`): same module (now 496 lines) —
+    `norm_one_sub_two_cpow_ge : s.re ≤ 93/100 → ‖1 − 2^{1−s}‖ ≥ 6/125`
+    (denominator bound: reverse triangle + `2^{7/100} ≥ 1 + (7/100)log 2 ≥
+    1 + 6/125` via `Real.add_one_le_exp` + `Real.log_two_gt_d9`) and
+    `norm_zeta_le_thin_band : 0 < s.re ≤ 93/100 → |Im s| ≤ 6/100 →
+    ‖riemannZeta s‖ ≤ 40` — the eta-engine range of the thin band (region 3).
+    Route: `etaEuler_engine_bound` (K=3) + termwise shared core `‖etaEuler s
+    3‖ ≤ 3/2` + denominator `≥ 6/125` + `‖Γ s‖ > 2/5` (D11); engine error
+    `< 625/72`, termwise `≤ 125/4`, sum `< 2875/72 ≤ 40`.  New import
+    `OnlineZetaGammaWide`.  Traps: `etaEuler_engine_bound` takes `s` as an
+    explicit section variable; `Real.rpow_def_of_pos` needs the exponent as an
+    explicit arg (log-first order); `div_lt_div_iff` absent (use
+    `one_div_lt_one_div_of_lt`); a `git stash`+build+pop cycle leaves a STALE
+    olean that a later full build cache-hits — always re-run the targeted build
+    after a stash test.  2/2 axiom probes clean; full build green.
 
-    D13 remaining: (3) thin-band region-3 wiring — denominator bound
-    `‖1−2^{1−s}‖ ≥ 0.048` for Re s ≤ 0.93 + the eta engine + the now-integrated
-    `‖etaEuler s K‖ ≤ K/2` shared core + Γ lower bound (D11), for `0 < Re s`;
-    the `Re s ≤ 0` sliver needs pole handling (ζ near s = 1 via 1−s);
+    D13 remaining: (3) thin-band region-3 — the `Re s ≤ 0` sliver (pole at
+    s = 1 via 1−s) and the `D(1, 0.1)` integral-rep part (ratio ≤ 1.554);
     (4) upper branch via J1-in/J1-out engine; plus the D13 LOWER bound.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
