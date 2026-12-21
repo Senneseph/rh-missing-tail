@@ -579,4 +579,84 @@ lemma norm_sin_le (z : ℂ) (hz : ‖z‖ < 1) :
         (summable_factorial_series z hz) (summable_majorant z hz)
     _ = ‖z‖ / (1 - ‖z‖ ^ 2) := htsum
 
+/-- D(1, 0.07) ratio bound — J3-D13 region 3, item (v) of the scope plan.
+
+`ffun = (s−1)·η/(1−2^{1−s})` and `1−e^{−w} = w·∫₀¹ e^{−wt} dt` give the
+ratio estimate
+`‖(s−1)/(1−2^{1−s})‖ ≤ 1/(log 2 · (1 − (7/100) log 2))` on the disk
+`D(1, 0.07)` (the s≈1 piece of the thin band, where the eta engine's
+denominator `1−2^{1−s}` vanishes linearly at `s = 1`).  This implies the
+plan's coarser `≤ 1/(log 2 − 0.051)` because `(7/100)(log 2)² ≤ 0.051`.
+
+Proof (Taylor-remainder route, no Laurent expansion): put `w = (1−s) log 2`,
+so `2^{1−s} = exp w` (`cpow_def_of_ne_zero` + `ofReal_log`).  Then
+`1−2^{1−s} = −(exp w − 1)`, and the reverse triangle inequality with the
+Mathlib Taylor remainder `‖exp w − 1 − w‖ ≤ ‖w‖²` (`norm_exp_sub_one_sub_id_le`,
+valid for `‖w‖ ≤ 1`) yields `‖exp w − 1‖ ≥ ‖w‖ − ‖w‖² = ‖w‖(1−‖w‖)`.  Since
+`‖w‖ = ‖s−1‖ log 2 ≤ (7/100) log 2`, dividing `‖s−1‖` through and cancelling
+`‖s−1‖ ≠ 0` gives the bound.  NO RH CLAIM: a pure local analytic estimate. -/
+lemma norm_sdiv_one_sub_two_cpow_le {s : ℂ} (hs1 : s ≠ 1) (hd : ‖s - 1‖ ≤ (7 : ℝ) / 100) :
+    ‖(s - 1) / (1 - (2:ℂ)^(1 - s))‖
+      ≤ 1 / (Real.log 2 * (1 - (7/100) * Real.log 2)) := by
+  have hlog2pos : (0:ℝ) < Real.log 2 := by linarith [Real.log_two_gt_d9]
+  -- w = (1-s) log 2
+  set w := (1 - s) * (Real.log 2 : ℂ) with hw
+  have hlog2 : Complex.log (2:ℂ) = (Real.log 2 : ℂ) := by
+    have h2 : (2:ℂ) = ((2:ℝ):ℂ) := by norm_num
+    rw [h2, ← Complex.ofReal_log (by norm_num : (0:ℝ) ≤ 2)]
+  have hcpow : (2:ℂ)^(1 - s) = Complex.exp w := by
+    rw [Complex.cpow_def_of_ne_zero (by norm_num : (2:ℂ) ≠ 0)]
+    congr 1
+    rw [hw, hlog2]
+    ring
+  have hnorm_w : ‖w‖ = ‖s - 1‖ * Real.log 2 := by
+    rw [hw, norm_mul, Complex.norm_real, Real.norm_of_nonneg hlog2pos.le,
+      norm_sub_rev]
+  have hw_norm_le : ‖w‖ ≤ (7/100) * Real.log 2 := by
+    rw [hnorm_w]; gcongr
+  have hw_norm_le_one : ‖w‖ ≤ 1 := by
+    have : Real.log 2 < 1 := by linarith [Real.log_two_lt_d9]
+    nlinarith
+  -- Taylor remainder: ‖exp w - 1 - w‖ ≤ ‖w‖²
+  have hremainder : ‖Complex.exp w - 1 - w‖ ≤ ‖w‖^2 :=
+    Complex.norm_exp_sub_one_sub_id_le hw_norm_le_one
+  -- reverse triangle: ‖exp w - 1‖ ≥ ‖w‖ - ‖w‖²
+  have hlower : ‖Complex.exp w - 1‖ ≥ ‖w‖ - ‖w‖^2 := by
+    have h1 : ‖w‖ ≤ ‖Complex.exp w - 1‖ + ‖Complex.exp w - 1 - w‖ := by
+      have h := norm_sub_le (Complex.exp w - 1) (Complex.exp w - 1 - w)
+      have hwid : (Complex.exp w - 1) - (Complex.exp w - 1 - w) = w := by ring
+      rw [hwid] at h
+      exact h
+    nlinarith
+  have hpos : (0:ℝ) < 1 - (7/100) * Real.log 2 := by
+    have : Real.log 2 < 1 := by linarith [Real.log_two_lt_d9]
+    nlinarith
+  have hsn : ‖s - 1‖ ≠ 0 := by
+    intro h; apply hs1; rw [← sub_eq_zero]; exact norm_eq_zero.mp h
+  have hWpos : (0:ℝ) < ‖w‖ := by
+    rw [hnorm_w]
+    apply mul_pos
+    · exact lt_of_le_of_ne (norm_nonneg _) (Ne.symm hsn)
+    · exact hlog2pos
+  -- ‖w‖ - ‖w‖² = ‖w‖(1 - ‖w‖) ≥ ‖w‖(1 - (7/100) log 2)
+  have hlower2 : ‖Complex.exp w - 1‖ ≥ ‖w‖ * (1 - (7/100) * Real.log 2) := by
+    have h3 : ‖w‖ - ‖w‖^2 = ‖w‖ * (1 - ‖w‖) := by ring
+    calc ‖Complex.exp w - 1‖ ≥ ‖w‖ - ‖w‖^2 := hlower
+      _ = ‖w‖ * (1 - ‖w‖) := h3
+      _ ≥ ‖w‖ * (1 - (7/100) * Real.log 2) := by
+        apply mul_le_mul_of_nonneg_left _ (norm_nonneg w)
+        linarith
+  calc ‖(s - 1) / (1 - (2:ℂ)^(1 - s))‖
+      = ‖s - 1‖ / ‖1 - (2:ℂ)^(1 - s)‖ := by rw [norm_div]
+    _ = ‖s - 1‖ / ‖Complex.exp w - 1‖ := by
+        have hde : (1:ℂ) - (2:ℂ)^(1 - s) = -(Complex.exp w - 1) := by
+          rw [hcpow]; ring
+        rw [hde, norm_neg]
+    _ ≤ ‖s - 1‖ / (‖w‖ * (1 - (7/100) * Real.log 2)) := by
+        apply div_le_div_of_nonneg_left (norm_nonneg _) (mul_pos hWpos hpos) hlower2
+    _ = ‖s - 1‖ / (‖s - 1‖ * Real.log 2 * (1 - (7/100) * Real.log 2)) := by
+        rw [hnorm_w]
+    _ = 1 / (Real.log 2 * (1 - (7/100) * Real.log 2)) := by
+        field_simp [hsn, hlog2pos.ne', hpos.ne']
+
 end OnlineZetaAnnulusBound
