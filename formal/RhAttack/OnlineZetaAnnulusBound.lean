@@ -1,6 +1,7 @@
 import Mathlib
 import RhAttack.OnlineZetaGammaBound
 import RhAttack.OnlineZetaGammaUpperBand
+import RhAttack.OnlineZetaEta6
 
 /-
 OnlineZetaAnnulusBound.lean — J1-D13a: the Dirichlet-region bound on `ζ`
@@ -19,9 +20,15 @@ step is the mean-value-theorem telescoping bound
 `x^{−107/100}`), summing to `1 + 100/7 = 107/7 ≤ 16`.
 
 NO RH CLAIM: a pure Dirichlet-series norm estimate.
+
+Also hosts the D13 SHARED CORE (validated in
+`scripts/rh/validated/etaEuler_upper_bound.lean`, integrated here): the
+termwise upper bound `‖etaEuler s K‖ ≤ ∑ k < K, ‖(1/2)^{k+1}‖·‖deltaEta s k‖`
+and its corollary `‖etaEuler s K‖ ≤ K/2` for `Re s ≥ 0` — the ingredient
+for the thin-band (region 3) `‖ζ‖` bound via the eta engine.
 -/
 
-open Real Topology Filter
+open Real Topology Filter OnlineZetaEta6
 
 noncomputable section
 
@@ -320,5 +327,80 @@ theorem norm_zeta_le_of_re_le {s : ℂ} (hσ : s.re ≤ -(7 : ℝ) / 100)
     _ ≤ 2 * 1 * 5040 * ((2.7182818286:ℝ)^22 * (867/500)) * 16 := by
         gcongr
     _ = 2 * 5040 * 16 * ((2.7182818286:ℝ)^22 * (867/500)) := by ring
+
+lemma norm_half_pow (k : ℕ) : ‖(1/2:ℂ)^(k+1)‖ = (1/2:ℝ)^(k+1) := by
+  rw [norm_pow]
+  congr 1
+  simp
+
+lemma norm_deltaEta_le (s : ℂ) (k : ℕ) :
+    ‖deltaEta s k‖ ≤ ∑ j ∈ Finset.range (k+1),
+      ((k.choose j : ℕ) : ℝ) * (1 / (((j+1):ℝ)^(s.re))) := by
+  dsimp only [deltaEta]
+  calc ‖∑ j ∈ Finset.range (k+1), (-1:ℂ)^j * ((k.choose j : ℕ):ℂ) * (1 / (((j+1):ℝ):ℂ)^s)‖
+      ≤ ∑ j ∈ Finset.range (k+1), ‖(-1:ℂ)^j * ((k.choose j : ℕ):ℂ) * (1 / (((j+1):ℝ):ℂ)^s)‖ :=
+        norm_sum_le _ _
+    _ = ∑ j ∈ Finset.range (k+1), ((k.choose j : ℕ):ℝ) * (1 / (((j+1):ℝ)^(s.re))) := by
+        congr 1; ext j
+        have h1 : ‖(-1:ℂ)^j * ((k.choose j : ℕ):ℂ) * (1 / (((j+1):ℝ):ℂ)^s)‖
+            = ‖(-1:ℂ)^j‖ * ‖((k.choose j : ℕ):ℂ)‖ * ‖(1 / (((j+1):ℝ):ℂ)^s)‖ := by
+          simp [norm_mul]
+        rw [h1]
+        have h2 : ‖(-1:ℂ)^j‖ = 1 := by simp
+        have h3 : ‖((k.choose j : ℕ):ℂ)‖ = ((k.choose j : ℕ):ℝ) := by simp
+        have h4 : ‖(1 / (((j+1):ℝ):ℂ)^s)‖ = 1 / (((j+1):ℝ)^(s.re)) := by
+          rw [norm_div, Complex.norm_cpow_eq_rpow_re_of_pos (by positivity), norm_one]
+        rw [h2, h3, h4]
+        ring
+
+/-- `‖deltaEta s k‖ ≤ 2^k` for `Re s ≥ 0`. -/
+lemma norm_deltaEta_le_two_pow {s : ℂ} (hs : 0 ≤ s.re) (k : ℕ) :
+    ‖deltaEta s k‖ ≤ (2:ℝ)^k := by
+  have h := norm_deltaEta_le s k
+  have h2 : ∑ j ∈ Finset.range (k+1), ((k.choose j : ℕ) : ℝ) * (1 / (((j+1):ℝ)^(s.re)))
+      ≤ (2:ℝ)^k := by
+    have hle : ∑ j ∈ Finset.range (k+1), ((k.choose j : ℕ) : ℝ) * (1 / (((j+1):ℝ)^(s.re)))
+        ≤ ∑ j ∈ Finset.range (k+1), ((k.choose j : ℕ) : ℝ) * 1 := by
+      refine Finset.sum_le_sum (fun j _ => ?_)
+      refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
+      have h1 : (1:ℝ) ≤ ((j+1:ℝ)^(s.re)) :=
+        Real.one_le_rpow (by exact_mod_cast (by omega : 1 ≤ j + 1)) hs
+      have h0 : (0:ℝ) < ((j+1:ℝ)^(s.re)) := lt_of_lt_of_le zero_lt_one h1
+      exact (div_le_one h0).mpr h1
+    have h3 : ∑ j ∈ Finset.range (k+1), ((k.choose j : ℕ) : ℝ) * 1 = (2:ℝ)^k := by
+      simp only [mul_one, ← Nat.cast_sum, Nat.sum_range_choose]
+      push_cast
+      ring
+    linarith
+  linarith
+
+lemma norm_etaEuler_le (s : ℂ) (K : ℕ) :
+    ‖etaEuler s K‖ ≤ ∑ k ∈ Finset.range K, ‖(1/2:ℂ)^(k+1)‖ * ‖deltaEta s k‖ := by
+  dsimp only [etaEuler]
+  calc ‖∑ k ∈ Finset.range K, (1/2:ℂ)^(k+1) * deltaEta s k‖
+      ≤ ∑ k ∈ Finset.range K, ‖(1/2:ℂ)^(k+1) * deltaEta s k‖ := norm_sum_le _ _
+    _ = ∑ k ∈ Finset.range K, ‖(1/2:ℂ)^(k+1)‖ * ‖deltaEta s k‖ := by
+        congr 1; ext k; exact norm_mul _ _
+
+/-- Main: `‖etaEuler s K‖ ≤ K/2` for `Re s ≥ 0`. -/
+lemma norm_etaEuler_le_K_div_two {s : ℂ} (hs : 0 ≤ s.re) (K : ℕ) :
+    ‖etaEuler s K‖ ≤ (K:ℝ) / 2 := by
+  have h1 : ‖etaEuler s K‖ ≤ ∑ k ∈ Finset.range K, (1/2:ℝ)^(k+1) * ‖deltaEta s k‖ := by
+    calc ‖etaEuler s K‖
+        ≤ ∑ k ∈ Finset.range K, ‖(1/2:ℂ)^(k+1)‖ * ‖deltaEta s k‖ := norm_etaEuler_le s K
+      _ = ∑ k ∈ Finset.range K, (1/2:ℝ)^(k+1) * ‖deltaEta s k‖ := by
+          congr 1; ext k; rw [norm_half_pow]
+  have h2 : ∑ k ∈ Finset.range K, (1/2:ℝ)^(k+1) * ‖deltaEta s k‖
+      ≤ ∑ k ∈ Finset.range K, (1/2:ℝ)^(k+1) * (2:ℝ)^k := by
+    refine Finset.sum_le_sum (fun k _ => ?_)
+    refine mul_le_mul_of_nonneg_left (norm_deltaEta_le_two_pow hs k) ?_
+    exact pow_nonneg (by norm_num) _
+  have h3 : ∑ k ∈ Finset.range K, (1/2:ℝ)^(k+1) * (2:ℝ)^k = ∑ k ∈ Finset.range K, (1/2:ℝ) := by
+    congr 1; ext k
+    rw [pow_succ', mul_assoc, ← mul_pow]
+    norm_num
+  have h4 : ∑ k ∈ Finset.range K, (1/2:ℝ) = (K:ℝ) * (1/2) := by
+    simp [Finset.sum_const, Finset.card_range]
+  linarith
 
 end OnlineZetaAnnulusBound
