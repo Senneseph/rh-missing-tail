@@ -1,4 +1,6 @@
 import Mathlib
+import RhAttack.OnlineZetaGammaBound
+import RhAttack.OnlineZetaGammaUpperBand
 
 /-
 OnlineZetaAnnulusBound.lean — J1-D13a: the Dirichlet-region bound on `ζ`
@@ -150,5 +152,173 @@ theorem norm_zeta_le_of_one_le_re' {s : ℂ} (hs : (107 : ℝ) / 100 ≤ s.re) :
             (by norm_cast; omega : (1:ℝ) ≤ (n + 1 : ℝ)) (by linarith))
           hsums (summable_succ_rpow ((107:ℝ)/100) (by norm_num))
     _ ≤ 16 := tsum_succ_rpow_le
+
+/-- Real-Gamma bound on `[107/100, 77/10]`: `Real.Gamma y ≤ 5040 = 7!`. -/
+lemma realGamma_le_on {y : ℝ} (hy1 : (107 : ℝ) / 100 ≤ y) (hy2 : y ≤ (77 : ℝ) / 10) :
+    Real.Gamma y ≤ 5040 := by
+  by_cases hy2' : (2:ℝ) ≤ y
+  · have hmono := Real.Gamma_strictMonoOn_Ici.monotoneOn
+    have hmem1 : y ∈ Set.Ici (2:ℝ) := Set.mem_Ici.mpr hy2'
+    have hmem2 : (8:ℝ) ∈ Set.Ici (2:ℝ) := Set.mem_Ici.mpr (by norm_num)
+    have hle : Real.Gamma y ≤ Real.Gamma (8:ℝ) := hmono hmem1 hmem2 (by linarith)
+    have h8 : Real.Gamma (8:ℝ) = 5040 := by
+      have h : Real.Gamma ((7:ℝ) + 1) = (Nat.factorial 7 : ℝ) := by
+        exact_mod_cast Real.Gamma_nat_eq_factorial 7
+      have h71 : (8:ℝ) = (7:ℝ) + 1 := by norm_num
+      rw [h71, h]; norm_num [Nat.factorial]
+    linarith
+  · rw [not_le] at hy2'
+    have hrec : Real.Gamma (y + 1) = y * Real.Gamma y := Real.Gamma_add_one (by linarith)
+    have hmono := Real.Gamma_strictMonoOn_Ici.monotoneOn
+    have hmem1 : (y + 1) ∈ Set.Ici (2:ℝ) := Set.mem_Ici.mpr (by linarith)
+    have hmem2 : (3:ℝ) ∈ Set.Ici (2:ℝ) := Set.mem_Ici.mpr (by norm_num)
+    have hle : Real.Gamma (y + 1) ≤ Real.Gamma (3:ℝ) := hmono hmem1 hmem2 (by linarith)
+    have h3 : Real.Gamma (3:ℝ) = 2 := by
+      have h : Real.Gamma ((2:ℝ) + 1) = (Nat.factorial 2 : ℝ) := by
+        exact_mod_cast Real.Gamma_nat_eq_factorial 2
+      have h21 : (3:ℝ) = (2:ℝ) + 1 := by norm_num
+      rw [h21, h]; norm_num [Nat.factorial]
+    have hpos : (0:ℝ) < y := by linarith
+    have hgy : Real.Gamma y = Real.Gamma (y + 1) / y := by
+      rw [eq_div_iff hpos.ne', mul_comm]; exact hrec.symm
+    have hle2 : Real.Gamma (y + 1) ≤ 2 := hle.trans h3.le
+    rw [hgy]
+    calc Real.Gamma (y + 1) / y ≤ 2 / y := div_le_div_of_nonneg_right hle2 hpos.le
+      _ ≤ 2 / 1 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith)
+      _ = 2 := by norm_num
+      _ ≤ 5040 := by norm_num
+
+/-- Power-trick bound: `exp(45/2) ≤ 2.7182818286^22 · (867/500)`. -/
+lemma exp_forty_fifths : Real.exp (45/2) ≤ (2.7182818286:ℝ)^22 * (867/500) := by
+  have hsplit : Real.exp (45/2) = Real.exp (22:ℝ) * Real.exp (1/2) := by
+    rw [show (45/2:ℝ) = (22:ℝ) + 1/2 by norm_num, Real.exp_add]
+  have h22 : Real.exp (22:ℝ) = Real.exp 1 ^ 22 := by
+    rw [show (22:ℝ) = (22:ℕ) * (1:ℝ) by norm_num, Real.exp_nat_mul]
+  have hpow : Real.exp 1 ^ 22 ≤ (2.7182818286:ℝ)^22 :=
+    pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_d9.le 22
+  have hhalf : Real.exp (1/2) ≤ 867/500 :=
+    (Real.exp_le_exp.mpr (by norm_num : (1/2:ℝ) ≤ 11/20)).trans
+      OnlineZetaGammaUpperBand.exp_eleven_twentieths.le
+  rw [hsplit, h22]
+  exact mul_le_mul hpow hhalf (Real.exp_pos _).le (by positivity)
+
+/-- Cos prefactor bound on the annulus: `‖cos(π(1−s)/2)‖ ≤ 2.7182818286^22·(867/500)`
+for `|Im s| ≤ 143/10`. -/
+lemma norm_cos_pi_one_sub_div_two_le {s : ℂ} (hIM : |s.im| ≤ 143 / 10) :
+    ‖Complex.cos ((π : ℂ) * (1 - s) / 2)‖ ≤ (2.7182818286 : ℝ) ^ 22 * (867 / 500) := by
+  have hzim : (((π : ℂ) * (1 - s) / 2).im) = -(π * s.im / 2) := by
+    have h1 : ((π : ℂ) * (1 - s) / 2) = ((π / 2 : ℝ) : ℂ) * (1 - s) := by
+      push_cast; ring
+    rw [h1, Complex.mul_im, Complex.ofReal_im, Complex.ofReal_re, Complex.sub_im,
+      Complex.one_im]
+    ring
+  have hadd : ‖Complex.exp (((π:ℂ)*(1-s)/2) * Complex.I)
+      + Complex.exp (-((π:ℂ)*(1-s)/2) * Complex.I)‖
+      ≤ ‖Complex.exp (((π:ℂ)*(1-s)/2) * Complex.I)‖
+        + ‖Complex.exp (-((π:ℂ)*(1-s)/2) * Complex.I)‖ := norm_add_le _ _
+  have h2 : ‖Complex.exp (((π:ℂ)*(1-s)/2) * Complex.I)‖ = Real.exp (π * s.im / 2) := by
+    rw [OnlineZetaGammaUpperBand.norm_exp_mul_I, hzim]; ring
+  have h3 : ‖Complex.exp (-((π:ℂ)*(1-s)/2) * Complex.I)‖
+      = Real.exp (-(π * s.im / 2)) := by
+    rw [OnlineZetaGammaUpperBand.norm_exp_mul_I]; simp [hzim]
+  have hcos : ‖Complex.cos ((π : ℂ) * (1 - s) / 2)‖
+      ≤ (Real.exp (π * s.im / 2) + Real.exp (-(π * s.im / 2))) / 2 := by
+    calc ‖Complex.cos ((π : ℂ) * (1 - s) / 2)‖
+        = ‖(Complex.exp (((π:ℂ)*(1-s)/2) * Complex.I)
+            + Complex.exp (-((π:ℂ)*(1-s)/2) * Complex.I)) / 2‖ := by rw [Complex.cos]
+      _ = ‖Complex.exp (((π:ℂ)*(1-s)/2) * Complex.I)
+            + Complex.exp (-((π:ℂ)*(1-s)/2) * Complex.I)‖ / 2 := by
+          rw [norm_div, show ‖(2:ℂ)‖ = 2 by norm_num]
+      _ ≤ (‖Complex.exp (((π:ℂ)*(1-s)/2) * Complex.I)‖
+            + ‖Complex.exp (-((π:ℂ)*(1-s)/2) * Complex.I)‖) / 2 := by
+          apply div_le_div_of_nonneg_right hadd; norm_num
+      _ = (Real.exp (π * s.im / 2) + Real.exp (-(π * s.im / 2))) / 2 := by rw [h2, h3]
+  have hpi45 : π * |s.im| ≤ 45 := by
+    have h1 : π * |s.im| ≤ π * (143/10) :=
+      mul_le_mul_of_nonneg_left hIM Real.pi_pos.le
+    have h2 : π * (143/10) ≤ 45 := by
+      nlinarith [Real.pi_lt_d4]
+    linarith
+  have he1 : Real.exp (π * s.im / 2) ≤ Real.exp (45/2) := by
+    apply Real.exp_le_exp.mpr
+    calc π * s.im / 2 = (π/2) * s.im := by ring
+      _ ≤ (π/2) * |s.im| :=
+        mul_le_mul_of_nonneg_left (le_abs_self s.im) (by linarith [Real.pi_pos])
+      _ = π * |s.im| / 2 := by ring
+      _ ≤ 45 / 2 := by linarith
+  have he2 : Real.exp (-(π * s.im / 2)) ≤ Real.exp (45/2) := by
+    apply Real.exp_le_exp.mpr
+    calc -(π * s.im / 2) = (π/2) * (-s.im) := by ring
+      _ ≤ (π/2) * |s.im| :=
+        mul_le_mul_of_nonneg_left (neg_le_abs s.im) (by linarith [Real.pi_pos])
+      _ = π * |s.im| / 2 := by ring
+      _ ≤ 45 / 2 := by linarith
+  calc ‖Complex.cos ((π : ℂ) * (1 - s) / 2)‖
+      ≤ (Real.exp (π * s.im / 2) + Real.exp (-(π * s.im / 2))) / 2 := hcos
+    _ ≤ (Real.exp (45/2) + Real.exp (45/2)) / 2 := by gcongr
+    _ = Real.exp (45/2) := by ring
+    _ ≤ (2.7182818286 : ℝ) ^ 22 * (867 / 500) := exp_forty_fifths
+
+/-- **FE-region bound**: `‖ζ s‖ ≤ 2·5040·16·(2.7182818286^22·(867/500))` for
+`Re s ≤ −7/100`, `−67/10 ≤ Re s`, `|Im s| ≤ 143/10` (the annulus constraints).
+Via `ζ s = 2(2π)^{s−1}Γ(1−s)cos(π(1−s)/2)ζ(1−s)` (functional equation at `1−s`),
+bounding each factor: `ζ(1−s) ≤ 16` (Dirichlet, D13a), `‖2(2π)^{s−1}‖ ≤ 2`,
+`‖Γ(1−s)‖ ≤ 5040`, `‖cos(π(1−s)/2)‖ ≤ 2.7182818286^22·(867/500)`. -/
+theorem norm_zeta_le_of_re_le {s : ℂ} (hσ : s.re ≤ -(7 : ℝ) / 100)
+    (hσ' : -(67 : ℝ) / 10 ≤ s.re) (hIM : |s.im| ≤ 143 / 10) :
+    ‖riemannZeta s‖ ≤ 2 * 5040 * 16 * ((2.7182818286:ℝ)^22 * (867/500)) := by
+  have hnn : ∀ n : ℕ, (1 - s) ≠ -(n : ℂ) := by
+    intro n hn
+    have hre := congr_arg (·.re) hn
+    have h1 : (1 - s : ℂ).re = 1 - s.re := by simp
+    have h2 : (-(n : ℂ)).re = -(n : ℝ) := by simp
+    rw [h1, h2] at hre
+    linarith
+  have hsne1 : (1 : ℂ) - s ≠ 1 := by
+    intro h
+    have hre : (1 - s : ℂ).re = (1 : ℂ).re := congr_arg (·.re) h
+    have h1 : (1 - s : ℂ).re = 1 - s.re := by simp
+    have h2 : (1 : ℂ).re = 1 := by simp
+    rw [h1, h2] at hre
+    linarith
+  have hFE := riemannZeta_one_sub hnn hsne1
+  have hrw : (1 : ℂ) - (1 - s) = s := by ring
+  rw [hrw] at hFE
+  have hb1 : ‖(2:ℂ)‖ ≤ 2 := by norm_num
+  have hb2 : ‖(2 * (π : ℂ)) ^ (-(1 - s))‖ ≤ 1 := by
+    have hbase : (2 * (π : ℂ)) = (((2 * π : ℝ)) : ℂ) := by push_cast; ring
+    rw [hbase, Complex.norm_cpow_eq_rpow_re_of_pos (by positivity : (0:ℝ) < 2 * π)]
+    have hre : (-(1 - s) : ℂ).re = s.re - 1 := by simp
+    rw [hre]
+    calc (2 * π) ^ (s.re - 1) ≤ (2 * π) ^ (0:ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le (by linarith [Real.pi_gt_three]) (by linarith)
+      _ = 1 := Real.rpow_zero _
+  have hb3 : ‖Complex.Gamma (1 - s)‖ ≤ 5040 := by
+    have hre : (1 - s : ℂ).re = 1 - s.re := by simp
+    have hpos : (0:ℝ) < (1 - s).re := by rw [hre]; linarith
+    have h1 : ‖Complex.Gamma (1 - s)‖ ≤ Real.Gamma (1 - s).re :=
+      OnlineZetaGammaBound.cGammaLeRealGammaRe hpos
+    have h2 : Real.Gamma (1 - s).re ≤ 5040 := by
+      rw [hre]
+      apply realGamma_le_on
+      · linarith
+      · linarith
+    linarith
+  have hb4 : ‖Complex.cos (π * (1 - s) / 2)‖ ≤ (2.7182818286:ℝ)^22 * (867/500) :=
+    norm_cos_pi_one_sub_div_two_le hIM
+  have hb5 : ‖riemannZeta (1 - s)‖ ≤ 16 := by
+    apply norm_zeta_le_of_one_le_re'
+    have hre : (1 - s : ℂ).re = 1 - s.re := by simp
+    rw [hre]
+    linarith
+  calc ‖riemannZeta s‖
+      = ‖(2:ℂ) * (2*π:ℂ)^(-(1-s)) * Complex.Gamma (1-s) * Complex.cos (π*(1-s)/2)
+          * riemannZeta (1-s)‖ := by rw [hFE]
+    _ = ‖(2:ℂ)‖ * ‖(2*π:ℂ)^(-(1-s))‖ * ‖Complex.Gamma (1-s)‖
+          * ‖Complex.cos (π*(1-s)/2)‖ * ‖riemannZeta (1-s)‖ := by
+        simp [norm_mul]
+    _ ≤ 2 * 1 * 5040 * ((2.7182818286:ℝ)^22 * (867/500)) * 16 := by
+        gcongr
+    _ = 2 * 5040 * 16 * ((2.7182818286:ℝ)^22 * (867/500)) := by ring
 
 end OnlineZetaAnnulusBound
