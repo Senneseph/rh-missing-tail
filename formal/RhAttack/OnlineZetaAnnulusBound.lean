@@ -659,4 +659,64 @@ lemma norm_sdiv_one_sub_two_cpow_le {s : ℂ} (hs1 : s ≠ 1) (hd : ‖s - 1‖ 
     _ = 1 / (Real.log 2 * (1 - (7/100) * Real.log 2)) := by
         field_simp [hsn, hlog2pos.ne', hpos.ne']
 
+/-- η-composition ingredient — J3-D13 region 3 item (v): an explicit upper bound
+on `‖η(s)‖ = ‖etaZetaFun s‖ = ‖(1−2^{1−s})·ζ(s)‖` on the eta-engine range
+`0 < Re s ≤ 1`, `1−2^{1−s} ≠ 0`.  Route: the engine identity
+`‖ζ − etaEuler s K/(1−2^{1−s})‖ ≤ 2^{−K}(1/(Re s+K)+e^{−1})/(‖Γ s‖·‖1−2^{1−s}‖)`
+(`etaEuler_engine_bound`), multiplied through by `‖1−2^{1−s}‖` (cancelling the
+denominator) using `(1−2^{1−s})·(ζ − etaEuler/(1−2^{1−s})) = etaZetaFun − etaEuler`,
+then the triangle inequality.  This is the `‖η‖ ≤ ‖etaEuler s K‖ + tiny` factor
+the D(1,0.1) `‖ffun‖` bound composes with `norm_sdiv_one_sub_two_cpow_le`.
+NO RH CLAIM: a pure engine-bookkeeping estimate. -/
+lemma norm_etaZetaFun_le_etaEuler {s : ℂ} (hs : 0 < s.re) (hσ : s.re ≤ 1)
+    (K : ℕ) (hden : 1 - (2 : ℂ) ^ (1 - s) ≠ 0) :
+    ‖OnlineZetaEta4.etaZetaFun s‖
+      ≤ ‖etaEuler s K‖
+        + (1 / 2 : ℝ) ^ K * (1 / (s.re + (K : ℝ)) + Real.exp (-1)) / ‖Complex.Gamma s‖ := by
+  have hengine := etaEuler_engine_bound s hs hσ K hden
+  have hdenorm : ‖(1-(2:ℂ)^(1-s))‖ ≠ 0 := norm_ne_zero_iff.mpr hden
+  have hGnorm : ‖Complex.Gamma s‖ ≠ 0 :=
+    norm_ne_zero_iff.mpr (Complex.Gamma_ne_zero_of_re_pos hs)
+  have hid : (1-(2:ℂ)^(1-s)) * (riemannZeta s - etaEuler s K / (1-(2:ℂ)^(1-s)))
+      = OnlineZetaEta4.etaZetaFun s - etaEuler s K := by
+    dsimp [OnlineZetaEta4.etaZetaFun]
+    field_simp [hden]
+  have hmul : ‖OnlineZetaEta4.etaZetaFun s - etaEuler s K‖
+      ≤ ‖(1-(2:ℂ)^(1-s))‖ * ‖riemannZeta s - etaEuler s K / (1-(2:ℂ)^(1-s))‖ := by
+    have h := norm_mul_le (1-(2:ℂ)^(1-s))
+      (riemannZeta s - etaEuler s K / (1-(2:ℂ)^(1-s)))
+    rwa [hid] at h
+  have hrem : ‖OnlineZetaEta4.etaZetaFun s - etaEuler s K‖
+      ≤ (1 / 2 : ℝ) ^ K * (1 / (s.re + (K : ℝ)) + Real.exp (-1)) / ‖Complex.Gamma s‖ := by
+    calc ‖OnlineZetaEta4.etaZetaFun s - etaEuler s K‖
+        ≤ ‖(1-(2:ℂ)^(1-s))‖
+          * ‖riemannZeta s - etaEuler s K / (1-(2:ℂ)^(1-s))‖ := hmul
+      _ ≤ ‖(1-(2:ℂ)^(1-s))‖
+          * ((1 / 2 : ℝ) ^ K * (1 / (s.re + (K : ℝ)) + Real.exp (-1))
+            / (‖Complex.Gamma s‖ * ‖(1-(2:ℂ)^(1-s))‖)) :=
+          mul_le_mul_of_nonneg_left hengine (norm_nonneg _)
+      _ = (1 / 2 : ℝ) ^ K * (1 / (s.re + (K : ℝ)) + Real.exp (-1)) / ‖Complex.Gamma s‖ := by
+          field_simp [hdenorm, hGnorm]
+  calc ‖OnlineZetaEta4.etaZetaFun s‖
+      = ‖(OnlineZetaEta4.etaZetaFun s - etaEuler s K) + etaEuler s K‖ := by
+        congr 1; ring
+    _ ≤ ‖OnlineZetaEta4.etaZetaFun s - etaEuler s K‖ + ‖etaEuler s K‖ := norm_add_le _ _
+    _ = ‖etaEuler s K‖ + ‖OnlineZetaEta4.etaZetaFun s - etaEuler s K‖ := by ring
+    _ ≤ ‖etaEuler s K‖
+        + (1 / 2 : ℝ) ^ K * (1 / (s.re + (K : ℝ)) + Real.exp (-1)) / ‖Complex.Gamma s‖ := by
+        gcongr
+
+/-- Concrete corollary of `norm_etaZetaFun_le_etaEuler`: folding in the shared-core
+termwise bound `‖etaEuler s K‖ ≤ K/2` (valid for `Re s ≥ 0`) gives an explicit
+`‖η(s)‖ ≤ K/2 + 2^{−K}(1/(Re s+K)+e^{−1})/‖Γ s‖` on the eta-engine range.
+NO RH CLAIM. -/
+lemma norm_etaZetaFun_le_half_K {s : ℂ} (hs : 0 < s.re) (hσ : s.re ≤ 1)
+    (K : ℕ) (hden : 1 - (2 : ℂ) ^ (1 - s) ≠ 0) :
+    ‖OnlineZetaEta4.etaZetaFun s‖
+      ≤ (K : ℝ) / 2
+        + (1 / 2 : ℝ) ^ K * (1 / (s.re + (K : ℝ)) + Real.exp (-1)) / ‖Complex.Gamma s‖ := by
+  have h1 := norm_etaZetaFun_le_etaEuler hs hσ K hden
+  have h2 := norm_etaEuler_le_K_div_two (le_of_lt hs) K
+  linarith
+
 end OnlineZetaAnnulusBound
