@@ -1,0 +1,25 @@
+{
+ "id": "0557",
+ "ts": "2026-12-21T12:13:07Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 252,
+ "no_rh_claim": true,
+ "title": "J1-D13 region-3 eta-composition ingredient norm_etaZetaFun_le_etaEuler GREEN",
+ "facts": [
+  "Extend formal/RhAttack/OnlineZetaAnnulusBound.lean (now 742 lines) with the eta-composition ingredient norm_etaZetaFun_le_etaEuler — the eta-factor of the D(1,0.1) ||ffun|| bound (scope plan J3-D13 region 3 item (v)): an explicit upper bound on ||eta(s)|| = ||etaZetaFun s|| = ||(1-2^{1-s})*zeta(s)|| on the eta-engine range 0 < Re s <= 1, 1-2^{1-s} != 0. Composes with norm_sdiv_one_sub_two_cpow_le (0556, the ratio factor) to bound ||ffun|| = ||(s-1)*eta/(1-2^{1-s})|| on the s≈1 disk.",
+  "norm_etaZetaFun_le_etaEuler {s : C} (hs : 0 < s.re) (hsigma : s.re <= 1) (K : Nat) (hden : 1 - (2:C)^(1-s) != 0) : ||etaZetaFun s|| <= ||etaEuler s K|| + (1/2)^K * (1/(s.re + K) + exp(-1)) / ||Gamma s||. Route: etaEuler_engine_bound s hs hsigma K hden gives ||zeta - etaEuler s K/(1-2^{1-s})|| <= (1/2)^K*(1/(s.re+K)+exp(-1))/(||Gamma s|| * ||1-2^{1-s}||); multiply through by ||1-2^{1-s}|| (cancelling the denominator) using the identity (1-2^{1-s})*(zeta - etaEuler/(1-2^{1-s})) = (1-2^{1-s})*zeta - etaEuler = etaZetaFun - etaEuler (via norm_mul_le + field_simp [hden]); then triangle inequality norm_add_le.",
+  "norm_etaZetaFun_le_half_K {s : C} (hs) (hsigma) (K) (hden) : ||etaZetaFun s|| <= (K:R)/2 + (1/2)^K*(1/(s.re+K)+exp(-1))/||Gamma s|| — concrete corollary folding in the shared-core norm_etaEuler_le_K_div_two (||etaEuler s K|| <= K/2 for Re s >= 0, line 387) via linarith (h1 : A <= B + C, h2 : B <= D |- A <= D + C).",
+  "Mathlib/repo names resolved: etaEuler_engine_bound (OnlineZetaEta6.lean:1822, takes s as FIRST explicit arg), OnlineZetaEta4.etaZetaFun (OnlineZetaEta4.lean:148, = (1-2^{1-s})*riemannZeta s), norm_etaEuler_le_K_div_two (OnlineZetaAnnulusBound.lean:387), norm_mul_le (Normed/Ring/Basic.lean, ||a*b|| <= ||a||*||b||), norm_ne_zero_iff (||a|| != 0 <-> a != 0, to_additive of norm_ne_zero_iff'), Complex.Gamma_ne_zero_of_re_pos (used inside etaEuler_engine_bound's own proof), norm_add_le, mul_le_mul_of_nonneg_left, field_simp. etaZetaFun/etaIdentityStrip reachable from OnlineZetaAnnulusBound via the transitive import OnlineZetaEta6 -> OnlineZetaEta4 (no new import needed; module stays a LEAF).",
+  "Traps hit+fixed: (a) etaEuler_engine_bound hs ... FAILS — the section variable s is the FIRST explicit argument, so call etaEuler_engine_bound s hs hsigma K hden (known trap, re-confirmed); (b) a trailing `ring` after `dsimp [etaZetaFun]; field_simp [hden]` on the identity (1-2^{1-s})*(zeta - etaEuler/(1-2^{1-s})) = etaZetaFun - etaEuler hits 'No goals to be solved' — field_simp alone closes it (the cancelled form is definitionally the RHS), so drop the ring; (c) signature binders `(hden : 1 - (2:C)^(1-s) != 0)` trip linter.style.whitespace TWICE — need `(2 : C)` (spaces around :) AND `(2 : C) ^ (1 - s)` (spaces around ^), matching etaEuler_engine_bound's own binder formatting; proof-body (2:C) occurrences do NOT warn (only binder positions).",
+  "Gates: targeted lake build RhAttack.OnlineZetaAnnulusBound 0 errors / 0 warnings (the lone 228:56 `ring` info is pre-existing, not in this diff); 2/2 axiom probes clean [propext, Classical.choice, Quot.sound] for norm_etaZetaFun_le_etaEuler / norm_etaZetaFun_le_half_K (NO RhAttack. prefix); full lake build green (17454 jobs, exit 0, only pre-existing baseline warnings). Scratch-validated in /tmp/etabound.lean first (exit 0, clean axioms) before integration. OnlineZetaAnnulusBound is a LEAF (no importers), so the change is fully isolated."
+ ],
+ "pins": {
+  "repo_head": "ac4564699a3cb608c3cb54f3a9a48b0ce665d2cc",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaAnnulusBound.lean"
+  ]
+ }
+}

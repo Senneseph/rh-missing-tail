@@ -1367,10 +1367,27 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     needs `(7 : ℝ) / 100` with spaces (whitespace linter).  Axiom probe clean;
     targeted + full build green (17454 jobs).
 
+    **J1-D13 region-3 η-composition ingredient DONE 2026-12-21**
+    (discovery 0557, unit 252, commit `ac45646`): same module (now 742
+    lines) — `norm_etaZetaFun_le_etaEuler : 0 < Re s ≤ 1 → 1−2^{1−s} ≠ 0 →
+    ‖etaZetaFun s‖ ≤ ‖etaEuler s K‖ + 2^{−K}(1/(Re s+K)+e^{−1})/‖Γ s‖`, the
+    η-factor of the D(1,0.1) `‖ffun‖` bound (the `‖η‖ ≤ ‖etaEuler s K‖ + tiny`
+    ingredient).  Route: `etaEuler_engine_bound` multiplied through by
+    `‖1−2^{1−s}‖` (cancelling the denominator via
+    `(1−2^{1−s})·(ζ−etaEuler/(1−2^{1−s})) = etaZetaFun − etaEuler`,
+    `norm_mul_le` + `field_simp`), then `norm_add_le`.  Corollary
+    `norm_etaZetaFun_le_half_K` folds in `norm_etaEuler_le_K_div_two`
+    (`‖etaEuler s K‖ ≤ K/2`) via `linarith`.  Composes with 0556's ratio
+    bound for the full D(1,0.1) `‖ffun‖` estimate.  Traps:
+    `etaEuler_engine_bound` takes `s` first; trailing `ring` after `field_simp`
+    hits "no goals"; binder needs `(2 : ℂ) ^ (1 - s)` spaced.  Axiom probes
+    2/2 clean; targeted + full build green (17454 jobs, 0 warnings).
+
     D13 remaining: (3) thin-band region-3 — the `Re s ≤ 0` sliver (pole at
     s = 1 via 1−s; sine-bound prerequisite DONE, pole cancellation still
-    open) and the `D(1, 0.1)` integral-rep part (ratio bound DONE 0556; the
-    `‖η‖ ≤ ‖etaEuler s 50‖ + tiny` engine composition remains);
+    open) and the `D(1, 0.1)` integral-rep part (ratio bound DONE 0556,
+    η-composition ingredient DONE 0557; the final `‖ffun‖` assembly + the
+    `‖Γ s‖` lower bound to make `tiny` explicit remain);
     (4) upper branch via J1-in/J1-out engine; plus the D13 LOWER bound.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
