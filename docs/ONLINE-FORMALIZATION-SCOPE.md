@@ -1414,8 +1414,29 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     splitting the calc continuation.  Axiom probe clean; targeted + full
     build green (17454 jobs, 0 new warnings).
 
+    **J1-D13 region-3 `Re s ≤ 0` sliver cancellation factor DONE 2026-12-26**
+    (discovery 0560, unit 255, commit `e31dbc5`): same module (now 941
+    lines) — `norm_sin_pi_s_div_two_sdiv_one_sub_two_cpow_le : s ≠ 0 →
+    −7/100 < Re s ≤ 0 → |Im s| ≤ 6/100 → ‖sin(πs/2)/(1−2^s)‖ ≤ 3`: the core
+    cancellation factor for the sliver.  On the sliver the FE at 1−s gives
+    `ζ(s) = 2(2π)^{s−1}Γ(1−s)sin(πs/2)ζ(1−s)` and the eta engine writes
+    `ζ(1−s)` with denominator `1−2^{1−(1−s)} = 1−2^s`, so `sin(πs/2)` pairs
+    with `1/(1−2^s)`; both vanish linearly at s = 0 (numerator ~ πs/2,
+    denominator ~ −s·log 2), so the ‖s‖ cancels.  Route: `‖s‖ ≤ 13/100` via
+    `Complex.norm_le_abs_re_add_abs_im`; `‖1−2^s‖ ≥ ‖s‖ log 2 (1−‖s‖ log 2)`
+    via the Taylor remainder `Complex.norm_exp_sub_one_sub_id_le` (same move
+    as 0556); `‖sin(πs/2)‖ ≤ (π‖s‖/2)/(1−(π‖s‖/2)²)` via 0555's `norm_sin_le`;
+    cancel ‖s‖, bound at ‖s‖ = 13/100 (π < 3.1416, 0.6931 < log 2 < 0.6932),
+    and close `(π/2)/((1−(13π/200)²)·log 2·(1−(13/100)log 2)) ≤ 3` (true
+    value ~2.60) by `nlinarith`.  Traps: `norm_pos.mpr`→`norm_pos_iff.mpr`,
+    `div_le_iff`→`div_le_iff₀`, `pow_le_pow_left` absent (explicit
+    `mul_le_mul` calc), a redundant `ring` after a closing `rw`, and
+    `nlinarith` cannot square π alone (prove 13π/200 < 1 first, then
+    `mul_pos`).  Scratch `/tmp/sliverfactor.lean`: clean.  Axiom probe
+    clean; targeted + full build green (17454 jobs, 0 new warnings).
+
     D13 remaining: (3) thin-band region-3 — the `Re s ≤ 0` sliver (pole at
-    s = 1 via 1−s; sine-bound prerequisite DONE, pole cancellation still
+    s = 1 via 1−s; sine-bound prerequisite DONE 0555, cancellation factor DONE 0560, sliver `‖ζ‖` assembly still
     open) and the `D(1, 0.1)` integral-rep part (ratio bound DONE 0556,
     η-composition ingredient DONE 0557, final `‖ffun‖` assembly DONE 0558,
     `tiny`-explicit Γ composition DONE 0559);
