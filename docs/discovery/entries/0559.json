@@ -1,0 +1,24 @@
+{
+ "id": "0559",
+ "ts": "2026-12-26T08:34:08Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 254,
+ "no_rh_claim": true,
+ "title": "J1-D13 region-3 D(1,0.07) ffun bound tiny-explicit norm_ffun_le_D1_explicit GREEN",
+ "facts": [
+  "Extend formal/RhAttack/OnlineZetaAnnulusBound.lean (now 795 lines, was 757) with norm_ffun_le_D1_explicit — the D(1,0.07) ||ffun|| bound with the engine-error 'tiny' factor made explicit via a Gamma lower bound, completing the ||Gamma s||-dependent part of the region-3 s~=1 piece (scope plan J3-D13 region 3). Statement: norm_ffun_le_D1_explicit {s : C} (hs1 : s != 1) (hd : ||s-1|| <= (7:R)/100) (hs : 0 < s.re) (hsigma : s.re <= 1) (ht : |s.im| <= (6:R)/100) (hden : 1 - (2:C)^(1-s) != 0) (K : Nat) : ||ffun s|| <= (1/(log 2 * (1 - (7/100)*log 2))) * ((K:R)/2 + (5/2) * ((1/2)^K * (1/(s.re+K) + exp(-1)))). Same shape as 0558's norm_ffun_le_ratio_mul_eta but with the hidden 1/||Gamma s|| replaced by the explicit constant 5/2.",
+  "Route: (1) h1 := 0558's norm_ffun_le_ratio_mul_eta (same namespace, bare call); (2) hG : ||Gamma s|| > 2/5 from OnlineZetaGammaWide.norm_Gamma_lower_band_wide hs hsigma ht (theorem at OnlineZetaGammaWide.lean:244, module already imported since 0554); (3) htiny : 2^{-K}(1/(Re s+K)+e^{-1})/||Gamma s|| <= (5/2)*2^{-K}(1/(Re s+K)+e^{-1}) via div_le_div_of_nonneg_left (numerator >= 0 by positivity: (1/2)^K > 0, 1/(Re s+K) > 0 since Re s+K > 0, exp(-1) > 0; denominator (2:R)/5 > 0 by norm_num; ||Gamma s|| >= 2/5 from le_of_lt hG), then field_simp for x/(2/5) = (5/2)*x; (4) final calc: mul_le_mul_of_nonneg_left scaling htiny by the 0558 ratio factor >= 0, closing with linarith [htiny].",
+  "Geometry decision: the D(1,7/100) disk permits |Im s| <= 7/100 but norm_Gamma_lower_band_wide stops at |Im s| <= 6/100; resolved by INTERSECTION (plan option (a)): the new lemma carries the extra hypothesis |s.im| <= 6/100, automatic on the region-3 thin band where the D(1,7/100) piece lives (the thin band is |Im| <= 6/100 per norm_zeta_le_thin_band), so no Gamma-bound extension is needed. Names resolved: OnlineZetaGammaWide.norm_Gamma_lower_band_wide, div_le_div_of_nonneg_left, mul_le_mul_of_nonneg_left, le_of_lt, field_simp, positivity, linarith, nlinarith, Real.log_two_gt_d9, Real.log_two_lt_d9 — kl-lookup confirmed the Mathlib names (ADVISORY only; the scratch build is authoritative).",
+  "Traps: (1) the FIRST scratch build failed — positivity could not prove the 0558 ratio factor 1/(log 2*(1-(7/100) log 2)) nonnegative without a prelude; fixed by adding hlog2pos : 0 < log 2 (linarith [Real.log_two_gt_d9]) and hpos : 0 < 1-(7/100)*log 2 (nlinarith from log 2 < 1 via Real.log_two_lt_d9) before hratio — the 0558 lemma had these in scope from its own proof; (2) 100-char line linter: the shared RHS '* ((K:R)/2 + (5/2) * ((1/2:R)^K * (1/(s.re+K) + exp(-1)))) := by' is exactly 100 chars at 8-space indent (lemma conclusion line, passes) but 102 at the 10-space calc-continuation indent — warned at 790:100 'This line exceeds the 100 character limit'; fixed by splitting the continuation after (5/2). Lesson: the same expression passes or warns depending only on indentation; count the indent. The linter flagged only the new line in the rebuild; pre-existing long lines (e.g. 342-343 calc lines, 108-114 chars) were not flagged in the same pass.",
+  "Gates: scratch /tmp/ffungamma.lean validated (exit 0, axioms [propext, Classical.choice, Quot.sound]) before integration; targeted lake build RhAttack.OnlineZetaAnnulusBound green — first pass had the single 790:100 long-line warning, after the line-split the touch+rebuild module grep is 0-warning; full lake build green (17454 jobs, exit 0); installed-module axiom probe clean [propext, Classical.choice, Quot.sound] for OnlineZetaAnnulusBound.norm_ffun_le_D1_explicit (NO RhAttack. prefix). Module 757 -> 795 lines (+38: 1 blank + 6 docstring + 31 lemma body), new lemma at line 762, end at 795. Commit c011256. Remaining D13 region-3 pieces: the Re s <= 0 sliver (-7/100 < Re s <= 0; pole at s=1 removed via the functional equation at 1-s + norm_sin_le), the region 4 upper branch via the J1-in/J1-out engine, and the D13 LOWER bound."
+ ],
+ "pins": {
+  "repo_head": "c01125611128662b8fffb254bdd8a93bcd988e55",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaAnnulusBound.lean"
+  ]
+}
+}

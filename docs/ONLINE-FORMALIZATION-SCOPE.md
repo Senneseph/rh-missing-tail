@@ -1396,11 +1396,29 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     clean first try.  Axiom probe clean; targeted + full build green (17454
     jobs, 0 new warnings).
 
+    **J1-D13 region-3 D(1,0.07) `tiny`-explicit Γ composition DONE 2026-12-26**
+    (discovery 0559, unit 254, commit `c011256`): same module (now 795
+    lines) — `norm_ffun_le_D1_explicit : s ≠ 1 → ‖s−1‖ ≤ 7/100 → 0 < Re s ≤ 1 →
+    |Im s| ≤ 6/100 → 1−2^{1−s} ≠ 0 → ‖ffun s‖ ≤ [1/(log 2·(1−(7/100) log 2))]·(K/2
+    + (5/2)·2^{−K}(1/(Re s+K)+e^{−1}))`: composes 0558's `‖ffun‖` bound with
+    `OnlineZetaGammaWide.norm_Gamma_lower_band_wide` (`‖Γ s‖ > 2/5`), replacing
+    the engine-error factor's `1/‖Γ s‖` by `5/2` (`div_le_div_of_nonneg_left`
+    + `field_simp`, then `mul_le_mul_of_nonneg_left`).  The extra
+    `|Im s| ≤ 6/100` hypothesis is automatic on the region-3 thin band —
+    intersection, not extension (D(1,7/100) alone permits |Im| ≤ 7/100; the
+    wide-band Γ bound stops at 6/100).  Scratch `/tmp/ffungamma.lean`: clean
+    after one `positivity` prelude fix (`0 < log 2` from `Real.log_two_gt_d9`,
+    `1−(7/100) log 2 > 0` from `Real.log_two_lt_d9`).  Trap: the 100-char
+    line linter — the shared RHS at 10-space indent was 102 chars (the
+    identical RHS at 8-space indent is exactly 100, passes); fixed by
+    splitting the calc continuation.  Axiom probe clean; targeted + full
+    build green (17454 jobs, 0 new warnings).
+
     D13 remaining: (3) thin-band region-3 — the `Re s ≤ 0` sliver (pole at
     s = 1 via 1−s; sine-bound prerequisite DONE, pole cancellation still
     open) and the `D(1, 0.1)` integral-rep part (ratio bound DONE 0556,
-    η-composition ingredient DONE 0557, final `‖ffun‖` assembly DONE 0558; the
-    `‖Γ s‖` lower bound to make `tiny` explicit remains);
+    η-composition ingredient DONE 0557, final `‖ffun‖` assembly DONE 0558,
+    `tiny`-explicit Γ composition DONE 0559);
     (4) upper branch via J1-in/J1-out engine; plus the D13 LOWER bound.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
