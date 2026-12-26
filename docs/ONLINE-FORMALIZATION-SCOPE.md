@@ -1671,9 +1671,34 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     EVERY annulus point now has an `‖ffun‖` upper bound.  The assembly
     PREREQUISITES are DONE 0570: `‖s−1‖ ≤ R + √(1/4+T02²)` on the annulus,
     `ffun(0)=1/2` (with `ffun(1)=1`), and the GAP case-split engine
-    `im_le_or_t_lo_le`.  What remains: the whole-annulus NUMERIC assembly
-    (case-split the regions at a GAP threshold + take the max `M` —
-    region-2 dominates, ~1.4e16).  Plus the D13 LOWER bound (NOT via the eta engine — 
+    `im_le_or_t_lo_le`.
+
+    **J1-D13 assembly prerequisites (II) DONE 2026-12-26**
+    (discovery 0571, unit 266, commit `6a65996`): `OnlineZetaAnnulusBound`
+    (1866 → 2027 lines) gains 15 lemmas closing the `Re s` cases the
+    `0 < Re s ≤ 1` GAP engine does not reach: the shared geometry helpers
+    `norm_sub_C_sq`/`sqrt_le`/`Rin_ge_57_100`; the annulus outer-disk
+    coordinate bounds `im_le_T02_add_R`/`T02_sub_R_le_im`/`re_ge_half_sub_R`
+    (from `‖s−C‖ ≤ R` via `abs_le_of_sq_le_sq`); the region-2 / high-band
+    side conditions `neg_67_10_le_half_sub_R`/`T02_add_R_le_709_50`/
+`T02_add_R_le_143_10`/`neg_6_100_le_T02_sub_R`; the WIDE GAP
+    `abs_im_sub_T02_ge_wide` for `(Re s−1/2)² ≤ (57/100)²` (covers the
+    sliver `−7/100 < Re s ≤ 0` AND the right-edge `1 ≤ Re s ≤ 107/100`
+    slices), its bottom floor `T02_sub_wide_gap_le` (exact reduction
+    `502349·16 ≤ 7703²`), the case-split `im_le_or_one_le`
+    (`Im s ≤ 6/100 ∨ 1 ≤ Im s`), and the ffun lifts
+`norm_ffun_le_high_band_left`/`_right` of the 0568 edge bounds.  Traps:
+    `simp` cannot unfold `C.re` (supply `hCre`); the squared outer-disk
+    bounds need `mul_self_le_mul_self (norm_nonneg _)`; `linarith` needs
+    `T02 = 707/100` when `T02` sits outside the sqrt; the draft's
+    `R ≤ 709/100` was FALSE (R ≈ 7.0977).  Scratch `/tmp/asm0571.lean`
+    clean; targeted + full build green (17454 jobs); axiom probe clean
+    (all 15); four gates PASS.
+
+    What remains: the whole-annulus NUMERIC assembly itself (case-split
+    `Re s` at `107/100`, `−7/100`, `0`, `1`; GAP-threshold the `Im` split;
+    special points `s=0`/`s=1`; take the max `M` — region-2 constant
+    ~1.0e15 dominates, `‖s−1‖ ≤ R+√(1/4+T02²)` ~ 14.185, so `M` ~ 1.4e16).  Plus the D13 LOWER bound (NOT via the eta engine — 
     lower-bounding `‖η‖ = |1−2^{1−s}||ζ||` to bound `‖ζ‖` is circular; needs 
     a Dirichlet or direct method).
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
