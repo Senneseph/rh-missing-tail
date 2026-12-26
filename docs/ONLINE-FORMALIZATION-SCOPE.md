@@ -1383,11 +1383,24 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     hits "no goals"; binder needs `(2 : ℂ) ^ (1 - s)` spaced.  Axiom probes
     2/2 clean; targeted + full build green (17454 jobs, 0 warnings).
 
+    **J1-D13 region-3 D(1,0.07) `‖ffun‖` assembly DONE 2026-12-26**
+    (discovery 0558, unit 253, commit `980d465`): same module (now 757
+    lines) — `norm_ffun_le_ratio_mul_eta : s ≠ 1 → ‖s−1‖ ≤ 7/100 → 0 < Re s ≤ 1 →
+    1−2^{1−s} ≠ 0 → ‖ffun s‖ ≤ [1/(log 2·(1−(7/100) log 2))]·(K/2 +
+    2^{−K}(1/(Re s+K)+e^{−1})/‖Γ s‖)`, the final composition of the s≈1
+    piece: multiplies the 0556 ratio bound by the 0557 η bound through
+    `ffun s = ((s−1)/(1−2^{1−s}))·etaZetaFun s` (`ffun_eq_off_one` + the
+    `etaZetaFun` def + `field_simp`).  Adds `import RhAttack.OnlineZetaPoleRemoved`
+    (for `ffun`); cycle-safe since AnnulusBound is a LEAF and PoleRemoved's
+    imports don't reach it; module stays a LEAF.  Scratch `/tmp/ffuncomp.lean`
+    clean first try.  Axiom probe clean; targeted + full build green (17454
+    jobs, 0 new warnings).
+
     D13 remaining: (3) thin-band region-3 — the `Re s ≤ 0` sliver (pole at
     s = 1 via 1−s; sine-bound prerequisite DONE, pole cancellation still
     open) and the `D(1, 0.1)` integral-rep part (ratio bound DONE 0556,
-    η-composition ingredient DONE 0557; the final `‖ffun‖` assembly + the
-    `‖Γ s‖` lower bound to make `tiny` explicit remain);
+    η-composition ingredient DONE 0557, final `‖ffun‖` assembly DONE 0558; the
+    `‖Γ s‖` lower bound to make `tiny` explicit remains);
     (4) upper branch via J1-in/J1-out engine; plus the D13 LOWER bound.
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:

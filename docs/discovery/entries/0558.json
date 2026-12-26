@@ -1,0 +1,24 @@
+{
+ "id": "0558",
+ "ts": "2026-12-26T05:16:11Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 253,
+ "no_rh_claim": true,
+ "title": "J1-D13 region-3 D(1,0.07) ffun assembly norm_ffun_le_ratio_mul_eta GREEN",
+ "facts": [
+  "Extend formal/RhAttack/OnlineZetaAnnulusBound.lean (now 757 lines, was 722) with the D(1,0.07) ||ffun|| assembly norm_ffun_le_ratio_mul_eta — the final composition of the s~=1 piece of the region-3 thin band (scope plan J3-D13 region 3 item (v)). It composes the 0556 ratio bound norm_sdiv_one_sub_two_cpow_le with the 0557 eta bound norm_etaZetaFun_le_half_K through the identity ffun s = ((s-1)/(1-2^{1-s}))*etaZetaFun s. Statement: norm_ffun_le_ratio_mul_eta {s : C} (hs1 : s != 1) (hd : ||s-1|| <= (7:R)/100) (hs : 0 < s.re) (hsigma : s.re <= 1) (hden : 1 - (2:C)^(1-s) != 0) (K : Nat) : ||ffun s|| <= (1/(log 2 * (1 - (7/100)*log 2))) * ((K:R)/2 + (1/2)^K*(1/(s.re+K)+exp(-1))/||Gamma s||). This is the ||ffun|| bound on the s~=1 disk for the eta-engine range 0 < Re s <= 1.",
+  "Route: (1) hkey : ffun s = ((s-1)/(1-2^{1-s}))*etaZetaFun s, via OnlineZetaPoleRemoved.ffun_eq_off_one hs1 (ffun s = (s-1)*riemannZeta s) plus the definition etaZetaFun s = (1-2^{1-s})*riemannZeta s (proved by rfl) plus field_simp [hden] cancelling the denominator; (2) calc chain: ||ffun s|| = ||((s-1)/(1-2^{1-s}))*etaZetaFun s|| = ||(s-1)/(1-2^{1-s})||*||etaZetaFun s|| (Complex.norm_mul) <= [1/(log 2*(1-(7/100)log 2))]*||etaZetaFun s|| (mul_le_mul_of_nonneg_right applied to the 0556 ratio bound, factor ||etaZetaFun s|| >= 0) <= [1/(log 2*(1-(7/100)log 2))]*((K:R)/2 + tiny) (mul_le_mul_of_nonneg_left applied to the 0557 eta bound; the ratio factor is >= 0 by positivity from log 2 > 0 and 1-(7/100)log 2 > 0).",
+  "Mathlib/repo names resolved: OnlineZetaPoleRemoved.ffun (OnlineZetaPoleRemoved.lean:52, = (s-1)*Gfun s + (Complex.GammaR s)^-1, entire), OnlineZetaPoleRemoved.ffun_eq_off_one (line 90, s != 1 -> ffun s = (s-1)*riemannZeta s), OnlineZetaPoleRemoved.ffun_one (line 87, ffun 1 = 1, for the s=1 endpoint handled separately in the D13 assembly), OnlineZetaEta4.etaZetaFun (OnlineZetaEta4.lean:148, = (1-2^{1-s})*riemannZeta s), Complex.norm_mul (Analysis/Complex/Norm.lean:73, ||x*y|| = ||x||*||y||), norm_sdiv_one_sub_two_cpow_le (0556, same OnlineZetaAnnulusBound namespace), norm_etaZetaFun_le_half_K (0557, same namespace), Real.log_two_gt_d9 / Real.log_two_lt_d9 (log 2 decimal bounds), mul_le_mul_of_nonneg_right / mul_le_mul_of_nonneg_left, norm_nonneg, positivity. kl-lookup confirmed ffun_eq_off_one + Complex.norm_mul (ADVISORY only; #check authoritative).",
+  "Import + leaf: adds `import RhAttack.OnlineZetaPoleRemoved` to OnlineZetaAnnulusBound (first time) to reach ffun / ffun_eq_off_one. Cycle-safe: AnnulusBound is a LEAF (grep confirms nothing imports it) and PoleRemoved's own imports (OnlineZetaDisk / OnlineZetaDiskGeom / OnlineZetaArcMain / OnlineZetaCircleNonzero) do not import AnnulusBound, so there is no cycle; the module remains a LEAF. Traps: none hit in the lemma body — the scratch /tmp/ffuncomp.lean validated clean on the FIRST try (exit 0, axioms [propext, Classical.choice, Quot.sound]); the binder whitespace formatting ((7 : R)/100, (2 : C) ^ (1 - s)) was reused correctly from the 0557 eta bound. The only build diagnostics are pre-existing dependency warnings (Eta/Eta2/Eta3/Eta4/Eta6) plus the pre-existing 229:56 ring info in AnnulusBound (shifted +1 line by the new import); the new lemma itself is 0-warning (verified by re-running the identical scratch unfiltered).",
+  "Gates: targeted lake build RhAttack.OnlineZetaAnnulusBound green (rebuilds PoleRemoved + AnnulusBound; all other deps cached); full lake build green (17454 jobs, exit 0, only pre-existing baseline warnings); installed-module axiom probe clean [propext, Classical.choice, Quot.sound] for OnlineZetaAnnulusBound.norm_ffun_le_ratio_mul_eta (NO RhAttack. prefix); scratch-validated in /tmp/ffuncomp.lean before integration. Module 722 -> 757 lines (+35: 1 import + 34 lemma/docstring), new lemma at line 727. Remaining D13 region-3 pieces: the Re s <= 0 sliver (-7/100 < Re s <= 0; pole at s=1 removed via the functional equation at 1-s + norm_sin_le), the region 4 upper branch via the J1-in/J1-out engine, and the D13 LOWER bound."
+ ],
+ "pins": {
+  "repo_head": "980d46525c8e228e20732192aa7fa9d2be17bd8f",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaAnnulusBound.lean"
+  ]
+ }
+}
