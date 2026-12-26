@@ -1,0 +1,26 @@
+{
+ "id": "0570",
+ "ts": "2026-12-26T21:20:42Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 265,
+ "no_rh_claim": true,
+ "title": "J1-D13 whole-annulus assembly prerequisites — ||s-1|| bound, ffun(0)=1/2, and the Im-GAP case-split engine",
+ "facts": [
+  "Extend formal/RhAttack/OnlineZetaPoleRemoved.lean (148 -> 153 lines) with ffun_zero : ffun 0 = 1/2 (via ffun_eq_off_one at 0 != 1 + riemannZeta_zero : riemannZeta 0 = -1/2, so ffun 0 = (0-1)*(-1/2) = 1/2) — the s=0 special point of the D13 whole-annulus assembly (s=1 is ffun_one). Extend formal/RhAttack/OnlineZetaAnnulusBound.lean (1737 -> 1866 lines) with the five assembly prerequisites + `import RhAttack.OnlineZetaJ1Band` (cycle-safe: J1Band imports only Mathlib + OnlineZetaDiskGeom; AnnulusBound is a leaf nothing imports) and open OnlineZetaDiskGeom OnlineZetaJ1Band (no clash: none of the previously-opened modules define C/R/T0/T02/delta/Rin/etaBand, and the existing body uses none bare). NO RH CLAIM: pure annulus geometry and norm estimates.",
+  "Prerequisite 1 — ||s-1|| on the annulus. norm_sub_one_le_of_norm_sub_C_le : ||s-C|| <= R => ||s-1|| <= R + Real.sqrt(1/4 + T02^2) (~14.185). Route: s-1 = (s-C)+(C-1) (ring), norm_add_le, ||C-1|| = ||1-C|| (norm_sub_rev) = cornerDist_one = sqrt(1/4+T02^2). This is the ||s-1|| factor the region ||ffun|| bounds (||ffun|| <= ||s-1||*M) need to become a single numeric M on the annulus.",
+  "Prerequisite 2 — the Im-GAP case-split engine. The inner circle Rin <= ||s-C|| forces, for 0 < Re s <= 1, |Im s - T02| >= sqrt(Rin^2 - 1/4) ~ 7.04995 (abs_im_sub_T02_ge, via ||s-C||^2 = (Re s - 1/2)^2 + (Im s - T02)^2 from Complex.normSq_eq_norm_sq/normSq_apply, (Re s - 1/2)^2 <= 1/4, mul_self_le_mul_self, Real.sqrt_le_sqrt + Real.sqrt_sq_eq_abs). Two floor estimates: sqrt_gap_ge_tlo_sub_T02 : sqrt(Rin^2-1/4) >= t_lo - T02, and T02_sub_sqrt_gap_le : T02 - sqrt(Rin^2-1/4) <= 6/100. Together they give im_le_or_t_lo_le : 0 < Re s <= 1 + Rin <= ||s-C|| => Im s <= 6/100 OR t_lo <= Im s — an annulus point with 0 < Re s <= 1 lies in the thin band or above the J1-out low edge; the middle heights (6/100, t_lo) are EMPTY on the annulus, so an assembly threshold in the GAP (e.g. 1411/100, since the GAP is (0.02005, 14.11995)) splits the annulus cleanly.",
+  "THE TIGHT STEP (sqrt_gap_ge_tlo_sub_T02). The margin sqrt(Rin^2-1/4) - (t_lo - T02) is only ~8.9e-11 (gap floor 14.119949905389 vs t_lo 14.119949905300), so decimal bounds on Rin are too weak. Resolve it EXACTLY by clearing the nested radical: write Rin = sqrt(1/4+T02^2) - 1/50 (dsimp [Rin,etaBand,R,delta]; ring), expand Rin^2 = (1/4+T02^2) - (1/25)*sqrt(1/4+T02^2) + 1/2500 (Real.sq_sqrt + nlinarith), reducing (t_lo-T02)^2 <= Rin^2 - 1/4 to sqrt(1/4+T02^2) <= 25*K for K = T02^2 + 1/2500 - (t_lo-T02)^2, i.e. (via Real.sqrt_le_sqrt + Real.sqrt_sq) to the pure rational 1/4 + T02^2 <= (25K)^2 — a norm_num check with margin 4.5e-7 (verified independently with Python Fraction). Then Real.le_sqrt (an IFF, used via .mpr) lifts it. T02_sub_sqrt_gap_le uses the same Real.le_sqrt.mpr pattern with the loose rational bounds Rin >= 703/100, sqrt(1/4+T02^2) >= 705/100.",
+  "Traps: (1) Real.le_sqrt has type 0 <= x -> 0 <= y -> (x <= sqrt y <-> x^2 <= y) — an IFF, so `apply Real.le_sqrt` fails; use `(Real.le_sqrt hx hy).mpr h`. (2) mul_self_le_mul_self yields a*b <= c*c, so rewrite the goal with `rw [pow_two, pow_two]` first to match Rin^2 <= ||s-C||^2. (3) abs_of_nonpos/abs_of_nonneg leave a side goal (s.im - T02 <= 0 / 0 <= s.im - T02); discharge with the explicit `show ... by linarith` argument, not a trailing linarith. (4) congr 1 on normSq_apply leaves x*x = x^2 goals — use `rw [hr, hi]; ring` instead. (5) The whitespace linter flags unspaced fractions in SIGNATURE BINDERS only; proof bodies are free. Scratch /tmp/asm0570.lean validated 0 warnings before the repo edit (the hard Fact A compiled first try; only the mechanical traps above needed fixing).",
+  "Gates: scratch /tmp/asm0570.lean clean (0 warnings); targeted lake build RhAttack.OnlineZetaAnnulusBound green (8777 jobs, max RSS 7.4 GB); full lake build green (17454 jobs, 0 errors, all four rhattack runtime gates PASS — E7a/B-4/B-5/B-3 CROSS-CHECK PASS, 0 FAIL; B3Abel doc-string + Ap3Growth long-line + AnnulusBound:233 ring/ring_nf info are pre-existing baseline); installed-module axiom probe /tmp/axprobe0570.lean clean [propext, Classical.choice, Quot.sound] for all six new lemmas (NO RhAttack. prefix); no sorry/admit/native_decide in the new block; zero new warnings attributable to the two edited files. Commit 2b5ad3f. Remaining D13: the whole-annulus NUMERIC ||ffun|| assembly (combine the region bounds via im_le_or_t_lo_le + the ||s-1|| bound + special points, take max M — region-2 constant dominates, ~1.4e16) and the D13 LOWER bound (circular via the eta engine; needs a Dirichlet or direct method). Then D14-D18 and honline."
+ ],
+ "pins": {
+  "repo_head": "2b5ad3fe265620d227f3e7973578f85492500a79",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaAnnulusBound.lean",
+   "formal/RhAttack/OnlineZetaPoleRemoved.lean"
+  ]
+ }
+}
