@@ -582,25 +582,25 @@ lemma norm_sin_le (z : ℂ) (hz : ‖z‖ < 1) :
         (summable_factorial_series z hz) (summable_majorant z hz)
     _ = ‖z‖ / (1 - ‖z‖ ^ 2) := htsum
 
-/-- D(1, 0.07) ratio bound — J3-D13 region 3, item (v) of the scope plan.
+/-- D(1, 1/10) ratio bound — J3-D13 region 3, item (v) of the scope plan.
 
 `ffun = (s−1)·η/(1−2^{1−s})` and `1−e^{−w} = w·∫₀¹ e^{−wt} dt` give the
 ratio estimate
-`‖(s−1)/(1−2^{1−s})‖ ≤ 1/(log 2 · (1 − (7/100) log 2))` on the disk
-`D(1, 0.07)` (the s≈1 piece of the thin band, where the eta engine's
+`‖(s−1)/(1−2^{1−s})‖ ≤ 1/(log 2 · (1 − (1/10) log 2))` on the disk
+`D(1, 1/10)` (the s≈1 piece of the thin band, where the eta engine's
 denominator `1−2^{1−s}` vanishes linearly at `s = 1`).  This implies the
-plan's coarser `≤ 1/(log 2 − 0.051)` because `(7/100)(log 2)² ≤ 0.051`.
+plan's coarser `≤ 1/(log 2 − 0.051)` because `(1/10)(log 2)² ≤ 0.051`.
 
 Proof (Taylor-remainder route, no Laurent expansion): put `w = (1−s) log 2`,
 so `2^{1−s} = exp w` (`cpow_def_of_ne_zero` + `ofReal_log`).  Then
 `1−2^{1−s} = −(exp w − 1)`, and the reverse triangle inequality with the
 Mathlib Taylor remainder `‖exp w − 1 − w‖ ≤ ‖w‖²` (`norm_exp_sub_one_sub_id_le`,
 valid for `‖w‖ ≤ 1`) yields `‖exp w − 1‖ ≥ ‖w‖ − ‖w‖² = ‖w‖(1−‖w‖)`.  Since
-`‖w‖ = ‖s−1‖ log 2 ≤ (7/100) log 2`, dividing `‖s−1‖` through and cancelling
+`‖w‖ = ‖s−1‖ log 2 ≤ (1/10) log 2`, dividing `‖s−1‖` through and cancelling
 `‖s−1‖ ≠ 0` gives the bound.  NO RH CLAIM: a pure local analytic estimate. -/
-lemma norm_sdiv_one_sub_two_cpow_le {s : ℂ} (hs1 : s ≠ 1) (hd : ‖s - 1‖ ≤ (7 : ℝ) / 100) :
+lemma norm_sdiv_one_sub_two_cpow_le {s : ℂ} (hs1 : s ≠ 1) (hd : ‖s - 1‖ ≤ (1 : ℝ) / 10) :
     ‖(s - 1) / (1 - (2:ℂ)^(1 - s))‖
-      ≤ 1 / (Real.log 2 * (1 - (7/100) * Real.log 2)) := by
+      ≤ 1 / (Real.log 2 * (1 - (1/10) * Real.log 2)) := by
   have hlog2pos : (0:ℝ) < Real.log 2 := by linarith [Real.log_two_gt_d9]
   -- w = (1-s) log 2
   set w := (1 - s) * (Real.log 2 : ℂ) with hw
@@ -615,7 +615,7 @@ lemma norm_sdiv_one_sub_two_cpow_le {s : ℂ} (hs1 : s ≠ 1) (hd : ‖s - 1‖ 
   have hnorm_w : ‖w‖ = ‖s - 1‖ * Real.log 2 := by
     rw [hw, norm_mul, Complex.norm_real, Real.norm_of_nonneg hlog2pos.le,
       norm_sub_rev]
-  have hw_norm_le : ‖w‖ ≤ (7/100) * Real.log 2 := by
+  have hw_norm_le : ‖w‖ ≤ (1/10) * Real.log 2 := by
     rw [hnorm_w]; gcongr
   have hw_norm_le_one : ‖w‖ ≤ 1 := by
     have : Real.log 2 < 1 := by linarith [Real.log_two_lt_d9]
@@ -631,7 +631,7 @@ lemma norm_sdiv_one_sub_two_cpow_le {s : ℂ} (hs1 : s ≠ 1) (hd : ‖s - 1‖ 
       rw [hwid] at h
       exact h
     nlinarith
-  have hpos : (0:ℝ) < 1 - (7/100) * Real.log 2 := by
+  have hpos : (0:ℝ) < 1 - (1/10) * Real.log 2 := by
     have : Real.log 2 < 1 := by linarith [Real.log_two_lt_d9]
     nlinarith
   have hsn : ‖s - 1‖ ≠ 0 := by
@@ -641,12 +641,12 @@ lemma norm_sdiv_one_sub_two_cpow_le {s : ℂ} (hs1 : s ≠ 1) (hd : ‖s - 1‖ 
     apply mul_pos
     · exact lt_of_le_of_ne (norm_nonneg _) (Ne.symm hsn)
     · exact hlog2pos
-  -- ‖w‖ - ‖w‖² = ‖w‖(1 - ‖w‖) ≥ ‖w‖(1 - (7/100) log 2)
-  have hlower2 : ‖Complex.exp w - 1‖ ≥ ‖w‖ * (1 - (7/100) * Real.log 2) := by
+  -- ‖w‖ - ‖w‖² = ‖w‖(1 - ‖w‖) ≥ ‖w‖(1 - (1/10) log 2)
+  have hlower2 : ‖Complex.exp w - 1‖ ≥ ‖w‖ * (1 - (1/10) * Real.log 2) := by
     have h3 : ‖w‖ - ‖w‖^2 = ‖w‖ * (1 - ‖w‖) := by ring
     calc ‖Complex.exp w - 1‖ ≥ ‖w‖ - ‖w‖^2 := hlower
       _ = ‖w‖ * (1 - ‖w‖) := h3
-      _ ≥ ‖w‖ * (1 - (7/100) * Real.log 2) := by
+      _ ≥ ‖w‖ * (1 - (1/10) * Real.log 2) := by
         apply mul_le_mul_of_nonneg_left _ (norm_nonneg w)
         linarith
   calc ‖(s - 1) / (1 - (2:ℂ)^(1 - s))‖
@@ -655,11 +655,11 @@ lemma norm_sdiv_one_sub_two_cpow_le {s : ℂ} (hs1 : s ≠ 1) (hd : ‖s - 1‖ 
         have hde : (1:ℂ) - (2:ℂ)^(1 - s) = -(Complex.exp w - 1) := by
           rw [hcpow]; ring
         rw [hde, norm_neg]
-    _ ≤ ‖s - 1‖ / (‖w‖ * (1 - (7/100) * Real.log 2)) := by
+    _ ≤ ‖s - 1‖ / (‖w‖ * (1 - (1/10) * Real.log 2)) := by
         apply div_le_div_of_nonneg_left (norm_nonneg _) (mul_pos hWpos hpos) hlower2
-    _ = ‖s - 1‖ / (‖s - 1‖ * Real.log 2 * (1 - (7/100) * Real.log 2)) := by
+    _ = ‖s - 1‖ / (‖s - 1‖ * Real.log 2 * (1 - (1/10) * Real.log 2)) := by
         rw [hnorm_w]
-    _ = 1 / (Real.log 2 * (1 - (7/100) * Real.log 2)) := by
+    _ = 1 / (Real.log 2 * (1 - (1/10) * Real.log 2)) := by
         field_simp [hsn, hlog2pos.ne', hpos.ne']
 
 /-- η-composition ingredient — J3-D13 region 3 item (v): an explicit upper bound
@@ -722,14 +722,14 @@ lemma norm_etaZetaFun_le_half_K {s : ℂ} (hs : 0 < s.re) (hσ : s.re ≤ 1)
   have h2 := norm_etaEuler_le_K_div_two (le_of_lt hs) K
   linarith
 
-/-- **J3-D13 region 3, D(1,0.07) `ffun` assembly** (composes 0556 ratio + 0557 η).
-For `s ≠ 1`, `‖s−1‖ ≤ 7/100`, `0 < Re s ≤ 1`, `1−2^{1−s} ≠ 0`:
+/-- **J3-D13 region 3, D(1,1/10) `ffun` assembly** (composes 0556 ratio + 0557 η).
+For `s ≠ 1`, `‖s−1‖ ≤ 1/10`, `0 < Re s ≤ 1`, `1−2^{1−s} ≠ 0`:
 `ffun s = ((s−1)/(1−2^{1−s}))·etaZetaFun s`, hence
-`‖ffun s‖ ≤ [1/(log 2·(1−(7/100)log 2))]·(K/2 + 2^{−K}(1/(Re s+K)+e^{−1})/‖Γ s‖)`. NO RH CLAIM. -/
-lemma norm_ffun_le_ratio_mul_eta {s : ℂ} (hs1 : s ≠ 1) (hd : ‖s - 1‖ ≤ (7 : ℝ) / 100)
+`‖ffun s‖ ≤ [1/(log 2·(1−(1/10)log 2))]·(K/2 + 2^{−K}(1/(Re s+K)+e^{−1})/‖Γ s‖)`. NO RH CLAIM. -/
+lemma norm_ffun_le_ratio_mul_eta {s : ℂ} (hs1 : s ≠ 1) (hd : ‖s - 1‖ ≤ (1 : ℝ) / 10)
     (hs : 0 < s.re) (hσ : s.re ≤ 1) (hden : 1 - (2 : ℂ) ^ (1 - s) ≠ 0) (K : ℕ) :
     ‖OnlineZetaPoleRemoved.ffun s‖
-      ≤ (1 / (Real.log 2 * (1 - (7/100) * Real.log 2)))
+      ≤ (1 / (Real.log 2 * (1 - (1/10) * Real.log 2)))
         * ((K : ℝ) / 2
           + (1 / 2 : ℝ) ^ K * (1 / (s.re + (K : ℝ)) + Real.exp (-1)) / ‖Complex.Gamma s‖) := by
   have hkey : OnlineZetaPoleRemoved.ffun s
@@ -739,33 +739,33 @@ lemma norm_ffun_le_ratio_mul_eta {s : ℂ} (hs1 : s ≠ 1) (hd : ‖s - 1‖ ≤
     rw [heta]
     field_simp [hden]
   have hlog2pos : (0:ℝ) < Real.log 2 := by linarith [Real.log_two_gt_d9]
-  have hpos : (0:ℝ) < 1 - (7/100) * Real.log 2 := by
+  have hpos : (0:ℝ) < 1 - (1/10) * Real.log 2 := by
     have : Real.log 2 < 1 := by linarith [Real.log_two_lt_d9]
     nlinarith
-  have hratio : (0:ℝ) ≤ 1 / (Real.log 2 * (1 - (7/100) * Real.log 2)) := by positivity
+  have hratio : (0:ℝ) ≤ 1 / (Real.log 2 * (1 - (1/10) * Real.log 2)) := by positivity
   calc ‖OnlineZetaPoleRemoved.ffun s‖
       = ‖((s - 1) / (1 - (2 : ℂ) ^ (1 - s))) * OnlineZetaEta4.etaZetaFun s‖ := by rw [hkey]
     _ = ‖(s - 1) / (1 - (2 : ℂ) ^ (1 - s))‖ * ‖OnlineZetaEta4.etaZetaFun s‖ := by
         rw [Complex.norm_mul]
-    _ ≤ (1 / (Real.log 2 * (1 - (7/100) * Real.log 2))) * ‖OnlineZetaEta4.etaZetaFun s‖ := by
+    _ ≤ (1 / (Real.log 2 * (1 - (1/10) * Real.log 2))) * ‖OnlineZetaEta4.etaZetaFun s‖ := by
         apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
         exact norm_sdiv_one_sub_two_cpow_le hs1 hd
-    _ ≤ (1 / (Real.log 2 * (1 - (7/100) * Real.log 2)))
+    _ ≤ (1 / (Real.log 2 * (1 - (1/10) * Real.log 2)))
         * ((K : ℝ) / 2
           + (1 / 2 : ℝ) ^ K * (1 / (s.re + (K : ℝ)) + Real.exp (-1)) / ‖Complex.Gamma s‖) := by
         apply mul_le_mul_of_nonneg_left _ hratio
         exact norm_etaZetaFun_le_half_K hs hσ K hden
 
-/-- **J3-D13 region-3, D(1,0.07) `‖ffun‖` bound, `tiny` made explicit.** Composes
+/-- **J3-D13 region-3, D(1,1/10) `‖ffun‖` bound, `tiny` made explicit.** Composes
 `norm_ffun_le_ratio_mul_eta` (0558) with the wide-band Γ lower bound
 `OnlineZetaGammaWide.norm_Gamma_lower_band_wide` (`‖Γ s‖ > 2/5` on `0 < Re s ≤ 1`,
 `|Im s| ≤ 6/100`), replacing the engine-error factor
 `2^{−K}(1/(Re s+K)+e^{−1})/‖Γ s‖` by `(5/2)·2^{−K}(1/(Re s+K)+e^{−1})`. NO RH CLAIM. -/
-lemma norm_ffun_le_D1_explicit {s : ℂ} (hs1 : s ≠ 1) (hd : ‖s - 1‖ ≤ (7 : ℝ) / 100)
+lemma norm_ffun_le_D1_explicit {s : ℂ} (hs1 : s ≠ 1) (hd : ‖s - 1‖ ≤ (1 : ℝ) / 10)
     (hs : 0 < s.re) (hσ : s.re ≤ 1) (ht : |s.im| ≤ (6 : ℝ) / 100)
     (hden : 1 - (2 : ℂ) ^ (1 - s) ≠ 0) (K : ℕ) :
     ‖OnlineZetaPoleRemoved.ffun s‖
-      ≤ (1 / (Real.log 2 * (1 - (7/100) * Real.log 2)))
+      ≤ (1 / (Real.log 2 * (1 - (1/10) * Real.log 2)))
         * ((K : ℝ) / 2 + (5 / 2) * ((1 / 2 : ℝ) ^ K * (1 / (s.re + (K : ℝ)) + Real.exp (-1)))) := by
   have h1 := norm_ffun_le_ratio_mul_eta hs1 hd hs hσ hden K
   have hG : ‖Complex.Gamma s‖ > (2 : ℝ) / 5 :=
@@ -780,15 +780,15 @@ lemma norm_ffun_le_D1_explicit {s : ℂ} (hs1 : s ≠ 1) (hd : ‖s - 1‖ ≤ (
       _ = (5 / 2) * ((1 / 2 : ℝ) ^ K * (1 / (s.re + (K : ℝ)) + Real.exp (-1))) := by
           field_simp
   have hlog2pos : (0:ℝ) < Real.log 2 := by linarith [Real.log_two_gt_d9]
-  have hpos : (0:ℝ) < 1 - (7/100) * Real.log 2 := by
+  have hpos : (0:ℝ) < 1 - (1/10) * Real.log 2 := by
     have : Real.log 2 < 1 := by linarith [Real.log_two_lt_d9]
     nlinarith
-  have hratio : (0 : ℝ) ≤ 1 / (Real.log 2 * (1 - (7/100) * Real.log 2)) := by positivity
+  have hratio : (0 : ℝ) ≤ 1 / (Real.log 2 * (1 - (1/10) * Real.log 2)) := by positivity
   calc ‖OnlineZetaPoleRemoved.ffun s‖
-      ≤ (1 / (Real.log 2 * (1 - (7/100) * Real.log 2)))
+      ≤ (1 / (Real.log 2 * (1 - (1/10) * Real.log 2)))
           * ((K : ℝ) / 2
             + (1 / 2 : ℝ) ^ K * (1 / (s.re + (K : ℝ)) + Real.exp (-1)) / ‖Complex.Gamma s‖) := h1
-    _ ≤ (1 / (Real.log 2 * (1 - (7/100) * Real.log 2)))
+    _ ≤ (1 / (Real.log 2 * (1 - (1/10) * Real.log 2)))
           * ((K : ℝ) / 2 + (5 / 2)
             * ((1 / 2 : ℝ) ^ K * (1 / (s.re + (K : ℝ)) + Real.exp (-1)))) := by
         apply mul_le_mul_of_nonneg_left _ hratio
