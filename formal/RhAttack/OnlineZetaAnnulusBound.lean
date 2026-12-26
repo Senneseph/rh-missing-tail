@@ -754,4 +754,42 @@ lemma norm_ffun_le_ratio_mul_eta {s : ℂ} (hs1 : s ≠ 1) (hd : ‖s - 1‖ ≤
         apply mul_le_mul_of_nonneg_left _ hratio
         exact norm_etaZetaFun_le_half_K hs hσ K hden
 
+/-- **J3-D13 region-3, D(1,0.07) `‖ffun‖` bound, `tiny` made explicit.** Composes
+`norm_ffun_le_ratio_mul_eta` (0558) with the wide-band Γ lower bound
+`OnlineZetaGammaWide.norm_Gamma_lower_band_wide` (`‖Γ s‖ > 2/5` on `0 < Re s ≤ 1`,
+`|Im s| ≤ 6/100`), replacing the engine-error factor
+`2^{−K}(1/(Re s+K)+e^{−1})/‖Γ s‖` by `(5/2)·2^{−K}(1/(Re s+K)+e^{−1})`. NO RH CLAIM. -/
+lemma norm_ffun_le_D1_explicit {s : ℂ} (hs1 : s ≠ 1) (hd : ‖s - 1‖ ≤ (7 : ℝ) / 100)
+    (hs : 0 < s.re) (hσ : s.re ≤ 1) (ht : |s.im| ≤ (6 : ℝ) / 100)
+    (hden : 1 - (2 : ℂ) ^ (1 - s) ≠ 0) (K : ℕ) :
+    ‖OnlineZetaPoleRemoved.ffun s‖
+      ≤ (1 / (Real.log 2 * (1 - (7/100) * Real.log 2)))
+        * ((K : ℝ) / 2 + (5 / 2) * ((1 / 2 : ℝ) ^ K * (1 / (s.re + (K : ℝ)) + Real.exp (-1)))) := by
+  have h1 := norm_ffun_le_ratio_mul_eta hs1 hd hs hσ hden K
+  have hG : ‖Complex.Gamma s‖ > (2 : ℝ) / 5 :=
+    OnlineZetaGammaWide.norm_Gamma_lower_band_wide hs hσ ht
+  have hA : (0 : ℝ) ≤ (1 / 2 : ℝ) ^ K * (1 / (s.re + (K : ℝ)) + Real.exp (-1)) := by positivity
+  have htiny : (1 / 2 : ℝ) ^ K * (1 / (s.re + (K : ℝ)) + Real.exp (-1)) / ‖Complex.Gamma s‖
+      ≤ (5 / 2) * ((1 / 2 : ℝ) ^ K * (1 / (s.re + (K : ℝ)) + Real.exp (-1))) := by
+    have hG' : (2 : ℝ) / 5 ≤ ‖Complex.Gamma s‖ := le_of_lt hG
+    calc (1 / 2 : ℝ) ^ K * (1 / (s.re + (K : ℝ)) + Real.exp (-1)) / ‖Complex.Gamma s‖
+        ≤ (1 / 2 : ℝ) ^ K * (1 / (s.re + (K : ℝ)) + Real.exp (-1)) / ((2 : ℝ) / 5) :=
+          div_le_div_of_nonneg_left hA (by norm_num) hG'
+      _ = (5 / 2) * ((1 / 2 : ℝ) ^ K * (1 / (s.re + (K : ℝ)) + Real.exp (-1))) := by
+          field_simp
+  have hlog2pos : (0:ℝ) < Real.log 2 := by linarith [Real.log_two_gt_d9]
+  have hpos : (0:ℝ) < 1 - (7/100) * Real.log 2 := by
+    have : Real.log 2 < 1 := by linarith [Real.log_two_lt_d9]
+    nlinarith
+  have hratio : (0 : ℝ) ≤ 1 / (Real.log 2 * (1 - (7/100) * Real.log 2)) := by positivity
+  calc ‖OnlineZetaPoleRemoved.ffun s‖
+      ≤ (1 / (Real.log 2 * (1 - (7/100) * Real.log 2)))
+          * ((K : ℝ) / 2
+            + (1 / 2 : ℝ) ^ K * (1 / (s.re + (K : ℝ)) + Real.exp (-1)) / ‖Complex.Gamma s‖) := h1
+    _ ≤ (1 / (Real.log 2 * (1 - (7/100) * Real.log 2)))
+          * ((K : ℝ) / 2 + (5 / 2)
+            * ((1 / 2 : ℝ) ^ K * (1 / (s.re + (K : ℝ)) + Real.exp (-1)))) := by
+        apply mul_le_mul_of_nonneg_left _ hratio
+        linarith [htiny]
+
 end OnlineZetaAnnulusBound
