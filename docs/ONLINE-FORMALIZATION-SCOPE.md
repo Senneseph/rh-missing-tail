@@ -1493,11 +1493,40 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     (17454 jobs, 0 new warnings — only the pre-existing 230:56 ring-info
     baseline).
 
+    **J1-D13 region-4 high-band denominator bound DONE 2026-12-26**
+    (discovery 0563, unit 258, commit `51d5dae`): same module (now 1283
+    lines) — `two_cpow_im : Im(2^s) = 2^{Re s}·sin(Im s·log 2)` and
+    `norm_one_sub_two_cpow_ge_im : ‖1−2^s‖ ≥ 2^{Re s}·|sin(Im s·log 2)|`,
+    the DENOMINATOR lower bound the region-4 (annulus high band) eta-engine
+    route needs.  Route: `‖1−z‖ ≥ |Im z|` (`Complex.abs_im_le_norm`) plus the
+    imaginary-part computation `2^s = exp(log 2·s)` (`Complex.cpow_def_of_ne_zero`
+    + `Complex.log 2 = ↑(Real.log 2)` via `Complex.arg_ofReal_of_nonneg` +
+    `Complex.exp_im` + `Real.rpow_def_of_pos`).  WHY region 4 needs it: the
+    annulus high band is `|Im s| ∈ [14.11, 14.20]`, `Re s ∈ (−0.07, 1.07)`
+    (verified numerically); there `2^s` oscillates on a circle of radius
+    `2^{Re s} ∈ [1/2, 2]`, so the thin-band bound `‖1−2^{1−s}‖ ≥ 2^{1−σ}−1`
+    (needs small `|Im|`) does not extend, but `‖1−2^s‖ ≥ 2^{Re s}|sin(Im s
+    log 2)|` does (`|sin| ∈ [0.34, 0.47]` on the band, since `Im s·log 2 ∈
+    [9.77, 9.91]` sits ≥ 0.35 from the nearest multiple of `π`).  Traps: the
+    `hexp` block is a single `rw [Real.rpow_def_of_pos ...]` (closes by `rfl`,
+    no `congr`/`ring`); the final sin-argument reorder is one
+    `rw [mul_comm (Real.log 2) s.im]`; `|2^{Re s}·sin(...)|` must be split with
+    `abs_mul` + `abs_of_nonneg` before matching `2^{Re s}·|sin(...)|`.
+    Scratch `/tmp/denim.lean`: clean, 0 warnings.  Axiom probe clean (both
+    lemmas); targeted + full build green (17454 jobs, 0 new warnings).
+
     D13 remaining: (3) thin-band region-3 — the `Re s ≤ 0` sliver (pole at
     s = 1 via 1−s; sine-bound prerequisite DONE 0555, cancellation factor DONE 0560, sliver prerequisites DONE 0561, `‖ζ‖` assembly DONE 0562) and the `D(1, 0.1)` integral-rep part (ratio bound DONE 0556,
     η-composition ingredient DONE 0557, final `‖ffun‖` assembly DONE 0558,
     `tiny`-explicit Γ composition DONE 0559);
-    (4) upper branch via J1-in/J1-out engine; plus the D13 LOWER bound.
+    (4) upper branch: the high-band DENOMINATOR lower bound is DONE 0563
+    (`norm_one_sub_two_cpow_ge_im`); the full region-4 `‖ζ‖` upper bound
+    remains — the eta-engine remainder goes loose at high band (`‖Γ s‖`
+    decays like `e^{−πt/2}`), so it needs the FE route or the J1-in/J1-out
+    engine Γ machinery plus a certified `|sin(Im s log 2)| ≥ 1/3` on the
+    band.  Plus the D13 LOWER bound (NOT via the eta engine — lower-bounding
+    `‖η‖ = |1−2^{1−s}||ζ||` to bound `‖ζ‖` is circular; needs a Dirichlet or
+    direct method).
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via
