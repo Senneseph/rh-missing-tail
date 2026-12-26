@@ -1863,4 +1863,165 @@ lemma im_le_or_t_lo_le {s : ℂ} (hσ0 : 0 < s.re) (hσ1 : s.re ≤ 1)
     rw [habs] at hgap
     linarith [sqrt_gap_ge_tlo_sub_T02]
 
+/-! ## D13 whole-annulus assembly: annulus geometry, the wide GAP for the
+sliver / right-edge slices, and ffun lifts of the high-band edge bounds.
+These close the `Re s` cases the `0 < Re s ≤ 1` GAP engine (`im_le_or_t_lo_le`)
+does not reach.  NO RH CLAIM: pure geometry and norm estimates. -/
+
+/-! ## Shared geometry helpers -/
+
+lemma norm_sub_C_sq (s : ℂ) :
+    ‖s - C‖ ^ 2 = (s.re - 1 / 2) ^ 2 + (s.im - T02) ^ 2 := by
+  have hCre : C.re = 1 / 2 := by simp [C]
+  have hCit : C.im = T02 := by simp [C]
+  rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
+  have hr : (s - C).re = s.re - 1 / 2 := by simp [hCre]
+  have hi : (s - C).im = s.im - T02 := by simp [hCit]
+  rw [hr, hi]; ring
+
+lemma sqrt_le {q : ℝ} (hq0 : 0 ≤ q) (hq : (1 / 4 + T02 ^ 2 : ℝ) ≤ q ^ 2) :
+    Real.sqrt (1 / 4 + T02 ^ 2) ≤ q := (Real.sqrt_le_left hq0).mpr hq
+
+lemma Rin_ge_57_100 : (57 : ℝ) / 100 ≤ Rin := by
+  dsimp [Rin, etaBand, R, Δ]
+  have h2 : (59 : ℝ) / 100 ≤ Real.sqrt (1 / 4 + T02 ^ 2) :=
+    (Real.le_sqrt (by norm_num) (by positivity)).mpr (by norm_num [T02, T0])
+  linarith
+
+/-! ## Annulus outer-disk coordinate bounds (from `‖s - C‖ ≤ R`) -/
+
+lemma im_le_T02_add_R {s : ℂ} (h : ‖s - C‖ ≤ R) : s.im ≤ T02 + R := by
+  have h1 : ‖s - C‖ ^ 2 ≤ R ^ 2 := by
+    rw [pow_two, pow_two]; exact mul_self_le_mul_self (norm_nonneg _) h
+  have h2 : (s.im - T02) ^ 2 ≤ R ^ 2 := by rw [norm_sub_C_sq s] at h1; nlinarith
+  have hR0 : (0 : ℝ) ≤ R := by linarith [R_gt_7]
+  have habs : |s.im - T02| ≤ R := abs_le_of_sq_le_sq h2 hR0
+  linarith [(abs_le.mp habs).2]
+
+lemma T02_sub_R_le_im {s : ℂ} (h : ‖s - C‖ ≤ R) : T02 - R ≤ s.im := by
+  have h1 : ‖s - C‖ ^ 2 ≤ R ^ 2 := by
+    rw [pow_two, pow_two]; exact mul_self_le_mul_self (norm_nonneg _) h
+  have h2 : (s.im - T02) ^ 2 ≤ R ^ 2 := by rw [norm_sub_C_sq s] at h1; nlinarith
+  have hR0 : (0 : ℝ) ≤ R := by linarith [R_gt_7]
+  have habs : |s.im - T02| ≤ R := abs_le_of_sq_le_sq h2 hR0
+  linarith [(abs_le.mp habs).1]
+
+lemma re_ge_half_sub_R {s : ℂ} (h : ‖s - C‖ ≤ R) : 1 / 2 - R ≤ s.re := by
+  have h1 : ‖s - C‖ ^ 2 ≤ R ^ 2 := by
+    rw [pow_two, pow_two]; exact mul_self_le_mul_self (norm_nonneg _) h
+  have h2 : (s.re - 1 / 2) ^ 2 ≤ R ^ 2 := by rw [norm_sub_C_sq s] at h1; nlinarith
+  have hR0 : (0 : ℝ) ≤ R := by linarith [R_gt_7]
+  have habs : |s.re - 1 / 2| ≤ R := abs_le_of_sq_le_sq h2 hR0
+  linarith [(abs_le.mp habs).1]
+
+/-! ## Region-2 and high-band side conditions on the annulus -/
+
+lemma neg_67_10_le_half_sub_R : -(67 : ℝ) / 10 ≤ 1 / 2 - R := by
+  have hs : Real.sqrt (1 / 4 + T02 ^ 2) ≤ (719 : ℝ) / 100 :=
+    sqrt_le (by norm_num) (by norm_num [T02, T0])
+  dsimp [R, Δ]; linarith
+
+lemma T02_add_R_le_709_50 : T02 + R ≤ (709 : ℝ) / 50 := by
+  have hv : T02 = (707 : ℝ) / 100 := by norm_num [T02, T0]
+  have hs : Real.sqrt (1 / 4 + T02 ^ 2) ≤ (710 : ℝ) / 100 :=
+    sqrt_le (by norm_num) (by norm_num [T02, T0])
+  dsimp [R, Δ]; linarith
+
+lemma T02_add_R_le_143_10 : T02 + R ≤ (143 : ℝ) / 10 := by
+  have hv : T02 = (707 : ℝ) / 100 := by norm_num [T02, T0]
+  have hs : Real.sqrt (1 / 4 + T02 ^ 2) ≤ (722 : ℝ) / 100 :=
+    sqrt_le (by norm_num) (by norm_num [T02, T0])
+  dsimp [R, Δ]; linarith
+
+lemma neg_6_100_le_T02_sub_R : -(6 : ℝ) / 100 ≤ T02 - R := by
+  have hv : T02 = (707 : ℝ) / 100 := by norm_num [T02, T0]
+  have hs : Real.sqrt (1 / 4 + T02 ^ 2) ≤ (712 : ℝ) / 100 :=
+    sqrt_le (by norm_num) (by norm_num [T02, T0])
+  dsimp [R, Δ]; linarith
+
+/-! ## Wide GAP: `(Re s - 1/2)^2 ≤ (57/100)^2` covers the sliver and right-edge slices -/
+
+lemma abs_im_sub_T02_ge_wide {s : ℂ} (hwide : (s.re - 1 / 2) ^ 2 ≤ ((57 : ℝ) / 100) ^ 2)
+    (hlo : Rin ≤ ‖s - C‖) :
+    Real.sqrt (Rin ^ 2 - ((57 : ℝ) / 100) ^ 2) ≤ |s.im - T02| := by
+  have h1 : Rin ^ 2 ≤ ‖s - C‖ ^ 2 := by
+    rw [pow_two, pow_two]; exact mul_self_le_mul_self (le_of_lt Rin_pos) hlo
+  have h3 : Rin ^ 2 - ((57 : ℝ) / 100) ^ 2 ≤ (s.im - T02) ^ 2 := by
+    rw [norm_sub_C_sq s] at h1; linarith
+  have h4 : (0 : ℝ) ≤ Rin ^ 2 - ((57 : ℝ) / 100) ^ 2 := by
+    have := Rin_ge_57_100
+    nlinarith
+  calc Real.sqrt (Rin ^ 2 - ((57 : ℝ) / 100) ^ 2)
+      ≤ Real.sqrt ((s.im - T02) ^ 2) := Real.sqrt_le_sqrt h3
+    _ = |s.im - T02| := Real.sqrt_sq_eq_abs _
+
+/-- Wide-gap bottom floor: `T02 - Real.sqrt (Rin^2 - (57/100)^2) ≤ 6/100`.  The exact
+reduction is `502349 * 16 ≤ 7703^2`. -/
+lemma T02_sub_wide_gap_le : T02 - Real.sqrt (Rin ^ 2 - ((57 : ℝ) / 100) ^ 2) ≤ (6 : ℝ) / 100 := by
+  have hb : (0 : ℝ) ≤ Rin ^ 2 - ((57 : ℝ) / 100) ^ 2 := by
+    have := Rin_ge_57_100; nlinarith
+  have hkey : ((701 : ℝ) / 100) ^ 2 ≤ Rin ^ 2 - ((57 : ℝ) / 100) ^ 2 := by
+    have hRin : Rin = Real.sqrt (1 / 4 + T02 ^ 2) - 1 / 50 := by
+      dsimp [Rin, etaBand, R, Δ]; ring
+    have hRin2 : Rin ^ 2 = (1 / 4 + T02 ^ 2) - (1 / 25) * Real.sqrt (1 / 4 + T02 ^ 2)
+        + 1 / 2500 := by
+      rw [hRin]
+      have hs : Real.sqrt (1 / 4 + T02 ^ 2) ^ 2 = 1 / 4 + T02 ^ 2 :=
+        Real.sq_sqrt (by positivity)
+      nlinarith [hs]
+    have hsqrt : Real.sqrt (1 / 4 + T02 ^ 2) ≤ (7703 : ℝ) / 400 := by
+      have h1 : (1 / 4 + T02 ^ 2 : ℝ) = (502349 : ℝ) / 10000 := by norm_num [T02, T0]
+      rw [h1]
+      calc Real.sqrt ((502349 : ℝ) / 10000)
+          ≤ Real.sqrt (((7703 : ℝ) / 400) ^ 2) := Real.sqrt_le_sqrt (by norm_num)
+        _ = (7703 : ℝ) / 400 := Real.sqrt_sq (by norm_num)
+    have hR : (1 / 4 + T02 ^ 2 : ℝ) + 1 / 2500 - ((701 : ℝ) / 100) ^ 2
+        - ((57 : ℝ) / 100) ^ 2 = (7703 : ℝ) / 10000 := by norm_num [T02, T0]
+    have h3 : (1 / 25 : ℝ) * Real.sqrt (1 / 4 + T02 ^ 2) ≤ (7703 : ℝ) / 10000 := by
+      have := mul_le_mul_of_nonneg_left hsqrt (by norm_num : (0:ℝ) ≤ 1 / 25)
+      linarith
+    linarith
+  have hgoal : Real.sqrt (Rin ^ 2 - ((57 : ℝ) / 100) ^ 2) ≥ (701 : ℝ) / 100 :=
+    (Real.le_sqrt (by norm_num) hb).mpr hkey
+  have hv : T02 = (707 : ℝ) / 100 := by norm_num [T02, T0]
+  linarith
+
+/-- Case-split for the sliver / right-edge slices: an annulus point with
+`(Re s - 1/2)^2 ≤ (57/100)^2` lies either in the thin band (`Im s ≤ 6/100`) or
+above height 1 (`1 ≤ Im s`), the latter feeding the high-band edge bounds. -/
+lemma im_le_or_one_le {s : ℂ} (hwide : (s.re - 1 / 2) ^ 2 ≤ ((57 : ℝ) / 100) ^ 2)
+    (hlo : Rin ≤ ‖s - C‖) :
+    s.im ≤ (6 : ℝ) / 100 ∨ (1 : ℝ) ≤ s.im := by
+  by_cases hT : s.im ≤ T02
+  · left
+    have hgap := abs_im_sub_T02_ge_wide hwide hlo
+    have habs : |s.im - T02| = T02 - s.im := by
+      rw [abs_of_nonpos (show s.im - T02 ≤ 0 by linarith)]; ring
+    rw [habs] at hgap
+    linarith [T02_sub_wide_gap_le]
+  · right
+    have hgap := abs_im_sub_T02_ge_wide hwide hlo
+    have habs : |s.im - T02| = s.im - T02 := by
+      rw [abs_of_nonneg (show (0 : ℝ) ≤ s.im - T02 by linarith)]
+    rw [habs] at hgap
+    have hg : (0 : ℝ) ≤ Real.sqrt (Rin ^ 2 - ((57 : ℝ) / 100) ^ 2) := Real.sqrt_nonneg _
+    have hT2 : (1 : ℝ) ≤ T02 := by norm_num [T02, T0]
+    linarith
+
+/-! ## ffun-level lifts of the high-band edge `‖ζ‖` bounds (0568) -/
+lemma norm_ffun_le_high_band_left {s : ℂ} (hσ : -(7 : ℝ) / 100 < s.re) (hσ' : s.re ≤ 0)
+    (hIM : (1 : ℝ) ≤ s.im) (hIM' : s.im ≤ (709 : ℝ) / 50) :
+    ‖OnlineZetaPoleRemoved.ffun s‖
+      ≤ ‖s - 1‖ * (2 * 1 * 2 * ((2.7182818286:ℝ)^22 * (867/500)) * ((7/2) * (709/50))) := by
+  apply norm_ffun_le_of_norm_zeta_le
+  · intro h
+    have hre : s.re = (1 : ℝ) := by rw [h]; simp
+    linarith
+  · exact norm_zeta_le_high_band_left hσ hσ' hIM hIM'
+
+lemma norm_ffun_le_high_band_right {s : ℂ} (hs1 : s ≠ 1) (hσ : (1 : ℝ) ≤ s.re)
+    (hIM : (1 : ℝ) ≤ s.im) (hIM' : s.im ≤ (709 : ℝ) / 50) :
+    ‖OnlineZetaPoleRemoved.ffun s‖ ≤ ‖s - 1‖ * ((7/2) * (709/50)) := by
+  apply norm_ffun_le_of_norm_zeta_le hs1
+  exact norm_zeta_le_high_band_right hσ hIM hIM'
 end OnlineZetaAnnulusBound
