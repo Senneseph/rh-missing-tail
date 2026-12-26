@@ -1,0 +1,24 @@
+{
+ "id": "0569",
+ "ts": "2026-12-26T19:06:36Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 264,
+ "no_rh_claim": true,
+ "title": "J1-D13 thin-band right-edge ffun bound — pole-term cancellation closes the last upper-bound gap",
+ "facts": [
+  "Extend formal/RhAttack/OnlineZetaAnnulusBound.lean (1671 -> 1737 lines) with norm_ffun_le_thin_band_right_edge: s != 1, 1 <= Re s <= 107/100, |Im s| <= 6/100 => ||ffun s|| <= 2. This closes the LAST ||ffun|| upper-bound gap before the whole-annulus numeric assembly: the thin-band Re s in (1, 107/100) edge near s=1, which the D(1,1/10) ffun disk bounds (0558/0559, requiring Re s <= 1) and region 1 (Re s >= 107/100) left uncovered. NO RH CLAIM: a quantitative ||ffun|| upper bound on the pole-removed function.",
+  "Route (pole-term cancellation). Ap3.RvM.norm_riemannZeta_le_of_re_pos (kl-lookup: Ap3Growth.lean:51-68; PNT+ port via Zeta0EqZeta N=1) gives ||zeta s|| <= 1/2 + 1/||1-s|| + ||s||/Re s for 0 < Re s, s != 1. Since ffun s = (s-1)*zeta s off {1} (OnlineZetaPoleRemoved.ffun_eq_off_one), multiplying by ||s-1|| and using ||1-s|| = ||s-1|| (norm_sub_rev) cancels the pole term exactly: ||s-1||*(1/||1-s||) = 1. Then ||s-1|| <= 93/1000 (from Re s - 1 <= 7/100, |Im s| <= 6/100: (7/100)^2+(6/100)^2 = 85/10000 <= (93/1000)^2 = 8649/1000000, via Complex.norm_def + Complex.normSq_apply + Real.sqrt_le_sqrt + Real.sqrt_sq), ||s||/Re s <= ||s|| (div_le_self, Re s >= 1) <= ||s-1||+1 (norm_add_le), so ||ffun s|| <= (93/1000)/2 + 1 + (93/1000)*(93/1000+1) = ~1.148 <= 2 (norm_num). The bound is ABSOLUTE (not ||s-1||*M) — correct for the pole-removed ffun near s=1 where ffun -> 1; a ||s-1||*M form would blow up as s->1.",
+  "WHY this was the last gap (thin-band case-split now complete). The annulus (center C = 1/2 + (707/100)I, radius ~7.07-7.13) spans Im s in [0, 14.14]; for Re s near 1/2 the annulus points lie only near Im ~= 0 (bottom) or Im ~= 14 (top) — no middle-Im gap (0568 insight). Thin band (|Im s| <= 6/100) Re s case-split: Re s <= -7/100 region 2; -7/100 < Re s <= 0 sliver (0562); 0 < Re s <= 93/100 thin-band bound (0566); 93/100 < Re s <= 1 D(1,1/10) disk bounds (0567, denominator 1-2^{1-s} nonzero on D(1,1/10) off {1} since the other zeros are at |s-1| >= 2pi/log 2 ~ 9.06); 1 <= Re s <= 107/100 THIS lemma (0569); Re s >= 107/100 region 1 (0566 lift). High band (Im ~= 14) covered by J1out (0565) + the 0568 edges. Every annulus point now has an ||ffun|| upper bound (special points s=0, s=1: ffun(1)=1, ffun(0)=1/2, handled separately in the assembly). What remains: the NUMERIC assembly (bound ||s-1|| on the annulus, case-split, take max M) and the D13 LOWER bound.",
+  "Traps: (1) ring under sqrt — proving ||s-1|| = Real.sqrt((Re s -1)^2 + Im^2) needs `congr 1` to get under Real.sqrt before `ring` (ring alone fails on sqrt A = sqrt B); then Complex.norm_def + Complex.normSq_apply + (s-1).re/im simp. (2) field_simp [hx] ALONE closed the pole-cancellation equality ||s-1||*(1/2 + 1/||s-1|| + ||s||/Re s) = ||s-1||/2 + 1 + ||s-1||*(||s||/Re s) — a trailing `ring` then errored 'no goals to be solved'. (3) nlinarith derives x^2 <= y^2 from 0 <= x <= y, and z^2 <= c^2 from |z| <= c (via abs_le.mp). (4) docstring lines >100 chars are not flagged by the build (0558 precedent) but were wrapped anyway. Scratch /tmp/edge0569.lean validated 0 warnings before the repo edit.",
+  "Gates: scratch /tmp/edge0569.lean clean (0 warnings); targeted lake build RhAttack.OnlineZetaAnnulusBound green; full lake build green (17424 jobs, 0 errors, all four rhattack gates PASS — B3Abel doc-string warning pre-existing baseline); installed-module axiom probe /tmp/axprobe0569.lean clean [propext, Classical.choice, Quot.sound] (NO RhAttack. prefix); no sorry/admit/native_decide in the new block. No new import (Ap3Growth present from 0568). Commit 928db8e. Remaining D13: the whole-annulus numeric ||ffun|| assembly (case-split + bound ||s-1|| + max M) and the D13 LOWER bound (circular via the eta engine; needs a Dirichlet or direct method). Then D14-D18 and honline."
+ ],
+ "pins": {
+  "repo_head": "928db8e03c52d0f5f2ce39519f60af759055ca87",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaAnnulusBound.lean"
+  ]
+ }
+}

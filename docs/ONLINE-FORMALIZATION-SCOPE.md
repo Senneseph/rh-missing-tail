@@ -1613,6 +1613,22 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     warnings).  Axiom probe clean (both); targeted + full build green (17424 
     jobs, 0 errors, four gates PASS).
 
+    **J1-D13 thin-band right-edge `‖ffun‖` bound DONE 2026-12-26**
+    (discovery 0569, unit 264, commit `928db8e`): same module (1671 → 1737 
+    lines) — `norm_ffun_le_thin_band_right_edge` (`s ≠ 1`, `1 ≤ Re s ≤ 107/100`, 
+    `|Im s| ≤ 6/100`, `‖ffun‖ ≤ 2`) closes the LAST `‖ffun‖` upper-bound gap: 
+    the thin-band `Re s ∈ (1, 1.07)` edge near `s=1` that the D(1,1/10) disk 
+    bounds (0558/0559, `Re s ≤ 1`) left uncovered.  Route: pole-term 
+    cancellation — `Ap3.RvM.norm_riemannZeta_le_of_re_pos` gives 
+    `‖ζ s‖ ≤ 1/2 + 1/‖1−s‖ + ‖s‖/Re s`; times `‖s−1‖` the `‖s−1‖/‖1−s‖ = 1` 
+    cancels exactly, leaving an ABSOLUTE bound (`‖s−1‖ ≤ 93/1000`, 
+    `‖s‖/Re s ≤ ‖s−1‖+1`).  The thin-band `Re s` case-split is now COMPLETE 
+    (region 2 / sliver / thin / disk / right-edge / region 1).  Traps: `congr 1` 
+    needed under `Real.sqrt` before `ring`; `field_simp` alone closed the 
+    cancellation equality.  Scratch `/tmp/edge0569.lean`: clean (0 warnings). 
+    Axiom probe clean; targeted + full build green (17424 jobs, 0 errors, four 
+    gates PASS).
+
     D13 remaining: (3) thin-band region-3 — the `Re s ≤ 0` sliver (pole at
     s = 1 via 1−s; sine-bound prerequisite DONE 0555, cancellation factor DONE 0560, sliver prerequisites DONE 0561, `‖ζ‖` assembly DONE 0562) and the `D(1, 0.1)` integral-rep part (ratio bound DONE 0556, disk radius extended 7/100→1/10 DONE 0567,
     η-composition ingredient DONE 0557, final `‖ffun‖` assembly DONE 0558,
@@ -1624,13 +1640,12 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     covers the α-annulus high band).  The Ffun-level region bound suite 
     is DONE 0566 (`norm_ffun_le_of_norm_zeta_le` + 5 region lifts, 
     `‖ffun‖ ≤ ‖s−1‖·M`).  Remaining for the annulus `‖ffun‖` UPPER bound: the high-band `Re s` EDGES are 
-    DONE 0568 (left edge via the FE at `1−s` + `riemannZeta_linear_growth`, 
-    right edge via a direct δ=1 linear-growth specialization).  What remains: 
-    the whole-annulus NUMERIC assembly (bound `‖s−1‖` on the annulus + 
-    case-split the regions) and the thin-band `Re s ∈ (1, 1.07)` edge near 
-    s=1 (the D(1,1/10) ffun disk bounds 0558/0559 require `Re s ≤ 1`, so the 
-    `Re s > 1` side is uncovered — needs a right-half-plane treatment or 
-    exclusion).  Plus the D13 LOWER bound (NOT via the eta engine — 
+    DONE 0568 and the thin-band `Re s ∈ (1, 1.07)` edge near s=1 is DONE 0569 
+    (pole-term cancellation via `norm_riemannZeta_le_of_re_pos`, `‖ffun‖ ≤ 2`). 
+    EVERY annulus point now has an `‖ffun‖` upper bound.  What remains: the 
+    whole-annulus NUMERIC assembly (bound `‖s−1‖` on the annulus + case-split 
+    the regions + take the max `M`; special points s=0, s=1 via `ffun(1)=1`, 
+    `ffun(0)=1/2`).  Plus the D13 LOWER bound (NOT via the eta engine — 
     lower-bounding `‖η‖ = |1−2^{1−s}||ζ||` to bound `‖ζ‖` is circular; needs 
     a Dirichlet or direct method).
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
