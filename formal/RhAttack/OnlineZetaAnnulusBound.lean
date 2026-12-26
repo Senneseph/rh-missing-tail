@@ -5,6 +5,7 @@ import RhAttack.OnlineZetaEta6
 import RhAttack.OnlineZetaEta7
 import RhAttack.OnlineZetaGammaWide
 import RhAttack.OnlineZetaPoleRemoved
+import RhAttack.OnlineZetaJ1Engine
 
 /-
 OnlineZetaAnnulusBound.lean — J1-D13a: the Dirichlet-region bound on `ζ`
@@ -1436,4 +1437,92 @@ theorem norm_zeta_le_high_band {s : ℂ} (hσ0 : 0 < s.re) (hσ : s.re ≤ 1)
           by linarith [hengine, heng]
         linarith [h1, hterm]
     _ = (76:ℝ) := by norm_num
+/-- **J3-D13 region-4 `‖ζ‖` upper bound, FULL J1-out high band.**  For
+`0 < Re s ≤ 1` and `t_lo ≤ Im s ≤ t_hi2` (the J1-out engine band
+`[14.1199499, 14.2]`, which contains the α-annulus high band
+`[14.12022, 14.19753]`),
+
+`‖riemannZeta s‖ ≤ 121`.
+
+Route: the eta engine at K = 80 (height-free on `0 < Re s ≤ 1`), the J1-out
+engine Γ lower bound `OnlineZetaJ1Engine.norm_Gamma_lower_J1out`
+(`Glo2 = 3.32e-24 ≤ ‖Γ s‖`), the denominator bound `‖1−2^{1−s}‖ ≥ 1/3`
+(`norm_one_sub_two_cpow_ge_high_band`, whose band `[14.11, 14.2]` contains the
+J1-out band), and termwise `‖etaEuler s 80‖ ≤ 40`.  Main term `≤ 40/(1/3) = 120`;
+the engine error `2^{-80}(1/(Re s+80)+e^{-1})/(‖Γ s‖·‖1−2^{1−s}‖) ≤ 1` via the
+chain `(1/2)^80·(81/80) ≤ Glo2·(1/3) ≤ ‖Γ s‖·‖1−2^{1−s}‖` and exact rational
+arithmetic (`2^80 = 1208925819614629174706176`).  Total `≤ 121`.  This completes
+the region-4 high-band `‖ζ‖` upper bound on the band the Fourier contour shift
+needs.  NO RH CLAIM. -/
+theorem norm_zeta_le_high_band_J1out {s : ℂ} (hσ0 : 0 < s.re) (hσ : s.re ≤ 1)
+    (htlo : OnlineZetaJ1Engine.t_lo ≤ s.im) (hthi : s.im ≤ OnlineZetaJ1Engine.t_hi2) :
+    ‖riemannZeta s‖ ≤ 121 := by
+  have htlo' : (1411:ℝ)/100 ≤ s.im := by
+    have h : (1411:ℝ)/100 ≤ OnlineZetaJ1Engine.t_lo := by
+      have hv : OnlineZetaJ1Engine.t_lo = (141199499053:ℝ)/10000000000 := rfl
+      rw [hv]
+      norm_num
+    linarith
+  have hthi' : s.im ≤ (71:ℝ)/5 := by
+    have h : OnlineZetaJ1Engine.t_hi2 = (71:ℝ)/5 := rfl
+    linarith
+  have hden3 : ‖(1:ℂ) - (2:ℂ)^(1-s)‖ ≥ (1:ℝ)/3 :=
+    norm_one_sub_two_cpow_ge_high_band hσ htlo' hthi'
+  have hden : (1:ℂ) - (2:ℂ)^(1-s) ≠ 0 := by
+    intro h; rw [h] at hden3; norm_num at hden3
+  have hG : OnlineZetaJ1Engine.Glo2 ≤ ‖Complex.Gamma s‖ :=
+    OnlineZetaJ1Engine.norm_Gamma_lower_J1out hσ0 hσ htlo hthi
+  have hK2 : ‖etaEuler s 80‖ ≤ (40:ℝ) := by
+    have h := norm_etaEuler_le_K_div_two (le_of_lt hσ0) 80
+    norm_num at h ⊢; linarith
+  have hengine : ‖riemannZeta s - etaEuler s 80/(1-(2:ℂ)^(1-s))‖ ≤
+      (1/2:ℝ)^80 * (1/(s.re + (80:ℝ)) + Real.exp (-1)) /
+        (‖Complex.Gamma s‖ * ‖(1:ℂ) - (2:ℂ)^(1-s)‖) :=
+    etaEuler_engine_bound s hσ0 hσ 80 hden
+  have hterm : ‖etaEuler s 80/(1-(2:ℂ)^(1-s))‖ ≤ (120:ℝ) := by
+    rw [norm_div]
+    calc ‖etaEuler s 80‖ / ‖(1:ℂ)-(2:ℂ)^(1-s)‖ ≤ (40:ℝ)/((1:ℝ)/3) := by gcongr
+      _ = (120:ℝ) := by norm_num
+  have heng : (1/2:ℝ)^80 * (1/(s.re+(80:ℝ)) + Real.exp (-1)) /
+      (‖Complex.Gamma s‖ * ‖(1:ℂ)-(2:ℂ)^(1-s)‖) ≤ (1:ℝ) := by
+    have hN : (1/2:ℝ)^80 * (1/(s.re+(80:ℝ)) + Real.exp (-1))
+        ≤ (1/2:ℝ)^80 * ((81:ℝ)/80) := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      have h1 : 1/(s.re+(80:ℝ)) ≤ (1:ℝ)/80 := by
+        apply one_div_le_one_div_of_le (by linarith)
+        linarith
+      have h2 : Real.exp (-1) ≤ (1:ℝ) := Real.exp_le_one_iff.mpr (by linarith)
+      linarith
+    have hD : OnlineZetaJ1Engine.Glo2 * ((1:ℝ)/3)
+        ≤ ‖Complex.Gamma s‖ * ‖(1:ℂ)-(2:ℂ)^(1-s)‖ :=
+      mul_le_mul hG hden3 (by norm_num) (norm_nonneg _)
+    have hNumGlo : (1/2:ℝ)^80 * ((81:ℝ)/80)
+        ≤ OnlineZetaJ1Engine.Glo2 * ((1:ℝ)/3) := by
+      have hGlo : OnlineZetaJ1Engine.Glo2
+          = (16611811990177:ℝ)/5000000000000000000000000 := rfl
+      rw [hGlo]
+      have h2pow : (2:ℝ)^80 = 1208925819614629174706176 := by norm_num
+      rw [show (1/2:ℝ)^80 = 1/(2:ℝ)^80 by rw [one_div, inv_pow]; norm_num, h2pow]
+      norm_num
+    have hdenomPos : (0:ℝ) < ‖Complex.Gamma s‖ * ‖(1:ℂ)-(2:ℂ)^(1-s)‖ :=
+      mul_pos (norm_pos_iff.mpr (Complex.Gamma_ne_zero_of_re_pos hσ0))
+        (norm_pos_iff.mpr hden)
+    have hfinal : (1/2:ℝ)^80 * (1/(s.re+(80:ℝ)) + Real.exp (-1))
+        ≤ ‖Complex.Gamma s‖ * ‖(1:ℂ)-(2:ℂ)^(1-s)‖ := by
+      linarith [hN, hNumGlo, hD]
+    exact (div_le_one hdenomPos).mpr hfinal
+  calc ‖riemannZeta s‖
+      ≤ ‖riemannZeta s - etaEuler s 80/(1-(2:ℂ)^(1-s))‖
+        + ‖etaEuler s 80/(1-(2:ℂ)^(1-s))‖ := by
+          have h := norm_add_le (riemannZeta s - etaEuler s 80/(1-(2:ℂ)^(1-s)))
+            (etaEuler s 80/(1-(2:ℂ)^(1-s)))
+          have hEq : (riemannZeta s - etaEuler s 80/(1-(2:ℂ)^(1-s)))
+            + etaEuler s 80/(1-(2:ℂ)^(1-s)) = riemannZeta s := by ring
+          rw [hEq] at h; exact h
+    _ ≤ (1:ℝ) + (120:ℝ) := by
+        have h1 : ‖riemannZeta s - etaEuler s 80/(1-(2:ℂ)^(1-s))‖ ≤ (1:ℝ) :=
+          by linarith [hengine, heng]
+        linarith [h1, hterm]
+    _ = (121:ℝ) := by norm_num
+
 end OnlineZetaAnnulusBound
