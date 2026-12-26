@@ -2,6 +2,7 @@ import Mathlib
 import RhAttack.OnlineZetaGammaBound
 import RhAttack.OnlineZetaGammaUpperBand
 import RhAttack.OnlineZetaEta6
+import RhAttack.OnlineZetaEta7
 import RhAttack.OnlineZetaGammaWide
 import RhAttack.OnlineZetaPoleRemoved
 
@@ -1068,5 +1069,169 @@ lemma etaEuler_engine_identity_sliver {s : ℂ} (hs0 : s ≠ 0)
     _ = OnlineZetaEta6.etaEuler (1 - s) K
         + OnlineZetaEta6.etaRemK (1 - s) K / Complex.Gamma (1 - s) :=
         OnlineZetaEta6.etaEuler_split (1 - s) hw K
+
+/-- Sliver `‖ζ` assembly: for `s ≠ 0`, `−7/100 < Re s ≤ 0`, `|Im s| ≤ 6/100`,
+`‖riemannZeta s‖ ≤ 24`.  Route: FE at `1−s` (D13b template), rewrite
+`cos(π(1−s)/2) = sin(πs/2)`, pair `sin(πs/2)` with `1−2^s` via the 0560
+cancellation factor (`≤ 3`), multiply through the 0561 engine identity for
+`(1−2^s)·ζ(1−s)`, and bound the factors (etaEuler `≤ K/2`, Γ `≤ 2`,
+remainder `≤ 1` by the left/right case split).  NO RH CLAIM. -/
+theorem norm_zeta_le_on_sliver {s : ℂ} (hs0 : s ≠ 0) (hσ : -(7 : ℝ) / 100 < s.re)
+    (hσ' : s.re ≤ 0) (hIM : |s.im| ≤ (6 : ℝ) / 100) :
+    ‖riemannZeta s‖ ≤ 24 := by
+  -- Re(1-s) facts
+  have hrew : (1 - s : ℂ).re = 1 - s.re := by simp
+  have hw1 : (1:ℝ) ≤ (1 - s).re := by rw [hrew]; linarith
+  have hw2 : (1 - s).re ≤ (107:ℝ) / 100 := by rw [hrew]; linarith
+  have hwp : (0:ℝ) < (1 - s).re := by linarith
+  -- FE side conditions
+  have hnn : ∀ n : ℕ, (1 - s) ≠ -(n : ℂ) := by
+    intro n hn
+    have hre := congr_arg (·.re) hn
+    have h1 : (1 - s : ℂ).re = 1 - s.re := by simp
+    have h2 : (-(n : ℂ)).re = -(n : ℝ) := by simp
+    rw [h1, h2] at hre
+    linarith
+  have hsne1 : (1 : ℂ) - s ≠ 1 := by
+    intro h
+    apply hs0
+    calc s = (1:ℂ) - (1 - s) := by ring
+      _ = (1:ℂ) - 1 := by rw [h]
+      _ = 0 := by ring
+  have hFE := riemannZeta_one_sub hnn hsne1
+  have hrw : (1 : ℂ) - (1 - s) = s := by ring
+  rw [hrw] at hFE
+  -- cos(π(1-s)/2) = sin(πs/2)
+  have hcos : Complex.cos (π * (1 - s) / 2) = Complex.sin ((π : ℂ) * s / 2) := by
+    have h1 : π * (1 - s) / 2 = π / 2 - (π : ℂ) * s / 2 := by
+      ring
+    rw [h1, Complex.cos_pi_div_two_sub]
+  -- engine identity (0561) at K = 3
+  have hident := etaEuler_engine_identity_sliver hs0 hσ' 3
+  -- denominator nonzero (0561)
+  have hden := one_sub_two_cpow_ne_zero_of_sliver hs0 hIM
+  -- cancellation factor (0560)
+  have hcancel := norm_sin_pi_s_div_two_sdiv_one_sub_two_cpow_le hs0 hσ hσ' hIM
+  -- etaEuler bound
+  have hetaE := norm_etaEuler_le_K_div_two (by linarith : (0:ℝ) ≤ (1 - s).re) 3
+  -- Gamma bound (0561)
+  have hgam := norm_Gamma_one_sub_le_two_on_sliver hσ hσ'
+  -- Gamma nonzero
+  have hGnz : Complex.Gamma (1 - s) ≠ 0 := Complex.Gamma_ne_zero_of_re_pos hwp
+  -- (2pi) factor bound (D13b hb2)
+  have hb2 : ‖(2 * (π : ℂ)) ^ (-(1 - s))‖ ≤ 1 := by
+    have hbase : (2 * (π : ℂ)) = (((2 * π : ℝ)) : ℂ) := by push_cast; ring
+    rw [hbase, Complex.norm_cpow_eq_rpow_re_of_pos (by positivity : (0:ℝ) < 2 * π)]
+    have hre : (-(1 - s) : ℂ).re = s.re - 1 := by simp
+    rw [hre]
+    calc (2 * π) ^ (s.re - 1) ≤ (2 * π) ^ (0:ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le (by linarith [Real.pi_gt_three]) (by linarith)
+      _ = 1 := Real.rpow_zero _
+  have hb1 : ‖(2:ℂ)‖ ≤ 2 := by norm_num
+  -- remainder bound (case analysis on Re s = 0 vs Re s < 0)
+  have hrem : ‖etaRemK (1 - s) 3‖ ≤ 1 := by
+    by_cases h : (1 - s).re = 1
+    · -- Re s = 0: left remainder bound
+      have hL : ‖etaRemK (1 - s) 3‖
+          ≤ (1/2:ℝ)^3 * (1/((1 - s).re + 3) + Real.exp (-1)) :=
+        etaRemK_norm_bound (1 - s) hwp (by linarith) 3
+      have hexp : Real.exp (-1) ≤ 1 := by
+        have h1 : Real.exp (-1) < 1 := Real.exp_lt_one_iff.mpr (by norm_num)
+        linarith
+      calc ‖etaRemK (1 - s) 3‖
+          ≤ (1/2:ℝ)^3 * (1/((1 - s).re + 3) + Real.exp (-1)) := hL
+        _ ≤ (1/2:ℝ)^3 * (1/((1:ℝ) + 3) + 1) := by gcongr
+        _ ≤ 1 := by norm_num
+    · -- Re s < 0: Re(1-s) > 1, right remainder bound
+      have hgt : (1:ℝ) < (1 - s).re := by
+        by_contra hc
+        have hle : (1 - s).re ≤ 1 := by linarith
+        have heq : (1 - s).re = 1 := by linarith
+        exact h heq
+      have hR : ‖etaRemK (1 - s) 3‖
+          ≤ (1/2:ℝ)^3 * (1/((1 - s).re + 3)
+            + (2 * (1 - s).re)^((1 - s).re - 1) * Real.exp (-1)
+            + 2 * (2 * (1 - s).re)^((1 - s).re - 1) * Real.exp (-(2 * (1 - s).re))) :=
+        etaRemK_norm_bound_right hgt 3
+      have ht1 : 1/((1 - s).re + 3) ≤ 1/4 := by
+        apply div_le_div_of_nonneg_left (by norm_num) (by linarith)
+        linarith
+      have hrpow : (2 * (1 - s).re)^((1 - s).re - 1) ≤ 2 * (1 - s).re := by
+        calc (2 * (1 - s).re)^((1 - s).re - 1) ≤ (2 * (1 - s).re)^(1:ℝ) :=
+            Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)
+          _ = 2 * (1 - s).re := Real.rpow_one _
+      have hexp1 : Real.exp (-1) ≤ 1 := by
+        have h1 : Real.exp (-1) < 1 := Real.exp_lt_one_iff.mpr (by norm_num)
+        linarith
+      have hexp2 : Real.exp (-(2 * (1 - s).re)) ≤ 1 := by
+        have h1 : Real.exp (-(2 * (1 - s).re)) < 1 :=
+          Real.exp_lt_one_iff.mpr (by linarith)
+        linarith
+      have hp2 : (2 * (1 - s).re)^((1 - s).re - 1) * Real.exp (-1) ≤ (214:ℝ)/100 := by
+        calc (2 * (1 - s).re)^((1 - s).re - 1) * Real.exp (-1)
+            ≤ (2 * (1 - s).re) * Real.exp (-1) :=
+              mul_le_mul_of_nonneg_right hrpow (by positivity)
+          _ ≤ (2 * (1 - s).re) * 1 :=
+              mul_le_mul_of_nonneg_left hexp1 (by linarith)
+          _ = 2 * (1 - s).re := by ring
+          _ ≤ (214:ℝ)/100 := by linarith
+      have hstep : (2 * (1 - s).re)^((1 - s).re - 1) * Real.exp (-(2 * (1 - s).re))
+          ≤ (214:ℝ)/100 := by
+        calc (2 * (1 - s).re)^((1 - s).re - 1) * Real.exp (-(2 * (1 - s).re))
+            ≤ (2 * (1 - s).re) * Real.exp (-(2 * (1 - s).re)) :=
+              mul_le_mul_of_nonneg_right hrpow (by positivity)
+          _ ≤ (2 * (1 - s).re) * 1 :=
+              mul_le_mul_of_nonneg_left hexp2 (by linarith)
+          _ = 2 * (1 - s).re := by ring
+          _ ≤ (214:ℝ)/100 := by linarith
+      have hp3 : 2 * (2 * (1 - s).re)^((1 - s).re - 1) * Real.exp (-(2 * (1 - s).re))
+          ≤ 2 * ((214:ℝ)/100) := by
+        calc 2 * (2 * (1 - s).re)^((1 - s).re - 1) * Real.exp (-(2 * (1 - s).re))
+            = 2 * ((2 * (1 - s).re)^((1 - s).re - 1) * Real.exp (-(2 * (1 - s).re))) := by ring
+          _ ≤ 2 * ((214:ℝ)/100) :=
+              mul_le_mul_of_nonneg_left hstep (by norm_num)
+      calc ‖etaRemK (1 - s) 3‖
+          ≤ (1/2:ℝ)^3 * (1/((1 - s).re + 3)
+            + (2 * (1 - s).re)^((1 - s).re - 1) * Real.exp (-1)
+            + 2 * (2 * (1 - s).re)^((1 - s).re - 1) * Real.exp (-(2 * (1 - s).re))) := hR
+        _ ≤ (1/2:ℝ)^3 * (1/4 + (214:ℝ)/100 + 2 * ((214:ℝ)/100)) := by
+            refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
+            linarith [ht1, hp2, hp3]
+        _ ≤ 1 := by norm_num
+  -- pointwise identity
+  have hζ1 : riemannZeta (1 - s)
+      = (etaEuler (1 - s) 3 + etaRemK (1 - s) 3 / Complex.Gamma (1 - s))
+        / (1 - (2:ℂ)^s) := by
+    rw [eq_div_iff hden, mul_comm]
+    exact hident
+  have hpoint : riemannZeta s
+      = (2:ℂ) * (2 * (π:ℂ))^(-(1 - s))
+        * (Complex.sin ((π:ℂ) * s / 2) / (1 - (2:ℂ)^s))
+        * (Complex.Gamma (1 - s) * etaEuler (1 - s) 3 + etaRemK (1 - s) 3) := by
+    rw [hFE, hcos, hζ1]
+    field_simp [hGnz, hden]
+  have hlast : ‖Complex.Gamma (1 - s) * etaEuler (1 - s) 3 + etaRemK (1 - s) 3‖
+      ≤ 2 * ((3:ℝ)/2) + 1 := by
+    calc ‖Complex.Gamma (1 - s) * etaEuler (1 - s) 3 + etaRemK (1 - s) 3‖
+        ≤ ‖Complex.Gamma (1 - s) * etaEuler (1 - s) 3‖ + ‖etaRemK (1 - s) 3‖ :=
+          norm_add_le _ _
+      _ = ‖Complex.Gamma (1 - s)‖ * ‖etaEuler (1 - s) 3‖ + ‖etaRemK (1 - s) 3‖ := by
+          rw [norm_mul]
+      _ ≤ 2 * ((3:ℝ)/2) + 1 := by
+          have h1 : ‖Complex.Gamma (1 - s)‖ * ‖etaEuler (1 - s) 3‖ ≤ 2 * ((3:ℝ)/2) :=
+            mul_le_mul hgam hetaE (norm_nonneg _) (by norm_num)
+          linarith [h1, hrem]
+  calc ‖riemannZeta s‖
+      = ‖(2:ℂ) * (2 * (π:ℂ))^(-(1 - s))
+          * (Complex.sin ((π:ℂ) * s / 2) / (1 - (2:ℂ)^s))
+          * (Complex.Gamma (1 - s) * etaEuler (1 - s) 3 + etaRemK (1 - s) 3)‖ := by
+        rw [hpoint]
+    _ = ‖(2:ℂ)‖ * ‖(2 * (π:ℂ))^(-(1 - s))‖
+          * ‖Complex.sin ((π:ℂ) * s / 2) / (1 - (2:ℂ)^s)‖
+          * ‖Complex.Gamma (1 - s) * etaEuler (1 - s) 3 + etaRemK (1 - s) 3‖ := by
+        simp
+    _ ≤ 2 * 1 * 3 * (2 * ((3:ℝ)/2) + 1) := by
+        gcongr
+    _ = 24 := by norm_num
 
 end OnlineZetaAnnulusBound
