@@ -1515,16 +1515,39 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     Scratch `/tmp/denim.lean`: clean, 0 warnings.  Axiom probe clean (both
     lemmas); targeted + full build green (17454 jobs, 0 new warnings).
 
+    **J1-D13 region-4 `‖ζ‖` upper bound DONE 2026-12-26**
+    (discovery 0564, unit 259, commit `7c786e4`): same module (now 1439
+    lines) — the FIRST region-4 (annulus high band) `‖ζ‖` UPPER bound and its
+    two prerequisites: `abs_sin_im_mul_log_two_ge` (for `1411/100 ≤ t ≤ 71/5`,
+    `|sin(t·log 2)| ≥ 1/3`), `norm_one_sub_two_cpow_ge_high_band` (`Re s ≤ 1`,
+    high band ⇒ `‖1−2^{1−s}‖ ≥ 1/3`), and `norm_zeta_le_high_band`
+    (`0 < Re s ≤ 1`, `1414/100 ≤ Im s ≤ 709/50` ⇒ `‖ζ s‖ ≤ 76`).  KEY ENABLER:
+    the repo already has the TIGHT high-band Γ lower bound
+    `OnlineZetaGammaUpperBand.norm_Gamma_upper_band` (`‖Γ s‖ > 41/10^15`,
+    increment 5d) versus the loose J1 `Glo = 3.77e-23`, so the eta engine at
+    K=50 gives a finite bound: main `≤ 25/(1/3) = 75` + engine error `≤ 1`
+    (exact rational arithmetic, `2^50 = 1125899906842624`).  Sine cert route:
+    `sin x = −sin(x−3π)` (`sin_sub_two_pi`+`sin_sub_pi`), reduced angle
+    `x−3π ∈ [7/20, π/2]`, monotonicity + `sin_ge_sub_cube` at `7/20`.  Traps:
+    the final `gcongr` could not chain the engine bound with the error bound
+    (fixed by an explicit `linarith [hengine, heng]`); the WHITESPACE linter
+    flags fraction patterns in SIGNATURE BINDERS only (fixed by spaced style
+    `(1411 : ℝ) / 100`); `abs_sin` absent (use `Real.sin_neg`+`abs_neg`).
+    Scratch `/tmp/final0564.lean`: clean, 0 warnings.  Axiom probe clean (all
+    three); targeted + full build green (17454 jobs, 0 new warnings).
+
     D13 remaining: (3) thin-band region-3 — the `Re s ≤ 0` sliver (pole at
     s = 1 via 1−s; sine-bound prerequisite DONE 0555, cancellation factor DONE 0560, sliver prerequisites DONE 0561, `‖ζ‖` assembly DONE 0562) and the `D(1, 0.1)` integral-rep part (ratio bound DONE 0556,
     η-composition ingredient DONE 0557, final `‖ffun‖` assembly DONE 0558,
     `tiny`-explicit Γ composition DONE 0559);
     (4) upper branch: the high-band DENOMINATOR lower bound is DONE 0563
-    (`norm_one_sub_two_cpow_ge_im`); the full region-4 `‖ζ‖` upper bound
-    remains — the eta-engine remainder goes loose at high band (`‖Γ s‖`
-    decays like `e^{−πt/2}`), so it needs the FE route or the J1-in/J1-out
-    engine Γ machinery plus a certified `|sin(Im s log 2)| ≥ 1/3` on the
-    band.  Plus the D13 LOWER bound (NOT via the eta engine — lower-bounding
+    (`norm_one_sub_two_cpow_ge_im`) and the region-4 `‖ζ‖` UPPER bound on the
+    TIGHT-Γ sub-band `1414/100 ≤ Im s ≤ 709/50` is DONE 0564
+    (`norm_zeta_le_high_band ≤ 76`, eta engine K=50 + 
+    `norm_Gamma_upper_band`).  The FULL high band `[14.11, 14.20]` extends via
+    `norm_Gamma_lower_J1out` (`Glo2 = 3.32e-24`, covers the α-annulus high band)
+    at larger K (~90), plus the `Re s ≤ 0` / `Re s ≥ 1` parts of the annulus.
+    Plus the D13 LOWER bound (NOT via the eta engine — lower-bounding
     `‖η‖ = |1−2^{1−s}||ζ||` to bound `‖ζ‖` is circular; needs a Dirichlet or
     direct method).
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
