@@ -1280,4 +1280,160 @@ lemma norm_one_sub_two_cpow_ge_im (s : ℂ) :
   rw [abs_mul, abs_of_nonneg hpos] at h1
   exact h1
 
+/-- **High-band sine certification.**  For `1411/100 ≤ t ≤ 71/5`,
+
+`|sin(t·log 2)| ≥ 1/3`.
+
+Route: reduce `sin(t·log 2) = −sin(t·log 2 − 3π)` (via `sin_sub_two_pi` +
+`sin_sub_pi`); the reduced angle `t·log 2 − 3π ∈ [7/20, π/2]` (numeric bounds
+`log_two_gt_d9`/`log_two_lt_d9`, `pi_gt_d4`/`pi_lt_d4`), so by monotonicity
+`sin(t·log 2 − 3π) ≥ sin(7/20) ≥ 7/20 − (7/20)³/6 ≥ 1/3` (`sin_ge_sub_cube`).
+This certifies the high-band eta-engine denominator `‖1−2^{1−s}‖ ≥ 1/3`
+(`norm_one_sub_two_cpow_ge_high_band`).  NO RH CLAIM. -/
+lemma abs_sin_im_mul_log_two_ge {t : ℝ} (ht1 : (1411 : ℝ) / 100 ≤ t) (ht2 : t ≤ (71 : ℝ) / 5) :
+    |Real.sin (t * Real.log 2)| ≥ (1:ℝ)/3 := by
+  set x := t * Real.log 2 with hx
+  have hlog2pos : (0:ℝ) < Real.log 2 := by linarith [Real.log_two_gt_d9]
+  have hred : Real.sin (x - 3*Real.pi) = -Real.sin x := by
+    have h : x - 3*Real.pi = (x - Real.pi) - 2*Real.pi := by ring
+    rw [h, Real.sin_sub_two_pi, Real.sin_sub_pi]
+  have hlo : (7:ℝ)/20 ≤ x - 3*Real.pi := by
+    have h1 : (1411:ℝ)/100 * Real.log 2 ≤ t * Real.log 2 :=
+      mul_le_mul_of_nonneg_right ht1 hlog2pos.le
+    have h2 : (1411:ℝ)/100 * (0.6931471803:ℝ) < (1411:ℝ)/100 * Real.log 2 :=
+      mul_lt_mul_of_pos_left Real.log_two_gt_d9 (by norm_num)
+    have h3 : 3 * Real.pi < 3 * (3.1416:ℝ) := by linarith [Real.pi_lt_d4]
+    have h4 : (1411:ℝ)/100 * (0.6931471803:ℝ) - 3*(3.1416:ℝ) ≥ (7:ℝ)/20 := by norm_num
+    linarith
+  have hhi : x - 3*Real.pi ≤ Real.pi/2 := by
+    have h1 : t * Real.log 2 ≤ (71:ℝ)/5 * Real.log 2 :=
+      mul_le_mul_of_nonneg_right ht2 hlog2pos.le
+    have h2 : (71:ℝ)/5 * Real.log 2 < (71:ℝ)/5 * (0.6931471808:ℝ) :=
+      mul_lt_mul_of_pos_left Real.log_two_lt_d9 (by norm_num)
+    have h3 : (7:ℝ) * Real.pi / 2 > (7:ℝ) * (3.1415:ℝ) / 2 := by linarith [Real.pi_gt_d4]
+    have h4 : (71:ℝ)/5 * (0.6931471808:ℝ) ≤ (7:ℝ) * (3.1415:ℝ) / 2 := by norm_num
+    linarith
+  have hmono : Real.sin ((7:ℝ)/20) ≤ Real.sin (x - 3*Real.pi) :=
+    Real.sin_le_sin_of_le_of_le_pi_div_two (by linarith [Real.pi_pos]) hhi hlo
+  have hcubic : Real.sin ((7:ℝ)/20) ≥ (1:ℝ)/3 := by
+    have h := Real.sin_ge_sub_cube (show (0:ℝ) ≤ 7/20 by norm_num)
+    have hnum : (7:ℝ)/20 - (7/20:ℝ)^3/6 ≥ (1:ℝ)/3 := by norm_num
+    linarith
+  have hnn : (0:ℝ) ≤ Real.sin (x - 3*Real.pi) :=
+    Real.sin_nonneg_of_mem_Icc ⟨by linarith, by linarith [Real.pi_pos]⟩
+  have habs : |Real.sin x| = Real.sin (x - 3*Real.pi) := by
+    have hsgn : Real.sin x = -Real.sin (x - 3*Real.pi) := by linarith [hred]
+    rw [hsgn, abs_neg, abs_of_nonneg hnn]
+  rw [habs]
+  linarith [hmono, hcubic]
+
+/-- **J3-D13 region-4 high-band eta-engine denominator lower bound.**  For
+`Re s ≤ 1` and `1411/100 ≤ Im s ≤ 71/5` (the annulus high band),
+
+`‖1 − 2^{1−s}‖ ≥ 1/3`.
+
+Composes the 0563 imaginary-part bound `norm_one_sub_two_cpow_ge_im` at `1−s`
+(`‖1−2^{1−s}‖ ≥ 2^{1−Re s}·|sin(Im(1−s)·log 2)|`) with the sine certification
+`abs_sin_im_mul_log_two_ge` (`|sin(Im s·log 2)| ≥ 1/3`, using `sin` oddness) and
+`2^{1−Re s} ≥ 1` (from `Re s ≤ 1`).  This is the denominator lower bound the
+region-4 eta-engine `‖ζ‖` upper bound needs.  NO RH CLAIM. -/
+lemma norm_one_sub_two_cpow_ge_high_band {s : ℂ} (hσ : s.re ≤ 1)
+    (ht1 : (1411 : ℝ) / 100 ≤ s.im) (ht2 : s.im ≤ (71 : ℝ) / 5) :
+    ‖(1 : ℂ) - (2 : ℂ) ^ (1 - s)‖ ≥ (1:ℝ)/3 := by
+  have h0563 := norm_one_sub_two_cpow_ge_im (1 - s)
+  have hre : (1 - s : ℂ).re = 1 - s.re := by simp
+  have him : (1 - s : ℂ).im = -s.im := by simp
+  rw [hre, him] at h0563
+  have hpow : (1:ℝ) ≤ (2:ℝ) ^ (1 - s.re) :=
+    Real.one_le_rpow (by norm_num) (by linarith)
+  have hsin : |Real.sin ((-s.im) * Real.log 2)| = |Real.sin (s.im * Real.log 2)| := by
+    have : (-s.im) * Real.log 2 = -(s.im * Real.log 2) := by ring
+    rw [this, Real.sin_neg, abs_neg]
+  have hsinGe : |Real.sin (s.im * Real.log 2)| ≥ (1:ℝ)/3 :=
+    abs_sin_im_mul_log_two_ge ht1 ht2
+  calc ‖(1 : ℂ) - (2 : ℂ) ^ (1 - s)‖
+      ≥ (2:ℝ) ^ (1 - s.re) * |Real.sin ((-s.im) * Real.log 2)| := h0563
+    _ = (2:ℝ) ^ (1 - s.re) * |Real.sin (s.im * Real.log 2)| := by rw [hsin]
+    _ ≥ (1:ℝ) * ((1:ℝ)/3) := by gcongr
+    _ = (1:ℝ)/3 := by ring
+
+/-- **J3-D13 region-4 `‖ζ‖` upper bound (high band, tight-Γ sub-band).**  For
+`0 < Re s ≤ 1` and `1414/100 ≤ Im s ≤ 709/50`,
+
+`‖riemannZeta s‖ ≤ 76`.
+
+Route: the eta engine at K = 50 (`etaEuler_engine_bound`, height-free on
+`0 < Re s ≤ 1`), the denominator lower bound `‖1−2^{1−s}‖ ≥ 1/3`
+(`norm_one_sub_two_cpow_ge_high_band`), the TIGHT Gamma lower bound
+`OnlineZetaGammaUpperBand.norm_Gamma_upper_band` (`‖Γ s‖ > 41/10^15`), and the
+termwise `‖etaEuler s 50‖ ≤ 25`.  Main term `≤ 25/(1/3) = 75`; the engine error
+`2^{-50}(1/(Re s+50)+e^{-1})/(‖Γ s‖·‖1−2^{1−s}‖) ≤ 1` by exact rational
+arithmetic (`2^50 = 1125899906842624`).  Total `≤ 76`.  This covers the
+sub-band where the tight Gamma bound lives; the full high band extends via the
+J1-out engine Gamma bound at larger K.  NO RH CLAIM. -/
+theorem norm_zeta_le_high_band {s : ℂ} (hσ0 : 0 < s.re) (hσ : s.re ≤ 1)
+    (ht1 : (1414 : ℝ) / 100 ≤ s.im) (ht2 : s.im ≤ (709 : ℝ) / 50) :
+    ‖riemannZeta s‖ ≤ 76 := by
+  have hden3 : ‖(1:ℂ) - (2:ℂ)^(1-s)‖ ≥ (1:ℝ)/3 :=
+    norm_one_sub_two_cpow_ge_high_band hσ (by linarith) (by linarith)
+  have hden : (1:ℂ) - (2:ℂ)^(1-s) ≠ 0 := by
+    intro h; rw [h] at hden3; norm_num at hden3
+  have hG : ‖Complex.Gamma s‖ > (41:ℝ)/10^15 :=
+    OnlineZetaGammaUpperBand.norm_Gamma_upper_band hσ0 hσ ht1 ht2
+  have hK2 : ‖etaEuler s 50‖ ≤ (25:ℝ) := by
+    have h := norm_etaEuler_le_K_div_two (le_of_lt hσ0) 50
+    norm_num at h ⊢; linarith
+  have hengine : ‖riemannZeta s - etaEuler s 50/(1-(2:ℂ)^(1-s))‖ ≤
+      (1/2:ℝ)^50 * (1/(s.re + (50:ℝ)) + Real.exp (-1)) /
+        (‖Complex.Gamma s‖ * ‖(1:ℂ) - (2:ℂ)^(1-s)‖) :=
+    etaEuler_engine_bound s hσ0 hσ 50 hden
+  have hterm : ‖etaEuler s 50/(1-(2:ℂ)^(1-s))‖ ≤ (75:ℝ) := by
+    rw [norm_div]
+    calc ‖etaEuler s 50‖ / ‖(1:ℂ)-(2:ℂ)^(1-s)‖ ≤ (25:ℝ)/((1:ℝ)/3) := by gcongr
+      _ = (75:ℝ) := by norm_num
+  have heng : (1/2:ℝ)^50 * (1/(s.re+(50:ℝ)) + Real.exp (-1)) /
+      (‖Complex.Gamma s‖ * ‖(1:ℂ)-(2:ℂ)^(1-s)‖) ≤ (1:ℝ) := by
+    have hN : (1/2:ℝ)^50 * (1/(s.re+(50:ℝ)) + Real.exp (-1))
+        ≤ (1/2:ℝ)^50 * ((51:ℝ)/50) := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      have h1 : 1/(s.re+(50:ℝ)) ≤ (1:ℝ)/50 := by
+        apply one_div_le_one_div_of_le (by linarith)
+        linarith
+      have h2 : Real.exp (-1) ≤ (1:ℝ) := Real.exp_le_one_iff.mpr (by linarith)
+      linarith
+    have hD : ‖Complex.Gamma s‖ * ‖(1:ℂ)-(2:ℂ)^(1-s)‖
+        > ((41:ℝ)/10^15) * ((1:ℝ)/3) := by
+      have hdpos : (0:ℝ) < ‖(1:ℂ)-(2:ℂ)^(1-s)‖ := by linarith
+      have h1 : ((41:ℝ)/10^15) * ‖(1:ℂ)-(2:ℂ)^(1-s)‖
+          < ‖Complex.Gamma s‖ * ‖(1:ℂ)-(2:ℂ)^(1-s)‖ :=
+        mul_lt_mul_of_pos_right hG hdpos
+      have h2 : ((41:ℝ)/10^15) * ((1:ℝ)/3)
+          ≤ ((41:ℝ)/10^15) * ‖(1:ℂ)-(2:ℂ)^(1-s)‖ :=
+        mul_le_mul_of_nonneg_left hden3 (by norm_num)
+      linarith
+    calc (1/2:ℝ)^50 * (1/(s.re+(50:ℝ)) + Real.exp (-1)) /
+        (‖Complex.Gamma s‖ * ‖(1:ℂ)-(2:ℂ)^(1-s)‖)
+        ≤ (1/2:ℝ)^50 * ((51:ℝ)/50) / (((41:ℝ)/10^15)*((1:ℝ)/3)) := by gcongr
+      _ ≤ (1:ℝ) := by
+          have h2pow : (2:ℝ)^50 = 1125899906842624 := by norm_num
+          have hmain : (1/2:ℝ)^50 * ((51:ℝ)/50) / (((41:ℝ)/10^15)*((1:ℝ)/3))
+              ≤ 1 := by
+            rw [show (1/2:ℝ)^50 = 1/(2:ℝ)^50 by
+              rw [one_div, inv_pow]; norm_num]
+            rw [h2pow]
+            norm_num
+          exact hmain
+  calc ‖riemannZeta s‖
+      ≤ ‖riemannZeta s - etaEuler s 50/(1-(2:ℂ)^(1-s))‖
+        + ‖etaEuler s 50/(1-(2:ℂ)^(1-s))‖ := by
+          have h := norm_add_le (riemannZeta s - etaEuler s 50/(1-(2:ℂ)^(1-s)))
+            (etaEuler s 50/(1-(2:ℂ)^(1-s)))
+          have hEq : (riemannZeta s - etaEuler s 50/(1-(2:ℂ)^(1-s)))
+            + etaEuler s 50/(1-(2:ℂ)^(1-s)) = riemannZeta s := by ring
+          rw [hEq] at h; exact h
+    _ ≤ (1:ℝ) + (75:ℝ) := by
+        have h1 : ‖riemannZeta s - etaEuler s 50/(1-(2:ℂ)^(1-s))‖ ≤ (1:ℝ) :=
+          by linarith [hengine, heng]
+        linarith [h1, hterm]
+    _ = (76:ℝ) := by norm_num
 end OnlineZetaAnnulusBound
