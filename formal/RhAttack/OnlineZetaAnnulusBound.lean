@@ -1234,4 +1234,50 @@ theorem norm_zeta_le_on_sliver {s : ℂ} (hs0 : s ≠ 0) (hσ : -(7 : ℝ) / 100
         gcongr
     _ = 24 := by norm_num
 
+/-- The imaginary part of `2 ^ s`: `Im(2^s) = 2^{Re s} · sin(Im s · log 2)`,
+via `2^s = exp(log 2 · s) = exp(Re s · log 2) · (cos + I·sin)`.  Helper for
+the high-band eta-engine denominator lower bound.  NO RH CLAIM. -/
+lemma two_cpow_im (s : ℂ) :
+    ((2 : ℂ) ^ s).im = (2 : ℝ) ^ s.re * Real.sin (s.im * Real.log 2) := by
+  have h2 : (2 : ℂ) ≠ 0 := by norm_num
+  rw [Complex.cpow_def_of_ne_zero h2]
+  have hlog : Complex.log (2 : ℂ) = ((Real.log 2 : ℝ) : ℂ) := by
+    apply Complex.ext
+    · rw [Complex.log_re, Complex.ofReal_re]
+      congr 1
+      rw [show (2 : ℂ) = ((2 : ℝ) : ℂ) by norm_num, Complex.norm_real,
+        Real.norm_eq_abs, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+    · rw [Complex.log_im, Complex.ofReal_im]
+      rw [show (2 : ℂ) = ((2 : ℝ) : ℂ) by norm_num]
+      exact Complex.arg_ofReal_of_nonneg (by norm_num)
+  rw [hlog, Complex.exp_im]
+  have hre : (((Real.log 2 : ℝ) : ℂ) * s).re = Real.log 2 * s.re := by
+    rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im]; ring
+  have him : (((Real.log 2 : ℝ) : ℂ) * s).im = Real.log 2 * s.im := by
+    rw [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im]; ring
+  rw [hre, him]
+  have hexp : Real.exp (Real.log 2 * s.re) = (2 : ℝ) ^ s.re := by
+    rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 2)]
+  rw [hexp, mul_comm (Real.log 2 : ℝ) s.im]
+
+/-- **High-band eta-engine denominator lower bound.**  For any `s : ℂ`,
+
+`‖1 − 2^s‖ ≥ 2^{Re s} · |sin(Im s · log 2)|`,
+
+via `‖1 − z‖ ≥ |Im z|` and `Im(2^s) = 2^{Re s} sin(Im s log 2)`
+(`two_cpow_im`).  This is the denominator lower bound the region-4 (annulus
+high band `|Im s| ≈ 14`) eta-engine route needs: there `2^s` oscillates on a
+circle of radius `2^{Re s}`, so the thin-band bound `2^{1−σ} − 1` (which needs
+small `|Im|`) does not apply, but the imaginary-part bound does.  NO RH CLAIM. -/
+lemma norm_one_sub_two_cpow_ge_im (s : ℂ) :
+    ‖(1 : ℂ) - (2 : ℂ) ^ s‖ ≥ (2 : ℝ) ^ s.re * |Real.sin (s.im * Real.log 2)| := by
+  have h1 : |((1 : ℂ) - (2 : ℂ) ^ s).im| ≤ ‖(1 : ℂ) - (2 : ℂ) ^ s‖ :=
+    Complex.abs_im_le_norm _
+  have h2 : ((1 : ℂ) - (2 : ℂ) ^ s).im = -((2 : ℂ) ^ s).im := by
+    rw [Complex.sub_im, Complex.one_im]; ring
+  rw [h2, abs_neg, two_cpow_im] at h1
+  have hpos : (0 : ℝ) ≤ (2 : ℝ) ^ s.re := by positivity
+  rw [abs_mul, abs_of_nonneg hpos] at h1
+  exact h1
+
 end OnlineZetaAnnulusBound
