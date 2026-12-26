@@ -1435,8 +1435,39 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `mul_pos`).  Scratch `/tmp/sliverfactor.lean`: clean.  Axiom probe
     clean; targeted + full build green (17454 jobs, 0 new warnings).
 
+    **J1-D13 sliver prerequisites DONE 2026-12-26**
+    (discovery 0561, unit 256, commit `e05435c`): same module (now 1072
+    lines) — FOUR prerequisites for the sliver `‖ζ‖` assembly:
+    `realGamma_le_two_of_one_le : 1 ≤ y ≤ 2 → Real.Gamma y ≤ 2` (recursion
+    mirror of `realGamma_le_on`'s y<2 branch, lower endpoint 1);
+    `norm_Gamma_one_sub_le_two_on_sliver : −7/100 < Re s ≤ 0 → ‖Γ(1−s)‖ ≤ 2`
+    (via `cGammaLeRealGammaRe` + the real-Gamma bound on `Re(1−s) ∈
+    [1, 107/100]`, BELOW `realGamma_le_on`'s 107/100 threshold — hence the
+    new helper); `one_sub_two_cpow_ne_zero_of_sliver : s ≠ 0 → |Im s| ≤ 6/100
+    → 1 − 2^s ≠ 0` (`2^s = exp(s log 2)`; `exp z = 1` forces `z = 2πk·I`;
+    the imaginary part `Im s · log 2 = 2πk` with `|Im s| ≤ 6/100` gives
+    `|k| < 1`, so `k = 0` and `s = 0` — Re s is irrelevant, the argument is
+    uniform in it); and `etaEuler_engine_identity_sliver : s ≠ 0 → Re s ≤ 0 →
+    (1 − 2^s)·ζ(1−s) = etaEuler(1−s) K + etaRemK(1−s) K / Γ(1−s)` — the
+    eta-engine identity at `w = 1−s` (`Re w ≥ 1`) from `etaIdentityStrip` +
+    `etaEuler_split`; the engine's `Re ≤ 1` hypothesis is NOT needed for the
+    identity (used only for the remainder BOUND).  Traps: `linarith` can't
+    solve the complex `1 − 2^s = 0` (use `sub_eq_zero.mp … |>.symm`); `simp`
+    rewrites the coercion `↑(Real.log 2)` into `Complex.log 2` and then
+    stalls (extract `.im` via `rw [Complex.mul_im, Complex.ofReal_im,
+    Complex.ofReal_re]`, since `rw` does not simp-mangle); `rw [abs_mul,
+    abs_mul]` double-fires on the nested `|2π|`; the side condition
+    `(1:ℂ) − s ≠ 1` needs `s ≠ 0` directly (Re s = 0 is allowed on the
+    sliver, unlike D13b where Re s ≤ −7/100); unused-hypothesis linter
+    (dropped `hσ` from the two lemmas that don't need it).  Scratch
+    `/tmp/deninz.lean` + `/tmp/ident.lean`: clean.  Axiom probe clean for all
+    four; targeted + full build green (17454 jobs, 0 new warnings).  No new
+    import (the engine identity uses only Eta6/Eta4, already transitively
+    imported); `OnlineZetaEta7` (the right remainder bound
+    `etaRemK_norm_bound_right`) comes in the next increment for the assembly.
+
     D13 remaining: (3) thin-band region-3 — the `Re s ≤ 0` sliver (pole at
-    s = 1 via 1−s; sine-bound prerequisite DONE 0555, cancellation factor DONE 0560, sliver `‖ζ‖` assembly still
+    s = 1 via 1−s; sine-bound prerequisite DONE 0555, cancellation factor DONE 0560, sliver prerequisites DONE 0561, `‖ζ‖` assembly still
     open) and the `D(1, 0.1)` integral-rep part (ratio bound DONE 0556,
     η-composition ingredient DONE 0557, final `‖ffun‖` assembly DONE 0558,
     `tiny`-explicit Γ composition DONE 0559);
