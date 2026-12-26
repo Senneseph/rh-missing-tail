@@ -1593,6 +1593,26 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     does not flag docstrings).  Scratch `/tmp/sd10.lean`: clean.  Axiom probe
     clean (all three); targeted (8770 jobs) + full build green (17454 jobs).
 
+    **J1-D13 high-band edge `‖ζ‖` bounds DONE 2026-12-26**
+    (discovery 0568, unit 263, commit `79c62d7`): same module (1580 → 1671 
+    lines) — closed the two region-4 high-band `Re s` edges the J1-out bound 
+    (0565, `0 < Re s ≤ 1`) leaves open.  `norm_zeta_le_high_band_left` 
+    (`-(7/100) < Re s ≤ 0`, `1 ≤ Im s ≤ 709/50`, `‖ζ‖ ≤ ~1.23e12`) routes via 
+    the functional equation at `1−s` (side conditions `∀ n, (1−s) ≠ −n`, 
+    `(1−s) ≠ 1`) + `Ap3.RvM.riemannZeta_linear_growth` (δ=1) on `ζ(1−s)`; the 
+    crude constant keeps the whole-annulus `‖ffun‖` assembly finite on this 
+    edge.  `norm_zeta_le_high_band_right` (`1 ≤ Re s`, `1 ≤ Im s ≤ 709/50`, 
+    `‖ζ‖ ≤ (7/2)·(709/50) ≈ 49.63`) is a direct δ=1 linear-growth 
+    specialization covering the `Re s ∈ (1, 107/100)` high-band edge.  Adds 
+    `import RhAttack.Ap3Growth` (cycle-safe: the Ap3/Zeta23 track does not 
+    import this leaf; the symbol is `Ap3.RvM.riemannZeta_linear_growth`, not 
+    `Ap3.…`).  Traps: `linter.style.whitespace` flags unspaced fractions in 
+    SIGNATURE BINDERS — write `(1 : ℝ)`, `(709 : ℝ) / 50`, `-(7 : ℝ) / 100` 
+    (proof bodies may stay unspaced); the right-gap `Re s ≤ 107/100` upper 
+    bound was unused (removed).  Scratch `/tmp/hblgap0568.lean`: clean (0 
+    warnings).  Axiom probe clean (both); targeted + full build green (17424 
+    jobs, 0 errors, four gates PASS).
+
     D13 remaining: (3) thin-band region-3 — the `Re s ≤ 0` sliver (pole at
     s = 1 via 1−s; sine-bound prerequisite DONE 0555, cancellation factor DONE 0560, sliver prerequisites DONE 0561, `‖ζ‖` assembly DONE 0562) and the `D(1, 0.1)` integral-rep part (ratio bound DONE 0556, disk radius extended 7/100→1/10 DONE 0567,
     η-composition ingredient DONE 0557, final `‖ffun‖` assembly DONE 0558,
@@ -1603,12 +1623,16 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     (0565, `norm_zeta_le_high_band_J1out ≤ 121` on `[t_lo, t_hi2]`, which 
     covers the α-annulus high band).  The Ffun-level region bound suite 
     is DONE 0566 (`norm_ffun_le_of_norm_zeta_le` + 5 region lifts, 
-    `‖ffun‖ ≤ ‖s−1‖·M`).  Remaining for the annulus `‖ffun‖` UPPER bound: the 
-    whole-annulus NUMERIC assembly (bound `‖s−1‖` on the annulus + case-split 
-    the regions; resolve the thin-band `Re s ∈ (93/100, 1.07)` gap near s=1 via 
-    the D(1,1/10) integral-rep extension).  Plus the D13 LOWER bound (NOT via 
-    the eta engine — lower-bounding `‖η‖ = |1−2^{1−s}||ζ||` to bound `‖ζ‖` is 
-    circular; needs a Dirichlet or direct method).
+    `‖ffun‖ ≤ ‖s−1‖·M`).  Remaining for the annulus `‖ffun‖` UPPER bound: the high-band `Re s` EDGES are 
+    DONE 0568 (left edge via the FE at `1−s` + `riemannZeta_linear_growth`, 
+    right edge via a direct δ=1 linear-growth specialization).  What remains: 
+    the whole-annulus NUMERIC assembly (bound `‖s−1‖` on the annulus + 
+    case-split the regions) and the thin-band `Re s ∈ (1, 1.07)` edge near 
+    s=1 (the D(1,1/10) ffun disk bounds 0558/0559 require `Re s ≤ 1`, so the 
+    `Re s > 1` side is uncovered — needs a right-half-plane treatment or 
+    exclusion).  Plus the D13 LOWER bound (NOT via the eta engine — 
+    lower-bounding `‖η‖ = |1−2^{1−s}||ζ||` to bound `‖ζ‖` is circular; needs 
+    a Dirichlet or direct method).
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via

@@ -1,0 +1,25 @@
+{
+ "id": "0568",
+ "ts": "2026-12-26T18:33:01Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 263,
+ "no_rh_claim": true,
+ "title": "J1-D13 high-band edge zeta upper bounds — left gap via FE + linear growth, right gap via linear growth",
+ "facts": [
+  "Extend formal/RhAttack/OnlineZetaAnnulusBound.lean (1580 -> 1671 lines) with two region-4 high-band edge ||zeta|| upper bounds closing the Re s edges the J1-out bound (0565, 0 < Re s <= 1) leaves open: norm_zeta_le_high_band_left (-(7/100) < Re s <= 0, 1 <= Im s <= 709/50, ||zeta|| <= 2*1*2*(2.7182818286^22 * 867/500)*((7/2)*(709/50)) ~= 1.23e12) and norm_zeta_le_high_band_right (1 <= Re s, 1 <= Im s <= 709/50, ||zeta|| <= (7/2)*(709/50) ~= 49.63). Adds import RhAttack.Ap3Growth. NO RH CLAIM: quantitative ||zeta|| upper bounds on the high-band Re s edges.",
+  "WHY (resolves the high-band LEFT gap). The 0565 J1-out high-band bound needs 0 < Re s <= 1; region 2 needs Re s <= -7/100; so the high-band edge -(7/100) < Re s <= 0 (Im s ~= 14; the alpha-annulus high band spans Re s in [-0.61, 1.61]) was uncovered. Route: functional equation riemannZeta_one_sub at 1-s (side conditions: for-all n, (1-s) != -n via Re(1-s) = 1 - Re s >= 1 > 0 >= -n; (1-s) != 1 via Im s >= 1 so s != 0) maps zeta(s) = 2*(2pi)^(-(1-s))*Gamma(1-s)*cos(pi(1-s)/2)*zeta(1-s) with Re(1-s) in [1, 107/100]. Factor bounds: ||2|| <= 2; ||(2pi)^(-(1-s))|| <= 1 (exponent Re s - 1 <= -1 <= 0, Real.rpow_le_rpow_of_exponent_le); ||Gamma(1-s)|| <= 2 (OnlineZetaGammaBound.cGammaLeRealGammaRe + realGamma_le_two_of_one_le on Re(1-s) in [1,2]); ||cos(pi(1-s)/2)|| <= 2.71828^22*867/500 (norm_cos_pi_one_sub_div_two_le, |Im s| <= 143/10); and ||zeta(1-s)|| <= (7/2)*Im s via Ap3.RvM.riemannZeta_linear_growth (delta=1, Re(1-s) >= 1, |Im(1-s)| = Im s >= 1) <= (7/2)*(709/50). Product ~= 1.23e12: crude but finite — keeps the whole-annulus ||ffun|| assembly bounded on this edge (the Fourier-decay M only needs SOME finite bound).",
+  "The RIGHT edge 1 <= Re s (high band) is a direct specialization of Ap3.RvM.riemannZeta_linear_growth (delta=1): ||zeta s|| <= (5/2 + 1^-1)*|Im s| = (7/2)*Im s <= (7/2)*(709/50) ~= 49.63. It covers the Re s in (1, 107/100) high-band edge the J1-out bound (Re s <= 1) and region 1 (Re s >= 107/100) leave open. Stated parametric in Re s (no upper bound needed — the initial hsigma' : Re s <= 107/100 was unused and removed per the unusedVariables linter), with Im s <= 709/50 only to pin a numeric constant.",
+  "Ap3Growth import is cycle-safe. Ap3Growth (namespace Ap3, nested RvM) imports only Mathlib + RhAttack.Ap3ZetaBounds (which imports Mathlib, RhAttack.Ap1Residue, Zeta23.FromPNTPlus.EulerMaclaurin); nothing in the Ap3/Zeta23 track imports OnlineZetaAnnulusBound (a LEAF/sink), so no cycle. Both Ap3Growth.olean and Ap3ZetaBounds.olean were already built. Symbol resolved as Ap3.RvM.riemannZeta_linear_growth {delta} (hdelta : 0 < delta) (hsigma : delta <= s.re) (ht : 1 <= |s.im|) : ||zeta s|| <= (5/2 + delta^-1)*|s.im| — NOTE the Ap3.RvM. prefix; Ap3.riemannZeta_linear_growth is an unknown identifier (verified by #check probe /tmp/lgprobe.lean).",
+  "Traps: (1) linter.style.whitespace flags unspaced fractions in SIGNATURE BINDERS only — the first targeted build warned on (1:ℝ), (709:ℝ)/50, -(7:ℝ)/100 in the new binders; fixed by writing (1 : ℝ), (709 : ℝ) / 50, -(7 : ℝ) / 100 (matching the existing norm_zeta_le_thin_band convention (93 : ℝ) / 100). Proof BODIES may keep unspaced ((7:ℝ)/100) (binder-only linter; existing bodies use it warning-free). (2) simp [norm_mul] warned 'norm_mul unused' in the 5-factor norm split — plain simp suffices (linter.unusedSimpArgs). (3) Scratch-first workflow reconfirmed: /tmp/hblgap0568.lean validated with 0 warnings before the repo edit.",
+  "Gates: scratch /tmp/hblgap0568.lean clean (0 warnings); targeted lake build RhAttack.OnlineZetaAnnulusBound green; full lake build green (17424 jobs, 0 errors, all four rhattack gates PASS — the B3Abel doc-string warning and vendor/Eta warnings are pre-existing baseline, and the only OnlineZetaAnnulusBound.lean diagnostic is the pre-existing 232:56 info-level ring baseline shifted by the new import); installed-module axiom probe /tmp/axprobe0568.lean clean [propext, Classical.choice, Quot.sound] for both lemmas (NO RhAttack. prefix); no sorry/admit/native_decide in the new block. Commit 79c62d7 (full 79c62d7c439e1b28c37a4da608dea7a204cb5c0c). Remaining D13 for the whole-annulus numeric ||ffun|| bound: the thin-band Re s in (1, 107/100) edge (the D(1,1/10) ffun disk bounds 0558/0559 require Re s <= 1, so the Re s > 1 side near s=1 is uncovered — needs a right-half-plane treatment or exclusion) and the whole-annulus numeric assembly (bound ||s-1|| on the annulus + case-split the regions); plus the D13 LOWER bound (circular via the eta engine; needs a Dirichlet or direct method). Then D14-D18 and honline."
+ ],
+ "pins": {
+  "repo_head": "79c62d7c439e1b28c37a4da608dea7a204cb5c0c",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaAnnulusBound.lean"
+  ]
+ }
+}
