@@ -1536,20 +1536,40 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     Scratch `/tmp/final0564.lean`: clean, 0 warnings.  Axiom probe clean (all
     three); targeted + full build green (17454 jobs, 0 new warnings).
 
+    **J1-D13 region-4 FULL J1-out high-band `‖ζ‖` bound DONE 2026-12-26**
+    (discovery 0565, unit 260, commit `a8c2d71`): same module (now 1528
+    lines) — `norm_zeta_le_high_band_J1out : 0 < Re s ≤ 1 → t_lo ≤ Im s ≤
+    t_hi2 → ‖ζ s‖ ≤ 121`, COMPLETING the region-4 high-band `‖ζ‖` upper bound
+    on the J1-out band `[t_lo, t_hi2] = [14.1199499, 14.2]` (which contains
+    the α-annulus high band `[14.12022, 14.19753]` the Fourier contour shift
+    needs).  Route: eta engine K=80 (height-free) + the LOOSE J1-out Γ bound
+    `OnlineZetaJ1Engine.norm_Gamma_lower_J1out` (`Glo2 = 3.32e-24`) + the
+    denominator `‖1−2^{1−s}‖ ≥ 1/3` (0564; its band `[14.11, 14.2]` contains
+    the J1-out band) + termwise `‖etaEuler s 80‖ ≤ 40`.  Main `≤ 120`, error
+    `≤ 1` via `(1/2)^80·(81/80) ≤ Glo2·(1/3) ≤ ‖Γ‖·‖denom‖` (exact rational
+    arithmetic, `2^80 = 1208925819614629174706176`).  The loose Glo2 forces
+    K=80 (vs K=50 for the tight sub-band) and the constant rises 76 → 121.
+    NEW IMPORT `RhAttack.OnlineZetaJ1Engine` (only Mathlib + GammaBound — no
+    cycle).  Traps: `mul_le_mul`'s 4th arg is `0 ≤ ‖Γ s‖` (norm_nonneg), not
+    `0 ≤ Glo2`; the `show` tactic tripped `linter.style.show` (replaced by
+    `rfl`+`rw`); the division bound was restructured to a numerator chain +
+    `div_le_one`.  Scratch `/tmp/fullband0565.lean`: clean, 0 warnings.
+    Axiom probe clean; targeted (8770 jobs) + full build green (17454 jobs).
+
     D13 remaining: (3) thin-band region-3 — the `Re s ≤ 0` sliver (pole at
     s = 1 via 1−s; sine-bound prerequisite DONE 0555, cancellation factor DONE 0560, sliver prerequisites DONE 0561, `‖ζ‖` assembly DONE 0562) and the `D(1, 0.1)` integral-rep part (ratio bound DONE 0556,
     η-composition ingredient DONE 0557, final `‖ffun‖` assembly DONE 0558,
     `tiny`-explicit Γ composition DONE 0559);
-    (4) upper branch: the high-band DENOMINATOR lower bound is DONE 0563
-    (`norm_one_sub_two_cpow_ge_im`) and the region-4 `‖ζ‖` UPPER bound on the
-    TIGHT-Γ sub-band `1414/100 ≤ Im s ≤ 709/50` is DONE 0564
-    (`norm_zeta_le_high_band ≤ 76`, eta engine K=50 + 
-    `norm_Gamma_upper_band`).  The FULL high band `[14.11, 14.20]` extends via
-    `norm_Gamma_lower_J1out` (`Glo2 = 3.32e-24`, covers the α-annulus high band)
-    at larger K (~90), plus the `Re s ≤ 0` / `Re s ≥ 1` parts of the annulus.
-    Plus the D13 LOWER bound (NOT via the eta engine — lower-bounding
-    `‖η‖ = |1−2^{1−s}||ζ||` to bound `‖ζ‖` is circular; needs a Dirichlet or
-    direct method).
+    (4) upper branch: DONE — the high-band DENOMINATOR lower bound (0563, 
+    `norm_one_sub_two_cpow_ge_im`), the tight-Γ sub-band `‖ζ‖` bound (0564, 
+    `norm_zeta_le_high_band ≤ 76`), and the FULL J1-out high-band `‖ζ‖` bound 
+    (0565, `norm_zeta_le_high_band_J1out ≤ 121` on `[t_lo, t_hi2]`, which 
+    covers the α-annulus high band).  Remaining for the annulus `‖ffun‖` 
+    upper bound: the `Re s ≤ 0` / `Re s ≥ 1` parts (region 1/2 `‖ζ‖` bounds 
+    exist; the ffun-level whole-annulus assembly for the D15 Fourier M bound 
+    is the next consolidation).  Plus the D13 LOWER bound (NOT via the eta 
+    engine — lower-bounding `‖η‖ = |1−2^{1−s}||ζ||` to bound `‖ζ‖` is 
+    circular; needs a Dirichlet or direct method).
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via
