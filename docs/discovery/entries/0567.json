@@ -1,0 +1,25 @@
+{
+ "id": "0567",
+ "ts": "2026-12-26T17:17:57Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 262,
+ "no_rh_claim": true,
+ "title": "J1-D13 extend D(1,7/100) ffun disk bounds to D(1,1/10) — thin-band gap near s=1 covered",
+ "facts": [
+  "Extend formal/RhAttack/OnlineZetaAnnulusBound.lean (still 1580 lines — constant substitutions only) by widening the D(1,...) ffun disk bounds from radius 7/100 to 1/10. Three lemmas modified (hypothesis ||s-1|| <= 7/100 -> <= 1/10, ratio constant 1/(log 2*(1-(7/100)log 2)) -> 1/(log 2*(1-(1/10)log 2)), docstrings updated): norm_sdiv_one_sub_two_cpow_le (0556 ratio bound), norm_ffun_le_ratio_mul_eta (0558 ffun assembly), norm_ffun_le_D1_explicit (0559 tiny-explicit ffun bound). NO RH CLAIM: a radius/constant widening of existing estimates.",
+  "WHY (resolves the 0566 thin-band gap). The 0566 numerical scan found: thin-band (|Im s| <= 6/100) annulus points with Re s in (93/100, 1.07) and ||s-1|| in (7/100, ~0.092] were covered by NEITHER norm_zeta_le_thin_band (needs Re s <= 93/100) NOR the D(1,7/100) disk bounds (need ||s-1|| <= 7/100). The scope-doc region-3 split intended D(1,0.1) for the sigma > 0.93 part ('{sigma <= 0.93: ||1-2^{1-s}|| >= 0.048} U {D(1,0.1): integral rep, ratio <= 1.554}'), but the BUILT disk bounds were D(1,7/100). Widening to D(1,1/10) covers these points (||s-1|| <= 0.092 < 0.1); the ratio constant 1/(log 2*(1-(1/10)log 2)) ~ 1.550 matches the scope plan's 1.554. For s in D(1,1/10)\\{1}, the denominator 1-2^{1-s} = 1-exp(-(s-1)log 2) vanishes only at s-1 = 2*pi*I*k/log 2 (|.| >= 2pi/log 2 ~ 9.06 > 1/10 for k != 0), so it is nonzero on the disk off {1} — the hden side condition of 0558/0559 is dischargeable there.",
+  "SAFETY of the modification. D(1,1/10) >= D(1,7/100), so the extended bounds are STRICTLY more general (any s with ||s-1|| <= 7/100 also has ||s-1|| <= 1/10). The chain 0556 -> 0558 -> 0559 is INTERNAL to OnlineZetaAnnulusBound (0556 used only by 0558 at line ~752; 0558 used only by 0559 at line ~770; 0559 is a leaf, called by nothing), and OnlineZetaAnnulusBound is a LEAF/sink (nothing in RhAttack/*.lean imports it), so no external caller is affected by the hypothesis change. The sliver's distinct -7/100 < Re s bound (norm_zeta_le_on_sliver, norm_sin_pi_s_div_two_sdiv_one_sub_two_cpow_le) is a DIFFERENT 7/100 and was deliberately NOT touched (the substitution was scoped to lines 601-795, the 0556/0558/0559 region, and the docstring fix to 585-795).",
+  "Proof structure (unchanged, only the constant 7/100 -> 1/10). 0556: w = (1-s)*log 2, ||w|| = ||s-1||*log 2 <= (1/10)*log 2 < 1; Taylor remainder ||exp w - 1 - w|| <= ||w||^2 (Complex.norm_exp_sub_one_sub_id_le); reverse triangle ||exp w - 1|| >= ||w|| - ||w||^2 = ||w||*(1-||w||) >= ||w||*(1-(1/10)log 2); divide ||s-1|| through: ||(s-1)/(1-2^{1-s})|| = ||s-1||/||exp w - 1|| <= 1/(log 2*(1-(1/10)log 2)). The hw_norm_le_one step (||w|| <= 1) now uses (1/10)*log 2 < 0.1 < 1 (nlinarith with log 2 < 1). 0558/0559 compose 0556 with the eta-engine bound and (0559) the GammaWide ||Gamma s|| > 2/5 lower bound (which needs |Im s| <= 6/100, RETAINED — the disk extension only changes ||s-1||, not the Im hypothesis).",
+  "Traps: none new. The scratch /tmp/sd10.lean (modified 0556 extracted + substituted) validated clean (exit 0) before the repo edit; the repo substitution was applied via a line-scoped Python script (lines 601-795 for the constant, 585-795 for docstrings) to avoid the sliver's 7/100. The long-line linter does NOT flag docstring/comment lines (the 116-char 0558 docstring line is fine; lake build reports 0 warnings), and the substitutions only SHORTEN lines so no new code-line long-line issues arise. Lesson reconfirmed: scratch-validate before repo edit; scope substitutions by line range to avoid collateral changes to distinct constants.",
+  "Gates: scratch /tmp/sd10.lean clean (exit 0, axiom-clean); targeted lake build RhAttack.OnlineZetaAnnulusBound green (8770 jobs, 0 warnings — only the pre-existing 231:56 info-level ring baseline); full lake build green (17454 jobs, exit 0, 0 new warnings); installed-module axiom probe /tmp/probe0567.lean clean [propext, Classical.choice, Quot.sound] for all three modified lemmas (NO RhAttack. prefix). Module unchanged at 1580 lines. Commit 6a55bcb (full 6a55bcb857b67295e20de1ff8c8855f24bd4ab96). Remaining D13 pieces for the whole-annulus numeric ||ffun|| bound: the thin-band Re s in (1, 1.07) edge (disk bound needs Re s <= 1; needs a Dirichlet/eta-engine extension or exclusion) and the HIGH-band Re s in (-0.07, 0] gap (J1out needs 0 < Re s; needs the FE route at high band); plus the D13 LOWER bound (circular via eta engine; needs Dirichlet/direct). Then D14-D18 and honline."
+ ],
+ "pins": {
+  "repo_head": "6a55bcb857b67295e20de1ff8c8855f24bd4ab96",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaAnnulusBound.lean"
+  ]
+ }
+}

@@ -1576,8 +1576,25 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     0 warnings.  Axiom probe clean (all six); targeted (8770 jobs) + full build
     green (17454 jobs).
 
+    **J1-D13 D(1,1/10) disk-bound extension DONE 2026-12-26**
+    (discovery 0567, unit 262, commit `6a55bcb`): same module (still 1580
+    lines — constant substitutions) — widened the D(1,…) `‖ffun‖` disk bounds
+    from radius 7/100 to **1/10** (the region-3 split's intended radius): the
+    ratio constant `1/(log 2·(1−(7/100)log 2))` → `1/(log 2·(1−(1/10)log 2))`
+    ≈ 1.55 (cf. the plan's 1.554) in `norm_sdiv_one_sub_two_cpow_le` (0556),
+    `norm_ffun_le_ratio_mul_eta` (0558), `norm_ffun_le_D1_explicit` (0559).
+    This COVERS the 0566 thin-band gap (thin-band annulus points with
+    `Re s ∈ (93/100, 1.07)`, `‖s−1‖ ∈ (7/100, ~0.092]`, covered by neither the
+    thin-band bound nor D(1,7/100)); D(1,1/10) ⊇ D(1,7/100) so the extension is
+    strictly more general, and the 0556→0558→0559 chain is internal (0559 a
+    leaf), so no external caller is affected. The sliver's distinct `−7/100 <
+    Re s` bound was deliberately not touched.  Traps: none new (scratch clean;
+    line-scoped substitution avoided the sliver's 7/100; the long-line linter
+    does not flag docstrings).  Scratch `/tmp/sd10.lean`: clean.  Axiom probe
+    clean (all three); targeted (8770 jobs) + full build green (17454 jobs).
+
     D13 remaining: (3) thin-band region-3 — the `Re s ≤ 0` sliver (pole at
-    s = 1 via 1−s; sine-bound prerequisite DONE 0555, cancellation factor DONE 0560, sliver prerequisites DONE 0561, `‖ζ‖` assembly DONE 0562) and the `D(1, 0.1)` integral-rep part (ratio bound DONE 0556,
+    s = 1 via 1−s; sine-bound prerequisite DONE 0555, cancellation factor DONE 0560, sliver prerequisites DONE 0561, `‖ζ‖` assembly DONE 0562) and the `D(1, 0.1)` integral-rep part (ratio bound DONE 0556, disk radius extended 7/100→1/10 DONE 0567,
     η-composition ingredient DONE 0557, final `‖ffun‖` assembly DONE 0558,
     `tiny`-explicit Γ composition DONE 0559);
     (4) upper branch: DONE — the high-band DENOMINATOR lower bound (0563, 
