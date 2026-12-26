@@ -3,6 +3,7 @@ import RhAttack.OnlineZetaGammaBound
 import RhAttack.OnlineZetaGammaUpperBand
 import RhAttack.OnlineZetaEta6
 import RhAttack.OnlineZetaGammaWide
+import RhAttack.OnlineZetaPoleRemoved
 
 /-
 OnlineZetaAnnulusBound.lean — J1-D13a: the Dirichlet-region bound on `ζ`
@@ -718,5 +719,39 @@ lemma norm_etaZetaFun_le_half_K {s : ℂ} (hs : 0 < s.re) (hσ : s.re ≤ 1)
   have h1 := norm_etaZetaFun_le_etaEuler hs hσ K hden
   have h2 := norm_etaEuler_le_K_div_two (le_of_lt hs) K
   linarith
+
+/-- **J3-D13 region 3, D(1,0.07) `ffun` assembly** (composes 0556 ratio + 0557 η).
+For `s ≠ 1`, `‖s−1‖ ≤ 7/100`, `0 < Re s ≤ 1`, `1−2^{1−s} ≠ 0`:
+`ffun s = ((s−1)/(1−2^{1−s}))·etaZetaFun s`, hence
+`‖ffun s‖ ≤ [1/(log 2·(1−(7/100)log 2))]·(K/2 + 2^{−K}(1/(Re s+K)+e^{−1})/‖Γ s‖)`. NO RH CLAIM. -/
+lemma norm_ffun_le_ratio_mul_eta {s : ℂ} (hs1 : s ≠ 1) (hd : ‖s - 1‖ ≤ (7 : ℝ) / 100)
+    (hs : 0 < s.re) (hσ : s.re ≤ 1) (hden : 1 - (2 : ℂ) ^ (1 - s) ≠ 0) (K : ℕ) :
+    ‖OnlineZetaPoleRemoved.ffun s‖
+      ≤ (1 / (Real.log 2 * (1 - (7/100) * Real.log 2)))
+        * ((K : ℝ) / 2
+          + (1 / 2 : ℝ) ^ K * (1 / (s.re + (K : ℝ)) + Real.exp (-1)) / ‖Complex.Gamma s‖) := by
+  have hkey : OnlineZetaPoleRemoved.ffun s
+      = ((s - 1) / (1 - (2 : ℂ) ^ (1 - s))) * OnlineZetaEta4.etaZetaFun s := by
+    rw [OnlineZetaPoleRemoved.ffun_eq_off_one hs1]
+    have heta : OnlineZetaEta4.etaZetaFun s = (1 - (2 : ℂ) ^ (1 - s)) * riemannZeta s := rfl
+    rw [heta]
+    field_simp [hden]
+  have hlog2pos : (0:ℝ) < Real.log 2 := by linarith [Real.log_two_gt_d9]
+  have hpos : (0:ℝ) < 1 - (7/100) * Real.log 2 := by
+    have : Real.log 2 < 1 := by linarith [Real.log_two_lt_d9]
+    nlinarith
+  have hratio : (0:ℝ) ≤ 1 / (Real.log 2 * (1 - (7/100) * Real.log 2)) := by positivity
+  calc ‖OnlineZetaPoleRemoved.ffun s‖
+      = ‖((s - 1) / (1 - (2 : ℂ) ^ (1 - s))) * OnlineZetaEta4.etaZetaFun s‖ := by rw [hkey]
+    _ = ‖(s - 1) / (1 - (2 : ℂ) ^ (1 - s))‖ * ‖OnlineZetaEta4.etaZetaFun s‖ := by
+        rw [Complex.norm_mul]
+    _ ≤ (1 / (Real.log 2 * (1 - (7/100) * Real.log 2))) * ‖OnlineZetaEta4.etaZetaFun s‖ := by
+        apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+        exact norm_sdiv_one_sub_two_cpow_le hs1 hd
+    _ ≤ (1 / (Real.log 2 * (1 - (7/100) * Real.log 2)))
+        * ((K : ℝ) / 2
+          + (1 / 2 : ℝ) ^ K * (1 / (s.re + (K : ℝ)) + Real.exp (-1)) / ‖Complex.Gamma s‖) := by
+        apply mul_le_mul_of_nonneg_left _ hratio
+        exact norm_etaZetaFun_le_half_K hs hσ K hden
 
 end OnlineZetaAnnulusBound
