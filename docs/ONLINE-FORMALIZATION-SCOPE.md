@@ -1556,6 +1556,26 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `div_le_one`.  Scratch `/tmp/fullband0565.lean`: clean, 0 warnings.
     Axiom probe clean; targeted (8770 jobs) + full build green (17454 jobs).
 
+    **J1-D13 ffun-level region bound suite DONE 2026-12-26**
+    (discovery 0566, unit 261, commit `dab17b9`): same module (now 1580
+    lines) — the ffun-level consolidation of the region `‖ζ‖` bounds. Helper
+    `norm_ffun_le_of_norm_zeta_le : s ≠ 1 → ‖ζ s‖ ≤ M → ‖ffun s‖ ≤ ‖s−1‖·M`
+    (via `ffun_eq_off_one`), plus five region lifts: `norm_ffun_le_of_one_le_re`
+    (region 1, ≤ `‖s−1‖·16`), `norm_ffun_le_of_re_le` (region 2, ≤
+    `‖s−1‖·(D13b)`), `norm_ffun_le_thin_band` (region 3 thin, ≤ `‖s−1‖·40`),
+    `norm_ffun_le_on_sliver` (region 3 sliver, ≤ `‖s−1‖·24`),
+    `norm_ffun_le_high_band_J1out` (region 4, ≤ `‖s−1‖·121`).  The D15/D16
+    quadrature operates on `ffun`, so these lift the region `‖ζ‖` bounds to the
+    level the quadrature consumes.  INVESTIGATED (numerical scan): the
+    whole-annulus NUMERIC bound is harder — the thin band `|Im| ≤ 6/100` meets
+    the annulus over `Re s ∈ [−0.78, 1.79]`, and there is a GAP at thin-band
+    `Re s ∈ (93/100, 1.07)`, `‖s−1‖ ∈ (7/100, ~0.092]` (not covered by the thin
+    band bound nor the D(1,7/100) disk bounds); resolving it needs the D(1,1/10)
+    integral-rep extension (the region-3 split's intended radius).  Traps: none
+    new (scratch clean first try).  Scratch `/tmp/ffunsuite0566.lean`: clean,
+    0 warnings.  Axiom probe clean (all six); targeted (8770 jobs) + full build
+    green (17454 jobs).
+
     D13 remaining: (3) thin-band region-3 — the `Re s ≤ 0` sliver (pole at
     s = 1 via 1−s; sine-bound prerequisite DONE 0555, cancellation factor DONE 0560, sliver prerequisites DONE 0561, `‖ζ‖` assembly DONE 0562) and the `D(1, 0.1)` integral-rep part (ratio bound DONE 0556,
     η-composition ingredient DONE 0557, final `‖ffun‖` assembly DONE 0558,
@@ -1564,11 +1584,13 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `norm_one_sub_two_cpow_ge_im`), the tight-Γ sub-band `‖ζ‖` bound (0564, 
     `norm_zeta_le_high_band ≤ 76`), and the FULL J1-out high-band `‖ζ‖` bound 
     (0565, `norm_zeta_le_high_band_J1out ≤ 121` on `[t_lo, t_hi2]`, which 
-    covers the α-annulus high band).  Remaining for the annulus `‖ffun‖` 
-    upper bound: the `Re s ≤ 0` / `Re s ≥ 1` parts (region 1/2 `‖ζ‖` bounds 
-    exist; the ffun-level whole-annulus assembly for the D15 Fourier M bound 
-    is the next consolidation).  Plus the D13 LOWER bound (NOT via the eta 
-    engine — lower-bounding `‖η‖ = |1−2^{1−s}||ζ||` to bound `‖ζ‖` is 
+    covers the α-annulus high band).  The Ffun-level region bound suite 
+    is DONE 0566 (`norm_ffun_le_of_norm_zeta_le` + 5 region lifts, 
+    `‖ffun‖ ≤ ‖s−1‖·M`).  Remaining for the annulus `‖ffun‖` UPPER bound: the 
+    whole-annulus NUMERIC assembly (bound `‖s−1‖` on the annulus + case-split 
+    the regions; resolve the thin-band `Re s ∈ (93/100, 1.07)` gap near s=1 via 
+    the D(1,1/10) integral-rep extension).  Plus the D13 LOWER bound (NOT via 
+    the eta engine — lower-bounding `‖η‖ = |1−2^{1−s}||ζ||` to bound `‖ζ‖` is 
     circular; needs a Dirichlet or direct method).
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
