@@ -792,4 +792,150 @@ lemma norm_ffun_le_D1_explicit {s : ℂ} (hs1 : s ≠ 1) (hd : ‖s - 1‖ ≤ (
         apply mul_le_mul_of_nonneg_left _ hratio
         linarith [htiny]
 
+/-- **J3-D13 region-3 `Re s ≤ 0` sliver: cancellation factor bound.** On the
+sliver `−7/100 < Re s ≤ 0`, `|Im s| ≤ 6/100`, `s ≠ 0`, the functional-equation
+factor `sin(πs/2)` (vanishing linearly at `s = 0`) over the eta-engine
+denominator `1 − 2^s` (also vanishing linearly at `s = 0`) is `≤ 3`: the
+`‖s‖` cancels.  Route: `‖sin(πs/2)‖ ≤ (π‖s‖/2)/(1−(π‖s‖/2)²)` via
+`norm_sin_le`, and `‖1−2^s‖ ≥ ‖s‖·log 2·(1−‖s‖·log 2)` via the Taylor
+remainder `norm_exp_sub_one_sub_id_le`; cancelling `‖s‖` and bounding at
+`‖s‖ = 13/100` gives `3`.  Prerequisite for the sliver `‖ζ‖` bound (the pole
+of `ζ(1−s)` at `s = 0` cancels against `sin(πs/2)`).  NO RH CLAIM. -/
+lemma norm_sin_pi_s_div_two_sdiv_one_sub_two_cpow_le {s : ℂ} (hs0 : s ≠ 0)
+    (hσ : -(7 : ℝ) / 100 < s.re) (hσ' : s.re ≤ 0) (hIM : |s.im| ≤ (6 : ℝ) / 100) :
+    ‖Complex.sin ((π : ℂ) * s / 2) / (1 - (2 : ℂ) ^ s)‖ ≤ 3 := by
+  have hlog2pos : (0:ℝ) < Real.log 2 := by linarith [Real.log_two_gt_d9]
+  -- shared positivity helpers
+  have h13pi_pos : (0:ℝ) < 1 - (13 * Real.pi / 200)^2 := by
+    have h1 : (13:ℝ) * Real.pi / 200 < 1 := by nlinarith [Real.pi_lt_d4]
+    have h2 : (0:ℝ) < 1 - 13 * Real.pi / 200 := by linarith
+    have h3 : (0:ℝ) < 1 + 13 * Real.pi / 200 := by positivity
+    have h4 : (0:ℝ) < (1 - 13 * Real.pi / 200) * (1 + 13 * Real.pi / 200) := mul_pos h2 h3
+    have h5 : (1 - 13 * Real.pi / 200) * (1 + 13 * Real.pi / 200)
+        = 1 - (13 * Real.pi / 200)^2 := by ring
+    linarith
+  have h13log_pos : (0:ℝ) < 1 - (13/100) * Real.log 2 := by
+    have hl2 : Real.log 2 < 1 := by linarith [Real.log_two_lt_d9]
+    nlinarith [Real.log_two_gt_d9]
+  -- ‖s‖ ≤ 13/100
+  have hnorm_s : ‖s‖ ≤ (13 : ℝ) / 100 := by
+    have hre : |s.re| ≤ (7:ℝ)/100 := by
+      rw [abs_of_nonpos hσ']; linarith
+    calc ‖s‖ ≤ |s.re| + |s.im| := Complex.norm_le_abs_re_add_abs_im s
+      _ ≤ (7:ℝ)/100 + (6:ℝ)/100 := add_le_add hre hIM
+      _ = (13:ℝ)/100 := by norm_num
+  have hnorm_s_pos : (0:ℝ) < ‖s‖ := norm_pos_iff.mpr hs0
+  -- v = s * log 2 ; ‖1 − 2^s‖ ≥ ‖v‖(1 − ‖v‖) = ‖s‖ log2 (1 − ‖s‖ log2)
+  set v := s * (Real.log 2 : ℂ) with hv
+  have hnorm_v : ‖v‖ = ‖s‖ * Real.log 2 := by
+    rw [hv, norm_mul, Complex.norm_real, Real.norm_of_nonneg hlog2pos.le]
+  have hv_norm_le : ‖v‖ ≤ (13:ℝ)/100 * Real.log 2 := by
+    rw [hnorm_v]; gcongr
+  have hv_norm_le_one : ‖v‖ ≤ 1 := by
+    have hl2 : Real.log 2 < 1 := by linarith [Real.log_two_lt_d9]
+    nlinarith
+  have hcpow : (2:ℂ) ^ s = Complex.exp v := by
+    rw [Complex.cpow_def_of_ne_zero (by norm_num : (2:ℂ) ≠ 0)]
+    have hlog2 : Complex.log (2:ℂ) = (Real.log 2 : ℂ) := by
+      have h2 : (2:ℂ) = ((2:ℝ):ℂ) := by norm_num
+      rw [h2, ← Complex.ofReal_log (by norm_num : (0:ℝ) ≤ 2)]
+    rw [hlog2, hv]; congr 1; ring
+  have hremainder : ‖Complex.exp v - 1 - v‖ ≤ ‖v‖^2 :=
+    Complex.norm_exp_sub_one_sub_id_le hv_norm_le_one
+  have hlower : ‖Complex.exp v - 1‖ ≥ ‖v‖ - ‖v‖^2 := by
+    have h1 : ‖v‖ ≤ ‖Complex.exp v - 1‖ + ‖Complex.exp v - 1 - v‖ := by
+      have h := norm_sub_le (Complex.exp v - 1) (Complex.exp v - 1 - v)
+      have hwid : (Complex.exp v - 1) - (Complex.exp v - 1 - v) = v := by ring
+      rw [hwid] at h; exact h
+    nlinarith
+  have hlower2 : ‖Complex.exp v - 1‖ ≥ ‖v‖ * (1 - ‖v‖) := by
+    have h3 : ‖v‖ - ‖v‖^2 = ‖v‖ * (1 - ‖v‖) := by ring
+    calc ‖Complex.exp v - 1‖ ≥ ‖v‖ - ‖v‖^2 := hlower
+      _ = ‖v‖ * (1 - ‖v‖) := h3
+  have hden : ‖(1:ℂ) - (2:ℂ)^s‖ ≥ ‖s‖ * Real.log 2 * (1 - ‖s‖ * Real.log 2) := by
+    have hde : (1:ℂ) - (2:ℂ)^s = -(Complex.exp v - 1) := by rw [hcpow]; ring
+    have h1 : ‖(1:ℂ) - (2:ℂ)^s‖ = ‖Complex.exp v - 1‖ := by rw [hde, norm_neg]
+    have h3 : ‖v‖ * (1 - ‖v‖) = ‖s‖ * Real.log 2 * (1 - ‖s‖ * Real.log 2) := by
+      rw [hnorm_v]
+    linarith
+  -- sin bound
+  have hz_norm : ‖(π:ℂ) * s / 2‖ = Real.pi / 2 * ‖s‖ := by
+    have h1 : (π:ℂ) * s / 2 = ((Real.pi / 2 : ℝ) : ℂ) * s := by push_cast; ring
+    rw [h1, norm_mul, Complex.norm_real,
+      Real.norm_of_nonneg (by linarith [Real.pi_pos] : (0:ℝ) ≤ Real.pi / 2)]
+  have hz_norm_lt_one : ‖(π:ℂ) * s / 2‖ < 1 := by
+    rw [hz_norm]
+    calc Real.pi / 2 * ‖s‖ ≤ Real.pi / 2 * ((13:ℝ)/100) := by gcongr
+      _ < 1 := by nlinarith [Real.pi_lt_d4]
+  have hsin : ‖Complex.sin ((π:ℂ) * s / 2)‖
+      ≤ (Real.pi / 2 * ‖s‖) / (1 - (Real.pi / 2 * ‖s‖)^2) := by
+    have h := norm_sin_le ((π:ℂ) * s / 2) hz_norm_lt_one
+    rw [hz_norm] at h; exact h
+  -- denominator factors positive
+  have hA_pos : (0:ℝ) < 1 - (Real.pi / 2 * ‖s‖)^2 := by
+    have h1 : Real.pi / 2 * ‖s‖ = ‖(π:ℂ) * s / 2‖ := hz_norm.symm
+    rw [h1]
+    nlinarith [hz_norm_lt_one, norm_nonneg ((π:ℂ) * s / 2)]
+  have hB_pos : (0:ℝ) < 1 - ‖s‖ * Real.log 2 := by
+    have : ‖s‖ * Real.log 2 < 1 := by
+      have hl2 : Real.log 2 < 1 := by linarith [Real.log_two_lt_d9]
+      nlinarith
+    nlinarith
+  have hD_pos : (0:ℝ) < ‖s‖ * Real.log 2 * (1 - ‖s‖ * Real.log 2) := by positivity
+  -- main chain
+  calc ‖Complex.sin ((π:ℂ) * s / 2) / (1 - (2:ℂ)^s)‖
+      = ‖Complex.sin ((π:ℂ) * s / 2)‖ / ‖(1:ℂ) - (2:ℂ)^s‖ := by rw [norm_div]
+    _ ≤ ((Real.pi / 2 * ‖s‖) / (1 - (Real.pi / 2 * ‖s‖)^2)) / ‖(1:ℂ) - (2:ℂ)^s‖ := by
+        apply div_le_div_of_nonneg_right hsin (norm_nonneg _)
+    _ ≤ ((Real.pi / 2 * ‖s‖) / (1 - (Real.pi / 2 * ‖s‖)^2))
+          / (‖s‖ * Real.log 2 * (1 - ‖s‖ * Real.log 2)) := by
+        apply div_le_div_of_nonneg_left _ hD_pos hden
+        exact div_nonneg (by positivity) (by linarith [hA_pos])
+    _ = (Real.pi / 2)
+          / ((1 - (Real.pi / 2 * ‖s‖)^2) * Real.log 2 * (1 - ‖s‖ * Real.log 2)) := by
+        field_simp [hnorm_s_pos.ne', hA_pos.ne', hlog2pos.ne', hB_pos.ne']
+    _ ≤ (Real.pi / 2)
+          / ((1 - (13 * Real.pi / 200)^2) * Real.log 2 * (1 - (13/100) * Real.log 2)) := by
+        apply div_le_div_of_nonneg_left _ _ _
+        · linarith [Real.pi_pos]
+        · exact mul_pos (mul_pos h13pi_pos hlog2pos) h13log_pos
+        · -- D' ≤ D  (denominator decreases as ‖s‖ grows to 13/100)
+          have hsq : (Real.pi / 2 * ‖s‖)^2 ≤ (13 * Real.pi / 200)^2 := by
+            have hle : Real.pi / 2 * ‖s‖ ≤ 13 * Real.pi / 200 := by
+              have h1 : Real.pi / 2 * ‖s‖ ≤ Real.pi / 2 * ((13:ℝ)/100) := by gcongr
+              have h2 : Real.pi / 2 * ((13:ℝ)/100) = 13 * Real.pi / 200 := by ring
+              linarith
+            have hnn1 : (0:ℝ) ≤ Real.pi / 2 * ‖s‖ := by positivity
+            have hnn2 : (0:ℝ) ≤ 13 * Real.pi / 200 := by positivity
+            calc (Real.pi / 2 * ‖s‖)^2 = (Real.pi / 2 * ‖s‖) * (Real.pi / 2 * ‖s‖) := by ring
+              _ ≤ (13 * Real.pi / 200) * (Real.pi / 2 * ‖s‖) := by
+                  apply mul_le_mul_of_nonneg_right hle hnn1
+              _ ≤ (13 * Real.pi / 200) * (13 * Real.pi / 200) := by
+                  apply mul_le_mul_of_nonneg_left hle hnn2
+              _ = (13 * Real.pi / 200)^2 := by ring
+          have h1 : (1:ℝ) - (13 * Real.pi / 200)^2 ≤ 1 - (Real.pi / 2 * ‖s‖)^2 := by
+            linarith
+          have h2 : (1:ℝ) - (13/100) * Real.log 2 ≤ 1 - ‖s‖ * Real.log 2 := by
+            have hmul : ‖s‖ * Real.log 2 ≤ (13/100) * Real.log 2 :=
+              mul_le_mul_of_nonneg_right hnorm_s hlog2pos.le
+            linarith
+          calc (1 - (13 * Real.pi / 200)^2) * Real.log 2 * (1 - (13/100) * Real.log 2)
+              = ((1 - (13 * Real.pi / 200)^2) * Real.log 2) * (1 - (13/100) * Real.log 2) := by
+                ring
+            _ ≤ ((1 - (Real.pi / 2 * ‖s‖)^2) * Real.log 2) * (1 - (13/100) * Real.log 2) := by
+                apply mul_le_mul_of_nonneg_right
+                · exact mul_le_mul_of_nonneg_right h1 hlog2pos.le
+                · linarith [h13log_pos]
+            _ ≤ ((1 - (Real.pi / 2 * ‖s‖)^2) * Real.log 2) * (1 - ‖s‖ * Real.log 2) := by
+                apply mul_le_mul_of_nonneg_left h2
+                positivity
+            _ = (1 - (Real.pi / 2 * ‖s‖)^2) * Real.log 2 * (1 - ‖s‖ * Real.log 2) := by ring
+    _ ≤ 3 := by
+        have hD : (0:ℝ) <
+          (1 - (13 * Real.pi / 200)^2) * Real.log 2 * (1 - (13/100) * Real.log 2) :=
+          mul_pos (mul_pos h13pi_pos hlog2pos) h13log_pos
+        rw [div_le_iff₀ hD]
+        nlinarith [Real.pi_lt_d4, Real.log_two_gt_d9, Real.log_two_lt_d9, Real.pi_pos,
+          sq_nonneg (Real.pi - 3), sq_nonneg (Real.log 2 - 693 / 1000)]
+
 end OnlineZetaAnnulusBound
