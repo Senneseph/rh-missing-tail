@@ -1668,4 +1668,71 @@ lemma norm_zeta_le_high_band_right {s : ℂ} (hσ : (1 : ℝ) ≤ s.re)
     _ = (7/2) * s.im := by rw [him]
     _ ≤ (7/2) * (709/50) := by gcongr
 
+/-- Thin-band right edge `1 ≤ Re s ≤ 107/100`, `|Im s| ≤ 6/100`, `s ≠ 1` (0569).
+Closes the last `‖ffun‖` upper-bound gap before the whole-annulus assembly: the
+D(1,1/10) ffun disk bounds (0558/0559) require `Re s ≤ 1`, leaving this `Re s > 1`
+edge near `s = 1`. Route: the Laurent-type half-plane bound
+`Ap3.RvM.norm_riemannZeta_le_of_re_pos` gives
+`‖ζ s‖ ≤ 1/2 + 1/‖1-s‖ + ‖s‖/Re s`;
+multiplying by `‖s-1‖` cancels the pole term `‖s-1‖/‖1-s‖ = 1` exactly, and
+`‖s-1‖ ≤ 93/1000`, `‖s‖/Re s ≤ ‖s‖ ≤ ‖s-1‖+1` bound the rest, giving
+`‖ffun s‖ ≤ 2`.
+An ABSOLUTE bound (not `‖s-1‖·M`), as befits the pole-removed `ffun` near `s = 1`. -/
+lemma norm_ffun_le_thin_band_right_edge {s : ℂ} (hs1 : s ≠ 1)
+    (hσ : (1 : ℝ) ≤ s.re) (hσ' : s.re ≤ (107 : ℝ) / 100)
+    (ht : |s.im| ≤ (6 : ℝ) / 100) :
+    ‖OnlineZetaPoleRemoved.ffun s‖ ≤ 2 := by
+  have hb1 : ‖s - 1‖ ≤ (93 : ℝ) / 1000 := by
+    have h1 : ‖(s - 1 : ℂ)‖ = Real.sqrt ((s.re - 1) ^ 2 + s.im ^ 2) := by
+      rw [Complex.norm_def]
+      congr 1
+      rw [Complex.normSq_apply]
+      have hr : (s - 1 : ℂ).re = s.re - 1 := by simp
+      have hi : (s - 1 : ℂ).im = s.im := by simp
+      rw [hr, hi]
+      ring
+    have ha : (s.re - 1) ^ 2 ≤ ((7 : ℝ) / 100) ^ 2 := by
+      have hlo : (0 : ℝ) ≤ s.re - 1 := by linarith
+      have hhi : s.re - 1 ≤ (7 : ℝ) / 100 := by linarith
+      nlinarith
+    have hb : s.im ^ 2 ≤ ((6 : ℝ) / 100) ^ 2 := by
+      have := abs_le.mp ht
+      nlinarith
+    have hsum : (s.re - 1) ^ 2 + s.im ^ 2 ≤ ((7 : ℝ) / 100) ^ 2 + ((6 : ℝ) / 100) ^ 2 :=
+      add_le_add ha hb
+    have hnum : ((7 : ℝ) / 100) ^ 2 + ((6 : ℝ) / 100) ^ 2 ≤ ((93 : ℝ) / 1000) ^ 2 := by
+      norm_num
+    have h2 : (s.re - 1) ^ 2 + s.im ^ 2 ≤ ((93 : ℝ) / 1000) ^ 2 := le_trans hsum hnum
+    calc ‖(s - 1 : ℂ)‖ = Real.sqrt ((s.re - 1) ^ 2 + s.im ^ 2) := h1
+      _ ≤ Real.sqrt (((93 : ℝ) / 1000) ^ 2) := Real.sqrt_le_sqrt h2
+      _ = (93 : ℝ) / 1000 := Real.sqrt_sq (by norm_num)
+  have hratio : ‖s‖ / s.re ≤ (93 : ℝ) / 1000 + 1 := by
+    have h1 : ‖s‖ / s.re ≤ ‖s‖ := div_le_self (norm_nonneg _) hσ
+    have h2 : ‖s‖ ≤ ‖s - 1‖ + 1 := by
+      have hadd := norm_add_le (s - 1 : ℂ) (1 : ℂ)
+      have hsum : (s - 1 : ℂ) + 1 = s := by ring
+      have hone : ‖(1 : ℂ)‖ = 1 := by norm_num
+      rw [hsum, hone] at hadd
+      exact hadd
+    linarith [h1, h2, hb1]
+  have hprod : ‖s - 1‖ * (‖s‖ / s.re) ≤ (93 / 1000) * ((93 : ℝ) / 1000 + 1) :=
+    mul_le_mul hb1 hratio (by positivity) (by norm_num)
+  have hx : ‖s - 1‖ ≠ 0 := by
+    rw [norm_ne_zero_iff]
+    exact sub_ne_zero.mpr hs1
+  have h1s : ‖(1 : ℂ) - s‖ = ‖s - 1‖ := norm_sub_rev _ _
+  have hz := Ap3.RvM.norm_riemannZeta_le_of_re_pos (by linarith) hs1
+  rw [h1s] at hz
+  calc ‖OnlineZetaPoleRemoved.ffun s‖
+      = ‖s - 1‖ * ‖riemannZeta s‖ := by
+        rw [OnlineZetaPoleRemoved.ffun_eq_off_one hs1, norm_mul]
+    _ ≤ ‖s - 1‖ * (1 / 2 + 1 / ‖s - 1‖ + ‖s‖ / s.re) :=
+        mul_le_mul_of_nonneg_left hz (norm_nonneg _)
+    _ = ‖s - 1‖ / 2 + 1 + ‖s - 1‖ * (‖s‖ / s.re) := by
+        field_simp [hx]
+    _ ≤ (93 / 1000) / 2 + 1 + (93 / 1000) * ((93 : ℝ) / 1000 + 1) := by
+        have t1 : ‖s - 1‖ / 2 ≤ (93 / 1000) / 2 := by linarith [hb1]
+        linarith [t1, hprod]
+    _ ≤ 2 := by norm_num
+
 end OnlineZetaAnnulusBound
