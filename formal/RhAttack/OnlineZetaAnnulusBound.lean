@@ -1525,4 +1525,56 @@ theorem norm_zeta_le_high_band_J1out {s : ℂ} (hσ0 : 0 < s.re) (hσ : s.re ≤
         linarith [h1, hterm]
     _ = (121:ℝ) := by norm_num
 
+/-- Helper: lift a `‖ζ s‖ ≤ M` bound to the ffun level off `s = 1`. -/
+lemma norm_ffun_le_of_norm_zeta_le {s : ℂ} (hs1 : s ≠ 1) {M : ℝ}
+    (h : ‖riemannZeta s‖ ≤ M) :
+    ‖OnlineZetaPoleRemoved.ffun s‖ ≤ ‖s - 1‖ * M := by
+  rw [OnlineZetaPoleRemoved.ffun_eq_off_one hs1, norm_mul]
+  exact mul_le_mul_of_nonneg_left h (norm_nonneg _)
+
+/-- Region 1 (Re s ≥ 1.07) ffun-level lift. -/
+lemma norm_ffun_le_of_one_le_re {s : ℂ} (hs : (107 : ℝ) / 100 ≤ s.re) :
+    ‖OnlineZetaPoleRemoved.ffun s‖ ≤ ‖s - 1‖ * 16 := by
+  apply norm_ffun_le_of_norm_zeta_le
+  · intro h; rw [h] at hs; norm_num at hs
+  · exact norm_zeta_le_of_one_le_re' hs
+
+/-- Region 2 (Re s ≤ −0.07) ffun-level lift. -/
+lemma norm_ffun_le_of_re_le {s : ℂ} (hσ : s.re ≤ -(7 : ℝ) / 100)
+    (hσ' : -(67 : ℝ) / 10 ≤ s.re) (hIM : |s.im| ≤ 143 / 10) :
+    ‖OnlineZetaPoleRemoved.ffun s‖
+      ≤ ‖s - 1‖ * (2 * 5040 * 16 * ((2.7182818286:ℝ)^22 * (867/500))) := by
+  apply norm_ffun_le_of_norm_zeta_le
+  · intro h; rw [h] at hσ; norm_num at hσ
+  · exact norm_zeta_le_of_re_le hσ hσ' hIM
+
+/-- Region 3 thin band (0 < Re s ≤ 93/100, |Im| ≤ 6/100) ffun-level lift. -/
+lemma norm_ffun_le_thin_band {s : ℂ} (hσ0 : 0 < s.re) (hσ : s.re ≤ (93 : ℝ) / 100)
+    (ht : |s.im| ≤ (6 : ℝ) / 100) :
+    ‖OnlineZetaPoleRemoved.ffun s‖ ≤ ‖s - 1‖ * 40 := by
+  apply norm_ffun_le_of_norm_zeta_le
+  · intro h; rw [h] at hσ; norm_num at hσ
+  · exact norm_zeta_le_thin_band hσ0 hσ ht
+
+/-- Region 3 sliver (−7/100 < Re s ≤ 0, |Im| ≤ 6/100) ffun-level lift. -/
+lemma norm_ffun_le_on_sliver {s : ℂ} (hs0 : s ≠ 0) (hσ : -(7 : ℝ) / 100 < s.re)
+    (hσ' : s.re ≤ 0) (hIM : |s.im| ≤ (6 : ℝ) / 100) :
+    ‖OnlineZetaPoleRemoved.ffun s‖ ≤ ‖s - 1‖ * 24 := by
+  apply norm_ffun_le_of_norm_zeta_le
+  · intro h; rw [h] at hσ'; norm_num at hσ'
+  · exact norm_zeta_le_on_sliver hs0 hσ hσ' hIM
+
+/-- Region 4 full J1-out high band ffun-level lift. -/
+lemma norm_ffun_le_high_band_J1out {s : ℂ} (hσ0 : 0 < s.re) (hσ : s.re ≤ 1)
+    (htlo : OnlineZetaJ1Engine.t_lo ≤ s.im) (hthi : s.im ≤ OnlineZetaJ1Engine.t_hi2) :
+    ‖OnlineZetaPoleRemoved.ffun s‖ ≤ ‖s - 1‖ * 121 := by
+  apply norm_ffun_le_of_norm_zeta_le
+  · intro h; rw [h] at htlo
+    have : OnlineZetaJ1Engine.t_lo ≤ (0 : ℝ) := by simpa using htlo
+    have : (0 : ℝ) < OnlineZetaJ1Engine.t_lo := by
+      have hv : OnlineZetaJ1Engine.t_lo = (141199499053:ℝ)/10000000000 := rfl
+      rw [hv]; norm_num
+    linarith
+  · exact norm_zeta_le_high_band_J1out hσ0 hσ htlo hthi
+
 end OnlineZetaAnnulusBound
