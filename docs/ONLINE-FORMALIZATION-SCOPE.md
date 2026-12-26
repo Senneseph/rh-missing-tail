@@ -1466,9 +1466,35 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     imported); `OnlineZetaEta7` (the right remainder bound
     `etaRemK_norm_bound_right`) comes in the next increment for the assembly.
 
+    **J1-D13 region-3 `Re s ≤ 0` sliver `‖ζ‖` assembly DONE 2026-12-26**
+    (discovery 0562, unit 257, commit `1313362`): same module (now 1237
+    lines) — `norm_zeta_le_on_sliver : s ≠ 0 → −7/100 < Re s ≤ 0 →
+    |Im s| ≤ 6/100 → ‖riemannZeta s‖ ≤ 24`, completing the sliver
+    `‖ζ‖` bound.  Route: FE at 1−s (D13b template),
+    `cos(π(1−s)/2) = sin(πs/2)` via `Complex.cos_pi_div_two_sub`,
+    pair `sin(πs/2)` with `1−2^s` through the 0560 cancellation factor
+    (≤ 3), multiply through the 0561 engine identity for
+    `(1−2^s)·ζ(1−s)`, and bound the factors (etaEuler ≤ K/2 at K=3,
+    Γ(1−s) ≤ 2, remainder `‖etaRemK(1−s) 3‖` ≤ 1).  The remainder
+    bound is the only case split: `Re s = 0` uses the LEFT bound
+    `etaRemK_norm_bound` (`0 < Re w ≤ 1`), `Re s < 0` the RIGHT bound
+    `etaRemK_norm_bound_right` (`1 < Re w`) — hence the NEW
+    `import RhAttack.OnlineZetaEta7` (Eta7 imports only Eta6 + GammaBound,
+    no cycle; the module stays a leaf).  Traps: Eta7 was an ORPHAN module
+    (tracked but imported by nothing, so never built — built it explicitly
+    first); Eta6's `etaRemK_norm_bound` takes `s` EXPLICIT but Eta7's
+    `etaRemK_norm_bound_right` takes `s` IMPLICIT (`#check` authoritative)
+    and Eta7 declares NO namespace (unqualified reference); `mul_le_mul`
+    nonnegativity needs `norm_nonneg`/`positivity` (linarith can't see
+    `exp ≥ 0`); trailing `ring` after `field_simp` and bullets after
+    `gcongr` both hit "No goals" (each alone closes); `norm_mul` is an
+    equality (use `rw`, not `exact`).  Scratch `/tmp/sliverasm.lean`:
+    clean, 0 warnings.  Axiom probe clean; targeted + full build green
+    (17454 jobs, 0 new warnings — only the pre-existing 230:56 ring-info
+    baseline).
+
     D13 remaining: (3) thin-band region-3 — the `Re s ≤ 0` sliver (pole at
-    s = 1 via 1−s; sine-bound prerequisite DONE 0555, cancellation factor DONE 0560, sliver prerequisites DONE 0561, `‖ζ‖` assembly still
-    open) and the `D(1, 0.1)` integral-rep part (ratio bound DONE 0556,
+    s = 1 via 1−s; sine-bound prerequisite DONE 0555, cancellation factor DONE 0560, sliver prerequisites DONE 0561, `‖ζ‖` assembly DONE 0562) and the `D(1, 0.1)` integral-rep part (ratio bound DONE 0556,
     η-composition ingredient DONE 0557, final `‖ffun‖` assembly DONE 0558,
     `tiny`-explicit Γ composition DONE 0559);
     (4) upper branch via J1-in/J1-out engine; plus the D13 LOWER bound.
