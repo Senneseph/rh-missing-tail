@@ -6,6 +6,7 @@ import RhAttack.OnlineZetaEta7
 import RhAttack.OnlineZetaGammaWide
 import RhAttack.OnlineZetaPoleRemoved
 import RhAttack.OnlineZetaJ1Engine
+import RhAttack.Ap3Growth
 
 /-
 OnlineZetaAnnulusBound.lean — J1-D13a: the Dirichlet-region bound on `ζ`
@@ -1576,5 +1577,95 @@ lemma norm_ffun_le_high_band_J1out {s : ℂ} (hσ0 : 0 < s.re) (hσ : s.re ≤ 1
       rw [hv]; norm_num
     linarith
   · exact norm_zeta_le_high_band_J1out hσ0 hσ htlo hthi
+
+/-- Region 4 high-band left gap `-(7/100) < Re s ≤ 0`, `1 ≤ Im s ≤ 709/50` (0568). The
+functional equation maps `s ↦ 1 - s` with `Re (1 - s) ∈ [1, 107/100]`; there
+`riemannZeta_linear_growth` (δ = 1) gives `‖ζ (1 - s)‖ ≤ (7/2) * Im s`. The constant is crude
+but keeps the whole-annulus `‖ffun‖` assembly finite on this edge. -/
+lemma norm_zeta_le_high_band_left {s : ℂ} (hσ : -(7 : ℝ) / 100 < s.re) (hσ' : s.re ≤ 0)
+    (hIM : (1 : ℝ) ≤ s.im) (hIM' : s.im ≤ (709 : ℝ) / 50) :
+    ‖riemannZeta s‖
+      ≤ 2 * 1 * 2 * ((2.7182818286:ℝ)^22 * (867/500)) * ((7/2) * (709/50)) := by
+  have hnn : ∀ n : ℕ, (1 - s) ≠ -(n : ℂ) := by
+    intro n hn
+    have hre := congr_arg (·.re) hn
+    have h1 : (1 - s : ℂ).re = 1 - s.re := by simp
+    have h2 : (-(n : ℂ)).re = -(n : ℝ) := by simp
+    rw [h1, h2] at hre
+    linarith
+  have hsne1 : (1 : ℂ) - s ≠ 1 := by
+    intro h
+    have him : (1 - s : ℂ).im = (1 : ℂ).im := congr_arg (·.im) h
+    have h3 : (1 - s : ℂ).im = -s.im := by simp
+    have h4 : (1 : ℂ).im = 0 := by simp
+    rw [h3, h4] at him
+    linarith
+  have hFE := riemannZeta_one_sub hnn hsne1
+  have hrw : (1 : ℂ) - (1 - s) = s := by ring
+  rw [hrw] at hFE
+  have hb1 : ‖(2:ℂ)‖ ≤ 2 := by norm_num
+  have hb2 : ‖(2 * (π : ℂ)) ^ (-(1 - s))‖ ≤ 1 := by
+    have hbase : (2 * (π : ℂ)) = (((2 * π : ℝ)) : ℂ) := by push_cast; ring
+    rw [hbase, Complex.norm_cpow_eq_rpow_re_of_pos (by positivity : (0:ℝ) < 2 * π)]
+    have hre : (-(1 - s) : ℂ).re = s.re - 1 := by simp
+    rw [hre]
+    calc (2 * π) ^ (s.re - 1) ≤ (2 * π) ^ (0:ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le (by linarith [Real.pi_gt_three]) (by linarith)
+      _ = 1 := Real.rpow_zero _
+  have hb3 : ‖Complex.Gamma (1 - s)‖ ≤ 2 := by
+    have hre : (1 - s : ℂ).re = 1 - s.re := by simp
+    have hpos : (0:ℝ) < (1 - s).re := by rw [hre]; linarith
+    have h1 : ‖Complex.Gamma (1 - s)‖ ≤ Real.Gamma (1 - s).re :=
+      OnlineZetaGammaBound.cGammaLeRealGammaRe hpos
+    have h2 : Real.Gamma (1 - s).re ≤ 2 := by
+      rw [hre]
+      apply realGamma_le_two_of_one_le <;> linarith
+    linarith
+  have hb4 : ‖Complex.cos (π * (1 - s) / 2)‖ ≤ (2.7182818286:ℝ)^22 * (867/500) :=
+    norm_cos_pi_one_sub_div_two_le (by
+      have hpos' : (0:ℝ) ≤ s.im := by linarith
+      rw [abs_of_nonneg hpos']; linarith)
+  have hb5 : ‖riemannZeta (1 - s)‖ ≤ (7/2) * (709/50) := by
+    have hlg := Ap3.RvM.riemannZeta_linear_growth (by norm_num : (0:ℝ) < 1)
+      (show (1:ℝ) ≤ (1 - s).re by
+        have hre : (1 - s : ℂ).re = 1 - s.re := by simp
+        rw [hre]; linarith)
+      (show (1:ℝ) ≤ |(1 - s).im| by
+        have him : (1 - s : ℂ).im = -s.im := by simp
+        rw [him, abs_neg, abs_of_nonneg (by linarith : (0:ℝ) ≤ s.im)]
+        linarith)
+    have hre_im : |(1 - s).im| = s.im := by
+      have him : (1 - s : ℂ).im = -s.im := by simp
+      rw [him, abs_neg, abs_of_nonneg (by linarith : (0:ℝ) ≤ s.im)]
+    have hcoef : (5/2 : ℝ) + (1:ℝ)⁻¹ = 7/2 := by norm_num
+    calc ‖riemannZeta (1 - s)‖ ≤ (5/2 + (1:ℝ)⁻¹) * |(1 - s).im| := hlg
+      _ = (7/2) * |(1 - s).im| := by rw [hcoef]
+      _ = (7/2) * s.im := by rw [hre_im]
+      _ ≤ (7/2) * (709/50) := by gcongr
+  calc ‖riemannZeta s‖
+      = ‖(2:ℂ) * (2 * (π:ℂ))^(-(1 - s))
+          * Complex.Gamma (1 - s) * Complex.cos (π*(1-s)/2)
+          * riemannZeta (1-s)‖ := by rw [hFE]
+    _ = ‖(2:ℂ)‖ * ‖(2 * (π:ℂ))^(-(1 - s))‖ * ‖Complex.Gamma (1 - s)‖
+          * ‖Complex.cos (π*(1-s)/2)‖ * ‖riemannZeta (1-s)‖ := by
+        simp
+    _ ≤ 2 * 1 * 2 * ((2.7182818286:ℝ)^22 * (867/500)) * ((7/2) * (709/50)) := by
+        gcongr
+    _ = 2 * 1 * 2 * ((2.7182818286:ℝ)^22 * (867/500)) * ((7/2) * (709/50)) := by ring
+
+/-- Region 4 high-band right gap `1 ≤ Re s`, `1 ≤ Im s ≤ 709/50` (0568). Direct
+specialization of `riemannZeta_linear_growth` (δ = 1); covers the `Re s ∈ (1, 107/100)` edge
+the J1-out bound (`Re s ≤ 1`) and region 1 (`Re s ≥ 107/100`) leave open. -/
+lemma norm_zeta_le_high_band_right {s : ℂ} (hσ : (1 : ℝ) ≤ s.re)
+    (hIM : (1 : ℝ) ≤ s.im) (hIM' : s.im ≤ (709 : ℝ) / 50) :
+    ‖riemannZeta s‖ ≤ (7/2) * (709/50) := by
+  have hlg := Ap3.RvM.riemannZeta_linear_growth (by norm_num : (0:ℝ) < 1) hσ
+    (show (1:ℝ) ≤ |s.im| by rw [abs_of_nonneg (by linarith : (0:ℝ) ≤ s.im)]; linarith)
+  have hcoef : (5/2:ℝ) + (1:ℝ)⁻¹ = 7/2 := by norm_num
+  have him : |s.im| = s.im := abs_of_nonneg (by linarith : (0:ℝ) ≤ s.im)
+  calc ‖riemannZeta s‖ ≤ (5/2 + (1:ℝ)⁻¹) * |s.im| := hlg
+    _ = (7/2) * |s.im| := by rw [hcoef]
+    _ = (7/2) * s.im := by rw [him]
+    _ ≤ (7/2) * (709/50) := by gcongr
 
 end OnlineZetaAnnulusBound
