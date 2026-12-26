@@ -938,4 +938,135 @@ lemma norm_sin_pi_s_div_two_sdiv_one_sub_two_cpow_le {s : ℂ} (hs0 : s ≠ 0)
         nlinarith [Real.pi_lt_d4, Real.log_two_gt_d9, Real.log_two_lt_d9, Real.pi_pos,
           sq_nonneg (Real.pi - 3), sq_nonneg (Real.log 2 - 693 / 1000)]
 
+/-- Real-Gamma bound on `[1, 2]`: `Real.Gamma y ≤ 2`.  Mirrors the `y < 2`
+branch of `realGamma_le_on` with lower endpoint `1`; the sliver has
+`Re (1 - s) = 1 - Re s ∈ [1, 107/100]`.  NO RH CLAIM. -/
+lemma realGamma_le_two_of_one_le {y : ℝ} (hy1 : (1 : ℝ) ≤ y) (hy2 : y ≤ 2) :
+    Real.Gamma y ≤ 2 := by
+  have hpos : (0:ℝ) < y := by linarith
+  have hrec : Real.Gamma (y + 1) = y * Real.Gamma y := Real.Gamma_add_one (by linarith)
+  have hmono := Real.Gamma_strictMonoOn_Ici.monotoneOn
+  have hmem1 : (y + 1) ∈ Set.Ici (2:ℝ) := Set.mem_Ici.mpr (by linarith)
+  have hmem2 : (3:ℝ) ∈ Set.Ici (2:ℝ) := Set.mem_Ici.mpr (by norm_num)
+  have hle : Real.Gamma (y + 1) ≤ Real.Gamma (3:ℝ) := hmono hmem1 hmem2 (by linarith)
+  have h3 : Real.Gamma (3:ℝ) = 2 := by
+    have h : Real.Gamma ((2:ℝ) + 1) = (Nat.factorial 2 : ℝ) := by
+      exact_mod_cast Real.Gamma_nat_eq_factorial 2
+    have h21 : (3:ℝ) = (2:ℝ) + 1 := by norm_num
+    rw [h21, h]; norm_num [Nat.factorial]
+  have hle2 : Real.Gamma (y + 1) ≤ 2 := hle.trans h3.le
+  have hgy : Real.Gamma y = Real.Gamma (y + 1) / y := by
+    rw [eq_div_iff hpos.ne', mul_comm]; exact hrec.symm
+  rw [hgy]
+  calc Real.Gamma (y + 1) / y ≤ 2 / y := div_le_div_of_nonneg_right hle2 hpos.le
+    _ ≤ 2 / 1 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith)
+    _ = 2 := by norm_num
+
+/-- Sliver Gamma bound: for `−7/100 < Re s ≤ 0`, `‖Complex.Gamma (1 - s)‖ ≤ 2`.
+Route: `cGammaLeRealGammaRe` reduces to `Real.Gamma (1 - s).re` and
+`realGamma_le_two_of_one_le` bounds it on `Re (1 - s) ∈ [1, 107/100]`.
+NO RH CLAIM. -/
+lemma norm_Gamma_one_sub_le_two_on_sliver {s : ℂ} (hσ : -(7 : ℝ) / 100 < s.re)
+    (hσ' : s.re ≤ 0) : ‖Complex.Gamma (1 - s)‖ ≤ 2 := by
+  have hrew : (1 - s : ℂ).re = 1 - s.re := by simp
+  have hpos : (0:ℝ) < (1 - s).re := by rw [hrew]; linarith
+  have h1 : ‖Complex.Gamma (1 - s)‖ ≤ Real.Gamma (1 - s).re :=
+    OnlineZetaGammaBound.cGammaLeRealGammaRe hpos
+  have h2 : Real.Gamma (1 - s).re ≤ 2 := by
+    rw [hrew]; apply realGamma_le_two_of_one_le <;> linarith
+  linarith
+
+/-- Sliver denominator nonvanishing: for `s ≠ 0` with `|Im s| ≤ 6/100`,
+`1 - (2 : ℂ) ^ s ≠ 0`.  Route: `2^s = exp (s log 2)`; `exp z = 1` forces
+`z = 2πk i`; the imaginary part `Im s · log 2 = 2πk` with `|Im s| ≤ 6/100`
+gives `|k| < 1`, so `k = 0` and `s = 0`, contradiction.  NO RH CLAIM. -/
+lemma one_sub_two_cpow_ne_zero_of_sliver {s : ℂ} (hs0 : s ≠ 0)
+    (hIM : |s.im| ≤ (6 : ℝ) / 100) :
+    (1 : ℂ) - (2 : ℂ) ^ s ≠ 0 := by
+  intro h
+  have h2s : (2 : ℂ) ^ s = 1 := sub_eq_zero.mp h |>.symm
+  have hlog2pos : (0:ℝ) < Real.log 2 := by linarith [Real.log_two_gt_d9]
+  have hcpow : (2:ℂ) ^ s = Complex.exp (s * (Real.log 2 : ℂ)) := by
+    rw [Complex.cpow_def_of_ne_zero (by norm_num : (2:ℂ) ≠ 0)]
+    have hlog2 : Complex.log (2:ℂ) = (Real.log 2 : ℂ) := by
+      have h2 : (2:ℂ) = ((2:ℝ):ℂ) := by norm_num
+      rw [h2, ← Complex.ofReal_log (by norm_num : (0:ℝ) ≤ 2)]
+    rw [hlog2]; congr 1; ring
+  rw [hcpow] at h2s
+  rcases Complex.exp_eq_one_iff.mp h2s with ⟨n, hn⟩
+  have him : s.im * Real.log 2 = (n : ℝ) * (2 * Real.pi) := by
+    have hcon := congr_arg Complex.im hn
+    have hL : (s * (Real.log 2 : ℂ)).im = s.im * Real.log 2 := by
+      rw [Complex.mul_im, Complex.ofReal_im, Complex.ofReal_re]; ring
+    have hR : ((n : ℂ) * (2 * Real.pi * Complex.I)).im = (n : ℝ) * (2 * Real.pi) := by
+      rw [Complex.mul_im]; simp
+    rw [hL, hR] at hcon
+    exact hcon
+  have h2pi : (0:ℝ) < 2 * Real.pi := by linarith [Real.pi_gt_three]
+  have heq : |(n : ℝ)| * (2 * Real.pi) = |s.im| * Real.log 2 := by
+    have h1 : (n : ℝ) * (2 * Real.pi) = s.im * Real.log 2 := him.symm
+    have h3 : |(n : ℝ) * (2 * Real.pi)| = |(n:ℝ)| * (2 * Real.pi) := by
+      rw [abs_mul, abs_of_pos h2pi]
+    have h4 : |s.im * Real.log 2| = |s.im| * Real.log 2 := by
+      rw [abs_mul, abs_of_pos hlog2pos]
+    calc |(n:ℝ)| * (2 * Real.pi) = |(n:ℝ) * (2 * Real.pi)| := h3.symm
+      _ = |s.im * Real.log 2| := by rw [h1]
+      _ = |s.im| * Real.log 2 := h4
+  have hle2 : |s.im| * Real.log 2 ≤ (6/100) * Real.log 2 :=
+    mul_le_mul_of_nonneg_right hIM hlog2pos.le
+  have hlt2 : (6/100) * Real.log 2 < 2 * Real.pi := by
+    have hl2 : Real.log 2 < 1 := by linarith [Real.log_two_lt_d9]
+    nlinarith [Real.pi_gt_three]
+  have hlt : |(n : ℝ)| * (2 * Real.pi) < 2 * Real.pi := by linarith
+  have hbound : |(n : ℝ)| < 1 := by
+    by_contra hb
+    have hb' : (1:ℝ) ≤ |(n:ℝ)| := by linarith
+    have hge : (2:ℝ) * Real.pi ≤ |(n:ℝ)| * (2 * Real.pi) := by
+      calc (2:ℝ) * Real.pi = (1:ℝ) * (2 * Real.pi) := by ring
+        _ ≤ |(n:ℝ)| * (2 * Real.pi) := mul_le_mul_of_nonneg_right hb' h2pi.le
+    linarith
+  have hn0 : n = 0 := by
+    have h1 : (-1:ℝ) < (n : ℝ) ∧ (n : ℝ) < (1:ℝ) := abs_lt.mp hbound
+    have h2 : (-1:ℤ) < n := by exact_mod_cast h1.1
+    have h3 : n < (1:ℤ) := by exact_mod_cast h1.2
+    omega
+  have hsz : s * (Real.log 2 : ℂ) = 0 := by
+    rw [hn, hn0]; simp
+  have hs : s = 0 := by
+    have hlog2ne : (Real.log 2 : ℂ) ≠ 0 :=
+      fun hc => hlog2pos.ne' (Complex.ofReal_eq_zero.mp hc)
+    exact mul_eq_zero.mp hsz |>.resolve_right hlog2ne
+  exact hs0 hs
+
+/-- Sliver engine identity: for `s ≠ 0` with `Re s ≤ 0`, the eta-engine
+identity at `w = 1 - s` (where `Re w ≥ 1`):
+`(1 - 2^s) · ζ(1 - s) = etaEuler (1-s) K + etaRemK (1-s) K / Γ(1-s)`.
+From `etaIdentityStrip` (`etaStrip w = etaZetaFun w = (1 - 2^(1-w)) ζ w`) and
+`etaEuler_split`.  The engine's `Re ≤ 1` hypothesis is NOT needed (it is used
+only for the remainder BOUND, not the identity).  NO RH CLAIM. -/
+lemma etaEuler_engine_identity_sliver {s : ℂ} (hs0 : s ≠ 0)
+    (hσ' : s.re ≤ 0) (K : ℕ) :
+    (1 - (2 : ℂ) ^ s) * riemannZeta (1 - s)
+      = OnlineZetaEta6.etaEuler (1 - s) K
+        + OnlineZetaEta6.etaRemK (1 - s) K / Complex.Gamma (1 - s) := by
+  have hrew : (1 - s : ℂ).re = 1 - s.re := by simp
+  have hw : (0:ℝ) < (1 - s).re := by rw [hrew]; linarith
+  have hs1 : (1:ℂ) - s ≠ 1 := by
+    intro h
+    apply hs0
+    calc s = (1:ℂ) - (1 - s) := by ring
+      _ = (1:ℂ) - 1 := by rw [h]
+      _ = 0 := by ring
+  have h12s : (1:ℂ) - (1 - s) = s := by ring
+  have hze : OnlineZetaEta4.etaZetaFun (1 - s)
+      = (1 - (2 : ℂ) ^ s) * riemannZeta (1 - s) := by
+    simp only [OnlineZetaEta4.etaZetaFun, h12s]
+  calc (1 - (2 : ℂ) ^ s) * riemannZeta (1 - s)
+      = OnlineZetaEta4.etaZetaFun (1 - s) := hze.symm
+    _ = OnlineZetaEta3.etaStrip (1 - s) :=
+        (OnlineZetaEta4.etaIdentityStrip (1 - s) hw hs1).symm
+    _ = OnlineZetaEta6.etaEuler (1 - s) K
+        + OnlineZetaEta6.etaRemK (1 - s) K / Complex.Gamma (1 - s) :=
+        OnlineZetaEta6.etaEuler_split (1 - s) hw K
+
 end OnlineZetaAnnulusBound
