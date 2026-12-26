@@ -94,6 +94,11 @@ lemma ffun_eq_off_one {s : ℂ} (hs : s ≠ 1) : ffun s = (s - 1) * riemannZeta 
   simp only [ffun, Gfun, mul_sub, h1]
   ring
 
+lemma ffun_zero : ffun 0 = 1 / 2 := by
+  rw [ffun_eq_off_one (by norm_num : (0 : ℂ) ≠ 1)]
+  rw [riemannZeta_zero]
+  norm_num
+
 /-! ## 2. no infinite order: the identity theorem -/
 
 lemma ffun_meromorphicOrderAt_ne_top (x : ℂ) : meromorphicOrderAt ffun x ≠ ⊤ := by

@@ -6,6 +6,7 @@ import RhAttack.OnlineZetaEta7
 import RhAttack.OnlineZetaGammaWide
 import RhAttack.OnlineZetaPoleRemoved
 import RhAttack.OnlineZetaJ1Engine
+import RhAttack.OnlineZetaJ1Band
 import RhAttack.Ap3Growth
 
 /-
@@ -33,7 +34,7 @@ and its corollary `‖etaEuler s K‖ ≤ K/2` for `Re s ≥ 0` — the ingredie
 for the thin-band (region 3) `‖ζ‖` bound via the eta engine.
 -/
 
-open Real Topology Filter OnlineZetaEta6
+open Real Topology Filter OnlineZetaEta6 OnlineZetaDiskGeom OnlineZetaJ1Band
 
 noncomputable section
 
@@ -1734,5 +1735,132 @@ lemma norm_ffun_le_thin_band_right_edge {s : ℂ} (hs1 : s ≠ 1)
         have t1 : ‖s - 1‖ / 2 ≤ (93 / 1000) / 2 := by linarith [hb1]
         linarith [t1, hprod]
     _ ≤ 2 := by norm_num
+
+/-! ## D13 whole-annulus assembly prerequisites
+
+The region `‖ffun‖` bounds above cover every annulus point individually.  The
+remaining assembly step bounds `‖s - 1‖` on the annulus, splits the
+`Re s ∈ (0, 1]` slice by the imaginary-part GAP forced by the inner circle
+(`Rin ≤ ‖s - C‖`), and handles the special points `s = 0` (`ffun 0 = 1/2`,
+see `OnlineZetaPoleRemoved.ffun_zero`) and `s = 1` (`ffun 1 = 1`).  These
+lemmas are those ingredients; the numeric max `M` and the full region
+case-split are the final assembly.  NO RH CLAIM: pure annulus geometry and
+norm estimates. -/
+
+/-- On the outer disk `‖s - C‖ ≤ R` (in particular on the η-annulus), the
+distance to the pole is bounded: `‖s - 1‖ ≤ R + Real.sqrt (1/4 + T02^2)`,
+numerically ≈ 14.185.  Triangle inequality plus `cornerDist_one`. -/
+theorem norm_sub_one_le_of_norm_sub_C_le {s : ℂ} (h : ‖s - C‖ ≤ R) :
+    ‖s - 1‖ ≤ R + Real.sqrt (1 / 4 + T02 ^ 2) := by
+  have hadd : s - 1 = (s - C) + (C - 1) := by ring
+  calc ‖s - 1‖ = ‖(s - C) + (C - 1)‖ := by rw [hadd]
+    _ ≤ ‖s - C‖ + ‖C - 1‖ := norm_add_le _ _
+    _ ≤ R + ‖C - 1‖ := by linarith
+    _ = R + ‖(1 : ℂ) - C‖ := by rw [norm_sub_rev]
+    _ = R + Real.sqrt (1 / 4 + T02 ^ 2) := by rw [cornerDist_one]
+
+/-- Gap lemma: an annulus point with `0 < Re s ≤ 1` lies at distance at least
+`Real.sqrt (Rin^2 - 1/4)` ≈ 7.04995 from the critical height `T02 = 7.07`.
+The inner circle `‖s - C‖ ≥ Rin` excludes the middle heights of the strip. -/
+lemma abs_im_sub_T02_ge {s : ℂ} (hσ0 : 0 < s.re) (hσ1 : s.re ≤ 1)
+    (hlo : Rin ≤ ‖s - C‖) :
+    Real.sqrt (Rin ^ 2 - 1 / 4) ≤ |s.im - T02| := by
+  have hCre : C.re = 1 / 2 := by simp [C]
+  have hCit : C.im = T02 := by simp [C]
+  have hnn : ‖s - C‖ ^ 2 = (s.re - 1 / 2) ^ 2 + (s.im - T02) ^ 2 := by
+    rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
+    have hr : (s - C).re = s.re - 1 / 2 := by simp [hCre]
+    have hi : (s - C).im = s.im - T02 := by simp [hCit]
+    rw [hr, hi]; ring
+  have h1 : Rin ^ 2 ≤ ‖s - C‖ ^ 2 := by
+    rw [pow_two, pow_two]; exact mul_self_le_mul_self (le_of_lt Rin_pos) hlo
+  have h2 : (s.re - 1 / 2) ^ 2 ≤ 1 / 4 := by
+    have habs : |s.re - 1 / 2| ≤ 1 / 2 := by
+      rw [abs_le]; constructor <;> linarith
+    nlinarith
+  have h3 : Rin ^ 2 - 1 / 4 ≤ (s.im - T02) ^ 2 := by
+    rw [hnn] at h1; linarith
+  have h4 : (0 : ℝ) ≤ Rin ^ 2 - 1 / 4 := by
+    have hRin : (1 / 2 : ℝ) ≤ Rin := by dsimp [Rin, etaBand]; linarith [R_gt_7]
+    nlinarith
+  calc Real.sqrt (Rin ^ 2 - 1 / 4)
+      ≤ Real.sqrt ((s.im - T02) ^ 2) := Real.sqrt_le_sqrt h3
+    _ = |s.im - T02| := Real.sqrt_sq_eq_abs _
+
+/-- The gap floor clears the J1-out low edge: `Real.sqrt (Rin^2 - 1/4) ≥
+t_lo - T02`.  The margin is ≈ 8.9e-11; it is resolved exactly by clearing the
+nested radical, the inequality being equivalent to `1/4 + T02^2 ≤ (25 K)^2`
+for `K = T02^2 + 1/2500 - (t_lo - T02)^2`, a `norm_num` check (margin 4.5e-7). -/
+lemma sqrt_gap_ge_tlo_sub_T02 :
+    OnlineZetaJ1Engine.t_lo - T02 ≤ Real.sqrt (Rin ^ 2 - 1 / 4) := by
+  have hnonneg : (0 : ℝ) ≤ OnlineZetaJ1Engine.t_lo - T02 := by
+    have hv : OnlineZetaJ1Engine.t_lo = (141199499053 : ℝ) / 10000000000 := rfl
+    rw [hv]; norm_num [T02, T0]
+  have hkey : (OnlineZetaJ1Engine.t_lo - T02) ^ 2 ≤ Rin ^ 2 - 1 / 4 := by
+    have hRin : Rin = Real.sqrt (1 / 4 + T02 ^ 2) - 1 / 50 := by
+      dsimp [Rin, etaBand, R, Δ]; ring
+    have hRin2 : Rin ^ 2 = (1 / 4 + T02 ^ 2) - (1 / 25) * Real.sqrt (1 / 4 + T02 ^ 2)
+        + 1 / 2500 := by
+      rw [hRin]
+      have hs : Real.sqrt (1 / 4 + T02 ^ 2) ^ 2 = 1 / 4 + T02 ^ 2 :=
+        Real.sq_sqrt (by positivity)
+      nlinarith [hs]
+    have hsqrt : Real.sqrt (1 / 4 + T02 ^ 2)
+        ≤ 25 * (T02 ^ 2 + 1 / 2500 - (OnlineZetaJ1Engine.t_lo - T02) ^ 2) := by
+      calc Real.sqrt (1 / 4 + T02 ^ 2)
+          ≤ Real.sqrt ((25 * (T02 ^ 2 + 1 / 2500
+              - (OnlineZetaJ1Engine.t_lo - T02) ^ 2)) ^ 2) := by
+            apply Real.sqrt_le_sqrt
+            have hv : OnlineZetaJ1Engine.t_lo = (141199499053 : ℝ) / 10000000000 := rfl
+            rw [hv]; norm_num [T02, T0]
+        _ = 25 * (T02 ^ 2 + 1 / 2500
+            - (OnlineZetaJ1Engine.t_lo - T02) ^ 2) := Real.sqrt_sq (by
+              have hv : OnlineZetaJ1Engine.t_lo = (141199499053 : ℝ) / 10000000000 := rfl
+              rw [hv]; norm_num [T02, T0])
+    nlinarith [hRin2, hsqrt]
+  have hnonneg2 : (0 : ℝ) ≤ Rin ^ 2 - 1 / 4 := by
+    have hRin : (1 / 2 : ℝ) ≤ Rin := by dsimp [Rin, etaBand]; linarith [R_gt_7]
+    nlinarith
+  exact (Real.le_sqrt hnonneg hnonneg2).mpr hkey
+
+/-- The gap floor also sits below the thin band: `T02 - Real.sqrt (Rin^2 - 1/4)
+≤ 6/100`, so the bottom band of the GAP lies in `|Im s| ≤ 6/100`. -/
+lemma T02_sub_sqrt_gap_le : T02 - Real.sqrt (Rin ^ 2 - 1 / 4) ≤ (6 : ℝ) / 100 := by
+  have hb : (0 : ℝ) ≤ Rin ^ 2 - 1 / 4 := by
+    have hRin : (1 / 2 : ℝ) ≤ Rin := by dsimp [Rin, etaBand]; linarith [R_gt_7]
+    nlinarith
+  have hRin703 : (703 : ℝ) / 100 ≤ Rin := by
+    dsimp [Rin, etaBand, R, Δ]
+    have h2 : (705 : ℝ) / 100 ≤ Real.sqrt (1 / 4 + T02 ^ 2) :=
+      (Real.le_sqrt (by norm_num) (by positivity)).mpr (by norm_num [T02, T0])
+    linarith
+  have hsq703 : ((703 : ℝ) / 100) ^ 2 ≤ Rin ^ 2 := by
+    rw [pow_two, pow_two]; exact mul_self_le_mul_self (by norm_num) hRin703
+  have hnum : ((701 : ℝ) / 100) ^ 2 + 1 / 4 ≤ ((703 : ℝ) / 100) ^ 2 := by norm_num
+  have hsqrt : (701 : ℝ) / 100 ≤ Real.sqrt (Rin ^ 2 - 1 / 4) :=
+    (Real.le_sqrt (by norm_num) hb).mpr (by linarith)
+  have hT2 : T02 = (707 : ℝ) / 100 := by norm_num [T02, T0]
+  linarith
+
+/-- The case-split engine: an annulus point with `0 < Re s ≤ 1` lies either in
+the thin band (`Im s ≤ 6/100`) or above the J1-out low edge (`t_lo ≤ Im s`).
+The middle heights are excluded by the GAP, so an assembly threshold (e.g.
+`1411/100`) splits the annulus cleanly. -/
+lemma im_le_or_t_lo_le {s : ℂ} (hσ0 : 0 < s.re) (hσ1 : s.re ≤ 1)
+    (hlo : Rin ≤ ‖s - C‖) :
+    s.im ≤ (6 : ℝ) / 100 ∨ OnlineZetaJ1Engine.t_lo ≤ s.im := by
+  by_cases hT : s.im ≤ T02
+  · left
+    have hgap := abs_im_sub_T02_ge hσ0 hσ1 hlo
+    have habs : |s.im - T02| = T02 - s.im := by
+      rw [abs_of_nonpos (show s.im - T02 ≤ 0 by linarith)]; ring
+    rw [habs] at hgap
+    linarith [T02_sub_sqrt_gap_le]
+  · right
+    have hgap := abs_im_sub_T02_ge hσ0 hσ1 hlo
+    have habs : |s.im - T02| = s.im - T02 := by
+      rw [abs_of_nonneg (show (0 : ℝ) ≤ s.im - T02 by linarith)]
+    rw [habs] at hgap
+    linarith [sqrt_gap_ge_tlo_sub_T02]
 
 end OnlineZetaAnnulusBound
