@@ -7,6 +7,7 @@ import RhAttack.OnlineZetaGammaWide
 import RhAttack.OnlineZetaPoleRemoved
 import RhAttack.OnlineZetaJ1Engine
 import RhAttack.OnlineZetaJ1Band
+import RhAttack.OnlineZetaJ1Annulus
 import RhAttack.Ap3Growth
 
 /-
@@ -2245,4 +2246,47 @@ theorem norm_ffun_le_on_annulus {s : ℂ} (hlo : Rin ≤ ‖s - C‖) (hhi : ‖
             exact le_ffunAnnulusM_of_le ((7/2) * (709/50))
               (by positivity) (by norm_num) hnorm1
               (norm_ffun_le_high_band_right hs1 (by linarith) him him')
+
+/-- **D13 lower bound (compactness).**  `ffun` is entire and nonzero on the closed
+annulus `R - 3/100 ≤ ‖s-C‖ ≤ R + 3/100` (D12 `ffun_nonzero_annulus`), so the
+continuous function `‖ffun ·‖` attains a positive minimum there.  Lower companion
+to the upper bound `norm_ffun_le_on_annulus`, completing the D13 two-sided annulus
+estimate.  NO RH CLAIM: a compactness argument. -/
+theorem norm_ffun_bounded_below_on_annulus :
+    ∃ m > 0, ∀ s : ℂ, R - 3 / 100 ≤ ‖s - C‖ → ‖s - C‖ ≤ R + 3 / 100 →
+      m ≤ ‖OnlineZetaPoleRemoved.ffun s‖ := by
+  set A : Set ℂ := {z | R - 3 / 100 ≤ ‖z - C‖ ∧ ‖z - C‖ ≤ R + 3 / 100} with hAdef
+  have hAeq : A = (fun z : ℂ => ‖z - C‖) ⁻¹' Set.Icc (R - 3 / 100) (R + 3 / 100) := by
+    ext z
+    simp [hAdef]
+  have hA_closed : IsClosed A := by
+    rw [hAeq]
+    exact isClosed_Icc.preimage ((continuous_id.sub continuous_const).norm)
+  have hA_subset : A ⊆ Metric.closedBall C (R + 3 / 100) := by
+    intro z hz
+    simp only [hAdef, Set.mem_ofPred_eq] at hz
+    rw [Metric.mem_closedBall, Complex.dist_eq]
+    exact hz.2
+  have hA_compact : IsCompact A :=
+    (isCompact_closedBall C (R + 3 / 100)).of_isClosed_subset hA_closed hA_subset
+  have hA_nonempty : A.Nonempty := by
+    refine ⟨C + (R : ℂ), ?_⟩
+    simp only [hAdef, Set.mem_ofPred_eq]
+    have hsub : (C + (R : ℂ)) - C = (R : ℂ) := by ring
+    have hnorm : ‖(R : ℂ)‖ = R := by
+      rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by linarith [R_gt_7] : (0:ℝ) < R)]
+    constructor
+    · rw [hsub, hnorm]; linarith [R_gt_7]
+    · rw [hsub, hnorm]; linarith [R_gt_7]
+  have hcont : ContinuousOn (fun z => ‖OnlineZetaPoleRemoved.ffun z‖) A :=
+    (Differentiable.continuous OnlineZetaPoleRemoved.ffun_diffAt).norm.continuousOn
+  obtain ⟨x, hx, hxmin⟩ := hA_compact.exists_isMinOn hA_nonempty hcont
+  refine ⟨‖OnlineZetaPoleRemoved.ffun x‖, ?_, ?_⟩
+  · exact norm_pos_iff.mpr (OnlineZetaJ1Annulus.ffun_nonzero_annulus hx.1 hx.2)
+  · intro s h1 h2
+    have hmin : ∀ y ∈ A,
+        ‖OnlineZetaPoleRemoved.ffun x‖ ≤ ‖OnlineZetaPoleRemoved.ffun y‖ :=
+      Filter.eventually_principal.mp hxmin
+    exact hmin s ⟨h1, h2⟩
+
 end OnlineZetaAnnulusBound
