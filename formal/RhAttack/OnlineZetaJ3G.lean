@@ -35,12 +35,17 @@ This module establishes the `g′` machinery:
     logarithm, plus `hfun_eq_exp_two_gCircle` (`h(t) = exp(2·g t)`);
   * `hfun_starRingEnd` (D15e) — the reflection identity `h(conj t) = conj (h t)`,
     the structural reason `h` is real on the real axis.
+  * `deriv_hfun_im_zero_of_real` (D15f) — the real→ℂ derivative bridge: `h′` is
+    real on the real axis (Mathlib `HasDerivAt.real_of_complex` applied to −I·h,
+    since `((-I)·z).re = z.im`), so `g′ = (1/2)h′/h` is real there too and can
+    serve as the real derivative of the real integrand `gCircle`.
 
 No `sorry`, no new axioms.
 -/
 import RhAttack.OnlineZetaJ3H
 import RhAttack.OnlineZetaAnnulusBound
 import RhAttack.J3Shift
+import Mathlib.Analysis.Complex.RealDeriv
 
 open Complex OnlineZetaPoleRemoved OnlineZetaDiskGeom OnlineZetaJ3H
 
@@ -381,5 +386,52 @@ lemma hfun_im_zero_of_real (t : ℝ) : (hfun (t : ℂ)).im = 0 := by
 /-- Cross-check: the analytic route to reality agrees with the reflection route. -/
 lemma hfun_im_zero_of_real_analytic (t : ℝ) : (hfun (t : ℂ)).im = 0 := by
   rw [hfun_eq_norm_sq, ← Complex.ofReal_pow, Complex.ofReal_im]
+
+/-- `((-I)·z).re = z.im`: turns the imaginary part into a real part, which
+`HasDerivAt.real_of_complex` can handle. -/
+private lemma neg_I_mul_re (z : ℂ) : ((-I) * z).re = z.im := by
+  simp [Complex.mul_re]
+
+/-- **`h′` is REAL on the real axis** (D15f core bridge): the complex derivative
+`deriv hfun` has zero imaginary part at real points, via `HasDerivAt.real_of_complex`
+applied to −I·h and uniqueness of derivatives. -/
+lemma deriv_hfun_im_zero_of_real (t : ℝ) : (deriv hfun (t : ℂ)).im = 0 := by
+  have hd : HasDerivAt hfun (deriv hfun (t : ℂ)) (t : ℂ) :=
+    (hfun_analyticAt (t : ℂ)).differentiableAt.hasDerivAt
+  have hI : HasDerivAt (fun w : ℂ => (-I) * hfun w)
+      ((-I) * deriv hfun (t : ℂ)) (t : ℂ) := hd.const_mul (-I)
+  have hr := hI.real_of_complex
+  rw [show (fun x : ℝ => ((-I) * hfun (x : ℂ)).re)
+        = (fun x : ℝ => (hfun (x : ℂ)).im) from funext (fun x => neg_I_mul_re _),
+    show ((-I) * deriv hfun (t : ℂ)).re = (deriv hfun (t : ℂ)).im from
+      neg_I_mul_re _] at hr
+  have h2 : HasDerivAt (fun x : ℝ => (hfun (x : ℂ)).im) 0 t := by
+    have hfun0 : (fun x : ℝ => (hfun (x : ℂ)).im) = fun _ => (0 : ℝ) :=
+      funext hfun_im_zero_of_real
+    rw [hfun0]; exact hasDerivAt_const t 0
+  exact hr.unique h2
+
+/-- **`g′` is REAL on the real axis** — the form the integration by parts consumes. -/
+lemma gprime_im_zero_of_real (t : ℝ) : (gprime (t : ℂ)).im = 0 := by
+  have hd : (deriv hfun (t : ℂ)).im = 0 := deriv_hfun_im_zero_of_real t
+  have hh : (hfun (t : ℂ)).im = 0 := hfun_im_zero_of_real t
+  rw [gprime]
+  simp [Complex.mul_im, Complex.div_im, hd, hh]
+
+/-- `(h(t)).re > 0` on the real axis. -/
+lemma hfun_re_pos (t : ℝ) : 0 < (hfun (t : ℂ)).re := by
+  rw [hfun_eq_norm_sq, ← Complex.ofReal_pow, Complex.ofReal_re]
+  exact pow_pos (norm_ffun_circleZ_pos t) 2
+
+/-- `g(t) = (1/2)·log(h(t).re)` on the real axis: the bridge from the real
+integrand to `hfun`, ready for differentiation. -/
+lemma gCircle_eq_half_log (t : ℝ) :
+    gCircle t = (1 / 2) * Real.log ((hfun (t : ℂ)).re) := by
+  have h := norm_ffun_circleZ_pos t
+  have hr : (hfun (t : ℂ)).re = ‖ffun (circleZ (t : ℂ))‖ ^ 2 := by
+    rw [hfun_eq_norm_sq, ← Complex.ofReal_pow, Complex.ofReal_re]
+  simp only [gCircle]
+  rw [hr, pow_two, Real.log_mul h.ne' h.ne']
+  ring
 
 end OnlineZetaJ3G
