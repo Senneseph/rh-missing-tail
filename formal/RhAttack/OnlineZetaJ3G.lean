@@ -30,7 +30,9 @@ This module establishes the `g′` machinery:
     itself, by compactness plus `2π`-periodicity rather than a Cauchy estimate,
     discharging the parametric `D`;
   * `norm_integral_gprime_exp_mul_le` (D15c) — the instantiated contour shift, giving
-    exponential Fourier decay `e^{-kα'}` for the mode-`k` integral of `g′`.
+    exponential Fourier decay `e^{-kα'}` for the mode-`k` integral of `g′`;
+  * `gCircle` (D15d) — the quadrature integrand ITSELF, as a branch-free real
+    logarithm, plus `hfun_eq_exp_two_gCircle` (`h(t) = exp(2·g t)`).
 
 No `sorry`, no new axioms.
 -/
@@ -256,5 +258,90 @@ lemma exists_norm_integral_gprime_exp_mul_le_shift :
           gprime (x : ℂ) * exp (-(k : ℂ) * (x : ℂ) * I)‖
         ≤ (2 * Real.pi) * M * Real.exp (-(k : ℝ) * alphaShift) :=
   exists_norm_integral_gprime_exp_mul_le alphaShift_nonneg alphaShift_lt
+
+/-- The real circle `z(t)`, `t : ℝ`, sits at distance EXACTLY `R` from the centre:
+`norm_circleZ_sub_C` gives `R·exp(-(t:ℂ).im) = R·exp 0 = R`.  This is what makes
+the real-axis integrand branch-free: the circle never leaves the D13 annulus. -/
+lemma norm_circleZ_sub_C_of_real (t : ℝ) : ‖circleZ (t : ℂ) - C‖ = R := by
+  rw [norm_circleZ_sub_C]
+  simp
+
+/-- `Rin ≤ R`: the J1 inner radius is `R - 3/100`, so the outer edge is attained. -/
+lemma Rin_le_R : OnlineZetaJ1Band.Rin ≤ R := by
+  have h0 : (0 : ℝ) ≤ OnlineZetaJ1Band.etaBand := by
+    norm_num [OnlineZetaJ1Band.etaBand]
+  simp only [OnlineZetaJ1Band.Rin]
+  linarith
+
+/-- `‖ffun(z(t))‖` is positive on the real circle: the D13 compactness minimum
+applies because the circle sits at distance exactly `R` in the annulus. -/
+lemma exists_norm_ffun_circleZ_ge :
+    ∃ m > 0, ∀ t : ℝ, m ≤ ‖ffun (circleZ (t : ℂ))‖ := by
+  obtain ⟨m, hm, hm'⟩ :=
+    OnlineZetaAnnulusBound.norm_ffun_bounded_below_on_annulus
+  refine ⟨m, hm, fun t => hm' _ ?_ ?_⟩
+  · rw [norm_circleZ_sub_C_of_real]; linarith
+  · rw [norm_circleZ_sub_C_of_real]; linarith
+
+lemma norm_ffun_circleZ_pos (t : ℝ) : 0 < ‖ffun (circleZ (t : ℂ))‖ := by
+  obtain ⟨m, hm, hm'⟩ := exists_norm_ffun_circleZ_ge
+  linarith [hm' t]
+
+/-- `‖ffun(z(t))‖ ≤ ffunAnnulusM` on the real circle (D13 upper; the circle's
+radius is exactly `R`, meeting that bound's `‖s - C‖ ≤ R` ceiling). -/
+lemma norm_ffun_circleZ_le (t : ℝ) :
+    ‖ffun (circleZ (t : ℂ))‖ ≤ OnlineZetaAnnulusBound.ffunAnnulusM :=
+  OnlineZetaAnnulusBound.norm_ffun_le_on_annulus
+    (by rw [norm_circleZ_sub_C_of_real]; exact Rin_le_R)
+    (le_of_eq (norm_circleZ_sub_C_of_real t))
+
+/-- **The J3 quadrature integrand, with NO branch choice.**  `g(t) = log‖ffun(z(t))‖`
+as the real logarithm of a positive real.  The analytic-log branch that Mathlib
+cannot supply is an obstruction only to continuing `g` into the strip; on the
+real axis there is nothing to choose, so the integrand exists outright. -/
+noncomputable def gCircle (t : ℝ) : ℝ := Real.log ‖ffun (circleZ (t : ℂ))‖
+
+lemma gCircle_periodic (t : ℝ) : gCircle (t + 2 * Real.pi) = gCircle t := by
+  have hcast : ((t + 2 * Real.pi : ℝ) : ℂ) = (t : ℂ) + (2 * Real.pi : ℂ) := by
+    push_cast; ring
+  simp only [gCircle, hcast, circleZ_periodic]
+
+lemma exp_two_gCircle (t : ℝ) :
+    Real.exp (2 * gCircle t) = ‖ffun (circleZ (t : ℂ))‖ ^ 2 := by
+  have h := norm_ffun_circleZ_pos t
+  simp only [gCircle]
+  rw [two_mul, Real.exp_add, Real.exp_log h]
+  ring
+
+/-- **THE BRIDGE.**  `hfun(t) = exp(2·g(t))` on the real axis: the branch-free
+real `g` and the analytic `h` of `OnlineZetaJ3H` are the same object seen
+through the exponential. -/
+lemma hfun_eq_exp_two_gCircle (t : ℝ) :
+    hfun (t : ℂ) = (Real.exp (2 * gCircle t) : ℂ) := by
+  rw [hfun_eq_norm_sq, exp_two_gCircle]
+  push_cast
+  rfl
+
+lemma circleZ_continuous : Continuous circleZ :=
+  continuous_iff_continuousAt.mpr fun t => (circleZ_analyticAt t).continuousAt
+
+lemma ffun_continuous : Continuous ffun :=
+  continuous_iff_continuousAt.mpr fun s => (ffun_analyticAt s).continuousAt
+
+/-- `g` is continuous. -/
+lemma gCircle_continuous : Continuous gCircle :=
+  (continuous_norm.comp
+    ((ffun_continuous.comp circleZ_continuous).comp Complex.continuous_ofReal)).log
+    fun t => (norm_ffun_circleZ_pos t).ne'
+
+/-- `g` is bounded: `log m ≤ g ≤ log ffunAnnulusM` pointwise, from the D13
+two-sided annulus estimate. -/
+lemma exists_gCircle_bdd :
+    ∃ lo hi : ℝ, ∀ t : ℝ, lo ≤ gCircle t ∧ gCircle t ≤ hi := by
+  obtain ⟨m, hm, hm'⟩ := exists_norm_ffun_circleZ_ge
+  refine ⟨Real.log m, Real.log OnlineZetaAnnulusBound.ffunAnnulusM, fun t => ⟨?_, ?_⟩⟩
+  · simp only [gCircle]; exact Real.log_le_log hm (hm' t)
+  · simp only [gCircle]
+    exact Real.log_le_log (norm_ffun_circleZ_pos t) (norm_ffun_circleZ_le t)
 
 end OnlineZetaJ3G
