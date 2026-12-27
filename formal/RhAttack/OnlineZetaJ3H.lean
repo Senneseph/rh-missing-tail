@@ -12,10 +12,11 @@ algebraic foundation of `h`:
   * `circleZ`, `circleW`, `hfun` — circle, reflection, and `h`;
   * `circleZ_periodic`, `circleW_periodic`, `hfun_periodic` — 2π-periodicity;
   * `circleW_eq_conj_circleZ`, `hfun_eq_norm_sq` — on the real axis
-    `w = conj z` and `h = ‖ffun‖²`.
+    `w = conj z` and `h = ‖ffun‖²`;
+  * `hfun_analyticAt`, `hfun_analyticOnNhd` — `h` is entire.
 
-Analyticity (entireness) and zero-freeness on the strip `|Im t| < α` are the
-remaining D14 steps.  No `sorry`, no new axioms.
+Zero-freeness on the strip `|Im t| < α` is the remaining D14 step.  No `sorry`,
+no new axioms.
 -/
 import RhAttack.OnlineZetaPoleRemoved
 import RhAttack.OnlineZetaDiskGeom
@@ -102,5 +103,49 @@ lemma circleW_eq_conj_circleZ (t : ℝ) : circleW (t : ℂ) = starRingEnd ℂ (c
 lemma hfun_eq_norm_sq (t : ℝ) : hfun (t : ℂ) = (‖ffun (circleZ (t : ℂ))‖ ^ 2 : ℂ) := by
   simp only [hfun]
   rw [circleW_eq_conj_circleZ, ffun_conj, starRingEnd_eq_conj, Complex.mul_conj']
+
+/-- `ffun` is entire: analytic at every point. -/
+lemma ffun_analyticAt (s : ℂ) : AnalyticAt ℂ ffun s :=
+  ffun_analyticOnNhd Set.univ s (Set.mem_univ s)
+
+/-- The complex exponential is analytic. -/
+lemma analyticAt_cexp (x : ℂ) : AnalyticAt ℂ exp x := by
+  rw [Complex.exp_eq_exp_ℂ]
+  exact NormedSpace.exp_analytic x
+
+/-- `circleZ` is analytic (entire). -/
+lemma circleZ_analyticAt (t : ℂ) : AnalyticAt ℂ circleZ t := by
+  have hI : AnalyticAt ℂ (fun s : ℂ => I * s) t :=
+    (analyticAt_const (v := I)).mul analyticAt_id
+  have hexp : AnalyticAt ℂ (fun s : ℂ => exp (I * s)) t :=
+    (analyticAt_cexp (I * t)).comp hI
+  have hmul : AnalyticAt ℂ (fun s : ℂ => (R : ℂ) * exp (I * s)) t :=
+    analyticAt_const.mul hexp
+  have hall : AnalyticAt ℂ (fun s : ℂ => C + (R : ℂ) * exp (I * s)) t :=
+    analyticAt_const.add hmul
+  have e : circleZ = fun s : ℂ => C + (R : ℂ) * exp (I * s) := rfl
+  rw [e]; exact hall
+
+/-- `circleW` is analytic (entire). -/
+lemma circleW_analyticAt (t : ℂ) : AnalyticAt ℂ circleW t := by
+  have hI : AnalyticAt ℂ (fun s : ℂ => -I * s) t :=
+    (analyticAt_const (v := -I)).mul analyticAt_id
+  have hexp : AnalyticAt ℂ (fun s : ℂ => exp (-I * s)) t :=
+    (analyticAt_cexp (-I * t)).comp hI
+  have hmul : AnalyticAt ℂ (fun s : ℂ => (R : ℂ) * exp (-I * s)) t :=
+    analyticAt_const.mul hexp
+  have hall : AnalyticAt ℂ (fun s : ℂ => starRingEnd ℂ C + (R : ℂ) * exp (-I * s)) t :=
+    analyticAt_const.add hmul
+  have e : circleW = fun s : ℂ => starRingEnd ℂ C + (R : ℂ) * exp (-I * s) := rfl
+  rw [e]; exact hall
+
+/-- `hfun` is analytic (entire): a product of two entire compositions. -/
+lemma hfun_analyticAt (t : ℂ) : AnalyticAt ℂ hfun t :=
+  ((ffun_analyticAt (circleZ t)).comp (circleZ_analyticAt t)).mul
+    ((ffun_analyticAt (circleW t)).comp (circleW_analyticAt t))
+
+/-- `hfun` is analytic on any set (entire). -/
+lemma hfun_analyticOnNhd (U : Set ℂ) : AnalyticOnNhd ℂ hfun U :=
+  fun x _ => hfun_analyticAt x
 
 end OnlineZetaJ3H
