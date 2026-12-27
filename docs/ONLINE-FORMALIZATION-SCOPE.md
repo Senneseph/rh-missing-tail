@@ -1999,6 +1999,24 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     all three lemmas; runtime gates 14 PASS / 0 FAIL, CROSS-CHECK PASS, E7a
     replayed.
 
+    **D15h integration by parts 2026-12-27**
+    (discovery 0586, unit 281, commit 02a8798): `OnlineZetaJ3G` grows 475 → 521
+    lines with **`fourierCoeffOn_gCircle : ĝ(k) = ĝ′(k)/(k·I)`** for `k ≠ 0` —
+    the integration by parts that transfers the D15c exponential Fourier decay
+    from `g′` back to `g`.  Driven by Mathlib's `fourierCoeffOn_of_hasDerivAt`
+    (Analysis/Fourier/AddCircle.lean): the boundary term `gCircle(2π) −
+    gCircle(0)` vanishes by `gCircle_periodic`, leaving `ĝ(k) = ĝ′(k)/(k·I)`
+    after `field_simp`/`ring`.  Two helpers: `hasDerivAt_gCircle_coe` (the
+    ℂ-valued integrand differentiates to `gprime`, via `gCircle_hasDerivAt` +
+    `HasDerivAt.ofReal_comp`) and `gprime_continuousOn_Icc` (analytic on the
+    strip ⊇ ℝ, hence interval integrable).  `norm_fourierCoeffOn_gCircle :
+    ‖ĝ(k)‖ = ‖ĝ′(k)‖/‖(k:ℂ)‖` is the bridge to the decay estimate.  Trap:
+    `field_simp` leaves coercions `↑(π·2)`, `↑0` that `ring` cannot relate —
+    `push_cast` first.  Gates: scratch green; targeted build green (0 module
+    messages); full build green (17454 jobs), warning SET byte-identical to
+    baseline (2080), 0 genuine errors; axiom probe clean for all four lemmas;
+    runtime gates 14 PASS / 0 FAIL, CROSS-CHECK PASS, E7a replayed.
+
     What remains: the D13 two-sided annulus estimate is COMPLETE (upper 0572,
     lower 0573), the J3 quadrature core is ported (0574), **D14 is COMPLETE**
     (0575 algebraic core: conjugate symmetry, circle/h defs, 2π-periodicity,
@@ -2009,12 +2027,14 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     the contour shift (0581), **D15d** supplies the integrand itself as a
     branch-free real function (0582), and **D15e** supplies the reflection
     identity making `h` manifestly real on ℝ (0583), and **D15f** lands the
-    real→ℂ derivative bridge making `h′` and `g′` real on ℝ (0584), and **D15g**
-    supplies the real derivative of the integrand, `g′` itself (0585).  Every
-    analytic hypothesis of the J3 pipeline is now discharged.  Next: the
-    integration by parts `ĝ(k) = ĝ′(k)/(ik)` and the aliasing/trapezoid
+    real→ℂ derivative bridge making `h′` and `g′` real on ℝ (0584), **D15g**
+    supplies the real derivative of the integrand, `g′` itself (0585), and
+    **D15h** lands the integration by parts `ĝ(k) = ĝ′(k)/(k·I)` (0586).  Every
+    analytic hypothesis of the J3 pipeline is now discharged and the Fourier
+    decay transfers from `g′` to `g`.  Next: the aliasing/trapezoid
     instantiation at N ≈ 2000–2600 (pointwise Fourier convergence `hser` via
-    `has_pointwise_sum_fourier_series_of_summable`) → D16 (Jensen wiring →
+    `has_pointwise_sum_fourier_series_of_summable`, feeding
+    `TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le`) → D16 (Jensen wiring →
     `zeroCount C |R| ffun = 1`; Xi sign change for A > 0) → D17 (N3 annulus) →
     D18 (assembly) → honline.
 

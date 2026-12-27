@@ -1,0 +1,26 @@
+{
+ "id": "0586",
+ "ts": "2026-12-27T12:38:19Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 281,
+ "no_rh_claim": true,
+ "title": "D15h integration by parts — ĝ(k) = ĝ′(k)/(k·I) transfers the D15c Fourier decay from g′ to g via fourierCoeffOn_of_hasDerivAt",
+ "facts": [
+  "THE INTEGRATION BY PARTS.  RhAttack/OnlineZetaJ3G.lean grows 475 → 521 lines (namespace OnlineZetaJ3G, commit 02a8798, unit 281) with `fourierCoeffOn_gCircle (k : ℤ) (hk : k ≠ 0) : ĝ(k) = ĝ′(k)/(k·I)`, where `ĝ(k) := fourierCoeffOn two_pi_pos (fun t => (gCircle t : ℂ)) k`.  This is the integration by parts that transfers the D15c exponential Fourier decay from `g′` (bounded on the strip) back to `g` (the J3 quadrature integrand).  NO RH CLAIM.",
+  "THE ENGINE.  Mathlib's `fourierCoeffOn_of_hasDerivAt` (Analysis/Fourier/AddCircle.lean) writes `ĝ(k)` in terms of `ĝ′(k)` plus a boundary term `fourier(-k)·(g(2π) − g(0))`.  The boundary vanishes by `gCircle_periodic` (`g(2π) = g(0)`), and `field_simp` + `ring` reduce the rest to `ĝ(k) = ĝ′(k)/(k·I)`.  NO RH CLAIM.",
+  "TWO HELPERS.  `hasDerivAt_gCircle_coe : HasDerivAt (fun t : ℝ => (gCircle t : ℂ)) (gprime (x:ℂ)) x` — the ℂ-valued integrand differentiates to `gprime`, via `gCircle_hasDerivAt` (D15g) composed with `HasDerivAt.ofReal_comp` (D15f).  `gprime_continuousOn_Icc : ContinuousOn (fun t => gprime (t:ℂ)) [[0, 2π]]` — `gprime` is analytic on the strip (which contains ℝ), hence continuous on the circle interval and `IntervalIntegrable`.  NO RH CLAIM.",
+  "THE BRIDGE.  `norm_fourierCoeffOn_gCircle : ‖ĝ(k)‖ = ‖ĝ′(k)‖ / ‖(k : ℂ)‖` (since `‖I‖ = 1`).  This is the exact shape the decay estimate consumes: once `‖ĝ′(k)‖` is bounded via the D15c contour shift (`‖∫ g′(x)e^{-ikx}dx‖ ≤ 2πM·e^{-kα'}`), the factor `1/‖(k:ℂ)‖ = 1/|k|` combines with `e^{-kα'}` to give the required `M·e^{-kα}` decay.  NO RH CLAIM.",
+  "ONE SUBTLE TRAP.  `field_simp` clears the `1/(k·I)` denominator but leaves the coercions `↑(π·2)` and `↑0` as opaque atoms that `ring` cannot relate; a `push_cast` first normalizes them (`↑(π·2) ↦ ↑π·2`, `↑0 ↦ 0`) and then `ring` closes.  Separately, Mathlib beta-reduces the boundary `g(2π) − g(0)` to `↑(gCircle(2π)) − ↑(gCircle 0)`, so the vanishing `have` must be stated in that reduced (not lambda) form to rewrite.  NO RH CLAIM.",
+  "VERIFICATION.  Scratch /tmp/j3ibp.lean green (EXIT=0) after one fix (`push_cast` before `ring`).  Targeted `lake build RhAttack.OnlineZetaJ3G` green (EXIT=0, 9407 jobs, 0 messages mentioning the module).  Full `lake build` green (EXIT=0, 17454 jobs), warning SET byte-identical to the 0584 baseline (sort+diff, 2080 = 2080), 0 genuine errors under the corrected filter.  Axiom probe against the INSTALLED module: all four lemmas depend only on [propext, Classical.choice, Quot.sound].  Runtime gates: 14 PASS / 0 FAIL, CROSS-CHECK PASS (B-3/B-4/B-5), E7a replayed.  Hygiene: 0 sorry/admit, 0 axiom declarations, delimiters 40/40, no escape leaks.  NO RH CLAIM.",
+  "WHAT THIS SETS UP.  The Fourier decay now transfers from `g′` to `g`.  Next: the aliasing/trapezoid instantiation at N ≈ 2000–2600 — prove pointwise Fourier convergence `hser` via `has_pointwise_sum_fourier_series_of_summable` and feed `TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le` (error ≤ 2M·e^{-Nα}/(1 − e^{-Nα})).  CAUTION (still valid): the D13 upper bound `norm_ffun_le_on_annulus` has range [Rin, R] only and cannot bound the full strip image; the numeric M must come from the certified layer, not `ffunAnnulusM`.  Then D16 (Jensen wiring → `zeroCount C |R| ffun = 1`; Xi sign change for A > 0) → D17 (N3 annulus) → D18 (assembly) → honline.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "02a879874a5538e52384bbdc6989fe8a51bd260a",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ3G.lean"
+  ]
+ }
+}
