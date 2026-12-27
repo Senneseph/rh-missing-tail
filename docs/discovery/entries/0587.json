@@ -1,0 +1,25 @@
+{
+ "id": "0587",
+ "ts": "2026-12-27T14:54:42Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 282,
+ "no_rh_claim": true,
+ "title": "D15i-1 derivative Fourier-coefficient exponential decay (mode k ≥ 0) — the D15c contour-shift bound reads as ‖ĝ′(k)‖ ≤ M′·e^{-kα'} via fourierCoeffOn_eq_integral",
+ "facts": [
+  "THE RESULT.  RhAttack/OnlineZetaJ3G.lean grows 521 → 559 lines (namespace OnlineZetaJ3G, commit 86f8093, unit 282) with `norm_fourierCoeffOn_gprime_coe_le : ‖fourierCoeffOn two_pi_pos (fun t => gprime (t:ℂ)) k‖ ≤ M′ · Real.exp(-(k:ℝ)·α')` for every `0 ≤ α' < alphaStrip` and `k : ℕ`.  This is the first step of the aliasing/trapezoid instantiation: it transfers the D15c contour-shift bound to the Fourier coefficients of the integrand derivative `g′ = gprime ∘ (↑)`.  NO RH CLAIM.",
+  "THE CONVENTION BRIDGE.  `fourier_neg_coe (private) : fourier (-k) (x : AddCircle (2π)) = Complex.exp(-(k:ℂ)·(x:ℂ)·I)`, from Mathlib's `fourier_coe_apply` (the `2π` cancels against the denominator via `field_simp` + `push_cast` + `ring`).  This matches D15c's integrand `g′(x)·exp(-k·x·I)` exactly, so the contour-shift estimate can be read as a Fourier-coefficient decay.  NO RH CLAIM.",
+  "THE PROOF.  `fourierCoeffOn_eq_integral` expresses `ĝ′(k)` as `(1/(2π)) • ∫ fourier(-k) x • g′(x) dx`; `intervalIntegral.integral_congr` (pointwise, after `beta_reduce`) rewrites the integrand to `g′(x)·exp(-k·x·I)` via `fourier_neg_coe` + `push_cast` + `mul_comm`; `norm_smul_of_nonneg` pulls out the positive scalar `1/(2π)`; the D15c bound `norm_integral_gprime_exp_mul_le` finishes via `mul_le_mul_of_nonneg_left` + `field_simp`.  NO RH CLAIM.",
+  "TRAPS (new).  (i) PRECEDENCE: `•` (prec 73) binds tighter than `/` (prec 70), so `(1:ℝ)/(2π) • ∫…` parses as `(1:ℝ)/((2π)•∫…)` — the scalar needs explicit parentheses `((1:ℝ)/(2π)) • ∫…`.  (ii) `integral_congr` leaves beta-redexes `(fun x => …) x` that `rw` cannot match — `beta_reduce` first.  (iii) the module opens only `Complex …` (not `Real`), so `Real.pi`/`Real.exp`/`Real.two_pi_pos` are explicit and a stray `open Real` makes `exp` ambiguous (`rexp` vs `cexp`).  (iv) `norm_smul` resolves to an EQUALITY here; `norm_smul_of_nonneg (ht : 0 ≤ t) : ‖t • x‖ = t·‖x‖` is the clean nonneg-real form.  NO RH CLAIM.",
+  "VERIFICATION.  Scratch /tmp/j3decay2.lean green (EXIT=0).  Targeted `lake build RhAttack.OnlineZetaJ3G` green (EXIT=0, 9407 jobs, 0 messages mentioning the module).  Full `lake build` green (EXIT=0, 17454 jobs), warning SET byte-identical to the 0584 baseline (sort+diff, 2080 = 2080), 0 genuine errors under the corrected filter.  Axiom probe against the INSTALLED module: [propext, Classical.choice, Quot.sound].  Runtime gates: 14 PASS / 0 FAIL, CROSS-CHECK PASS (B-3/B-4/B-5), E7a replayed.  Hygiene: 0 sorry/admit, 0 axiom declarations, delimiters 42/42, no escape leaks.  NO RH CLAIM.",
+  "WHAT THIS SETS UP.  The derivative Fourier decay is the first step of the aliasing/trapezoid instantiation.  Next: extend to `k : ℤ` via conjugate symmetry (Mathlib's `intervalIntegral_conj : ∫ conj(f) = conj(∫ f)`, since `gprime` is real on ℝ by `gprime_im_zero_of_real`), absorb the `1/|k|` from the D15h integration by parts into `exp(-|k|α)`, prove `Summable` → pointwise `hser` via `has_pointwise_sum_fourier_series_of_summable`, and feed `TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le` at N ≈ 2000–2600 (error ≤ 2M·e^{-Nα}/(1 − e^{-Nα})).  CAUTION (still valid): the D13 upper bound `norm_ffun_le_on_annulus` has range [Rin, R] only and cannot bound the full strip image; the numeric M must come from the certified layer, not `ffunAnnulusM`.  Then D16 (Jensen wiring → `zeroCount C |R| ffun = 1`; Xi sign change for A > 0) → D17 (N3 annulus) → D18 (assembly) → honline.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "86f8093f8c52208d6f35ba0d304f0ad981a782b3",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ3G.lean"
+  ]
+ }
+}

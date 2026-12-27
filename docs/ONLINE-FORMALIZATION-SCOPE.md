@@ -2017,6 +2017,22 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     baseline (2080), 0 genuine errors; axiom probe clean for all four lemmas;
     runtime gates 14 PASS / 0 FAIL, CROSS-CHECK PASS, E7a replayed.
 
+    **D15i-1 derivative Fourier decay 2026-12-27**
+    (discovery 0587, unit 282, commit 86f8093): `OnlineZetaJ3G` grows 521 → 559
+    lines with **`norm_fourierCoeffOn_gprime_coe_le : ‖ĝ′(k)‖ ≤ M′·e^{-kα'}`** for
+    `0 ≤ α' < alphaStrip`, `k : ℕ` — the D15c contour-shift bound read as a
+    Fourier-coefficient decay of the integrand derivative `g′`.  Foundation
+    `fourier_neg_coe (private) : fourier(-k) x = exp(-k·x·I)` on the real 2π-circle
+    (from `fourier_coe_apply`) matches D15c's integrand exactly.  Proof:
+    `fourierCoeffOn_eq_integral` + `intervalIntegral.integral_congr` (after
+    `beta_reduce`) + `norm_smul_of_nonneg` + the D15c bound.  Traps: `•` (prec 73)
+    binds tighter than `/` (70) so the scalar needs parentheses; `integral_congr`
+    leaves beta-redexes needing `beta_reduce`; the module opens only `Complex` (not
+    `Real`), so `Real.pi`/`Real.exp` are explicit.  Gates: scratch green; targeted
+    build green (0 module messages); full build green (17454 jobs), warning SET
+    byte-identical to baseline (2080), 0 genuine errors; axiom probe clean; runtime
+    gates 14 PASS / 0 FAIL, CROSS-CHECK PASS, E7a replayed.
+
     What remains: the D13 two-sided annulus estimate is COMPLETE (upper 0572,
     lower 0573), the J3 quadrature core is ported (0574), **D14 is COMPLETE**
     (0575 algebraic core: conjugate symmetry, circle/h defs, 2π-periodicity,
@@ -2029,14 +2045,17 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     identity making `h` manifestly real on ℝ (0583), and **D15f** lands the
     real→ℂ derivative bridge making `h′` and `g′` real on ℝ (0584), **D15g**
     supplies the real derivative of the integrand, `g′` itself (0585), and
-    **D15h** lands the integration by parts `ĝ(k) = ĝ′(k)/(k·I)` (0586).  Every
+    **D15h** lands the integration by parts `ĝ(k) = ĝ′(k)/(k·I)` (0586), and
+    **D15i-1** begins the aliasing instantiation with the derivative Fourier decay
+    `‖ĝ′(k)‖ ≤ M′·e^{-kα'}` (0587).  Every
     analytic hypothesis of the J3 pipeline is now discharged and the Fourier
-    decay transfers from `g′` to `g`.  Next: the aliasing/trapezoid
-    instantiation at N ≈ 2000–2600 (pointwise Fourier convergence `hser` via
-    `has_pointwise_sum_fourier_series_of_summable`, feeding
-    `TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le`) → D16 (Jensen wiring →
-    `zeroCount C |R| ffun = 1`; Xi sign change for A > 0) → D17 (N3 annulus) →
-    D18 (assembly) → honline.
+    decay transfers from `g′` to `g`.  Next: finish the aliasing/trapezoid instantiation — extend the derivative
+    decay to `k : ℤ` via conjugate symmetry (`intervalIntegral_conj`, `gprime`
+    real on ℝ), absorb the `1/|k|` from the D15h IBP into `e^{-|k|α}`, prove
+    `Summable` → pointwise `hser` via `has_pointwise_sum_fourier_series_of_summable`,
+    and feed `TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le` at N ≈ 2000–2600
+    → D16 (Jensen wiring → `zeroCount C |R| ffun = 1`; Xi sign change for A > 0) →
+    D17 (N3 annulus) → D18 (assembly) → honline.
 
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
