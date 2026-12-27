@@ -1,0 +1,24 @@
+{
+ "id": "0590",
+ "ts": "2026-12-27T17:19:08Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 285,
+ "no_rh_claim": true,
+ "title": "D15i-4 hdec assembly — ∃ M α, 0 < α < alphaStrip, ∀ k : ℤ, ‖ĝ(k)‖ ≤ M·e^{-|k|α}: the trapezoid/aliasing decay hypothesis assembled from the derivative bound and gCircle boundedness",
+ "facts": [
+  "THE RESULT.  RhAttack/OnlineZetaJ3G.lean grows to 704 lines (namespace OnlineZetaJ3G, commit 5e3b7ee, unit 285) with **`exists_fourierCoeffOn_gCircle_coe_le : ∃ M α, 0 < α ∧ α < alphaStrip ∧ ∀ k : ℤ, ‖fourierCoeffOn two_pi_pos (fun t => (gCircle t:ℂ)) k‖ ≤ M · Real.exp(-(k.natAbs:ℝ)·α)`** — the `hdec` hypothesis for the trapezoid/aliasing consumer.  Plus the helper **`alphaShift_pos : 0 < alphaShift`**.  NO RH CLAIM.",
+  "THE CONSTRUCTION.  Obtain `M′` via `exists_gprime_norm_le` (the strip-wide derivative bound) and `lo, hi` via `exists_gCircle_bdd`; set `M = max M′ (max |lo| |hi|)` and `α = alphaShift`.  The integrand bound `‖(gCircle t:ℂ)‖ = |gCircle t| ≤ max |lo| |hi|` follows from `lo ≤ gCircle t ≤ hi` via `abs_le.mpr` with `le_abs_self`/`neg_le_abs`/`le_max_left`/`le_max_right`.  The D15i-3 capstone `norm_fourierCoeffOn_gCircle_coe_le_int` then supplies the decay at `α = alphaShift`.  NO RH CLAIM.",
+  "TRAPS (new).  (i) The module had `alphaShift_nonneg` and `alphaShift_lt` but NOT `alphaShift_pos`; the trapezoid consumer needs strict `0 < α`, so `alphaShift_pos : 0 < alphaShift := by rw [alphaShift]; linarith [alphaStrip_pos]` was added (mirroring the sibling proofs).  (ii) `‖(r:ℂ)‖ = |r|` for real r closes by `simp`.  (iii) `abs_le.mpr ⟨h2, h1⟩` assembles `|x| ≤ b` from `-b ≤ x` and `x ≤ b`.  NO RH CLAIM.",
+  "VERIFICATION.  Scratch /tmp/j3hdec.lean green (EXIT=0, 0 warnings).  Targeted `lake build RhAttack.OnlineZetaJ3G` green (EXIT=0, 0 module messages).  Full `lake build` green (EXIT=0, 17434 jobs), warning SET identical to the 0584 baseline (sort+diff, 2080 = 2080), 0 genuine errors.  Axiom probe against the INSTALLED module (`alphaShift_pos`, `exists_fourierCoeffOn_gCircle_coe_le`): [propext, Classical.choice, Quot.sound].  Runtime gates: 14 PASS / 0 FAIL, CROSS-CHECK PASS (B-3/B-4/B-5), E7a replayed.  Hygiene: 0 sorry/admit, 0 axiom declarations, delimiters balanced (50/50), no escape leaks.  NO RH CLAIM.",
+  "WHAT THIS SETS UP.  The `hdec` hypothesis is now available as an existential.  Next (D15i tail): prove `Summable (fourierCoeffOn two_pi_pos (fun t => (gCircle t:ℂ)))` from the decay (the majorant `∑ M·e^{-|k|α}` is summable), then pointwise `hser` via `has_pointwise_sum_fourier_series_of_summable`, and feed `TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le` at N ≈ 2000–2600 (error ≤ 2M·e^{-Nα}/(1 − e^{-Nα})).  CAUTION (still valid): the D13 upper bound `norm_ffun_le_on_annulus` has range [Rin, R] only; the numeric M must come from the certified layer, not `ffunAnnulusM`.  Then D16 (Jensen wiring → `zeroCount C |R| ffun = 1`; Xi sign change for A > 0) → D17 (N3 annulus) → D18 (assembly) → honline.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "5e3b7ee267952abf456959af95475093fc21fd0b",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ3G.lean"
+  ]
+ }
+}

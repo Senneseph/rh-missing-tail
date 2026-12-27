@@ -2070,6 +2070,19 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     (2080), 0 genuine errors; axiom probe clean ([propext, Classical.choice,
     Quot.sound]); runtime gates 14 PASS / 0 FAIL, CROSS-CHECK PASS, E7a replayed.
 
+    **D15i-4 hdec assembly 2026-12-27**
+    (discovery 0590, unit 285, commit 5e3b7ee): `OnlineZetaJ3G` grows to 704
+    lines with **`exists_fourierCoeffOn_gCircle_coe_le : ∃ M α, 0 < α ∧ α < alphaStrip ∧
+    ∀ k : ℤ, ‖ĝ(k)‖ ≤ M·e^{-|k|α}`** — the `hdec` hypothesis for the trapezoid/aliasing
+    consumer.  Construction: obtain `M′` via `exists_gprime_norm_le` and `lo, hi` via
+    `exists_gCircle_bdd`; set `M = max M′ (max |lo| |hi|)`, `α = alphaShift`; the integrand
+    bound `|gCircle t| ≤ max |lo| |hi|` follows from `lo ≤ gCircle t ≤ hi` via `abs_le.mpr`;
+    the D15i-3 capstone supplies the decay.  Helper `alphaShift_pos : 0 < alphaShift` added
+    (the consumer needs strict positivity).  Gates: scratch green; targeted build green (0
+    module messages); full build green (17434 jobs), warning SET identical to baseline (2080),
+    0 genuine errors; axiom probe clean ([propext, Classical.choice, Quot.sound]); runtime
+    gates 14 PASS / 0 FAIL, CROSS-CHECK PASS, E7a replayed.
+
     What remains: the D13 two-sided annulus estimate is COMPLETE (upper 0572,
     lower 0573), the J3 quadrature core is ported (0574), **D14 is COMPLETE**
     (0575 algebraic core: conjugate symmetry, circle/h defs, 2π-periodicity,
@@ -2086,12 +2099,12 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     **D15i-1** begins the aliasing instantiation with the derivative Fourier decay
     `‖ĝ′(k)‖ ≤ M′·e^{-kα'}` (0587), and **D15i-2** extends it to all `k : ℤ` via the conjugate symmetry
     `ĝ′(-n) = conj(ĝ′(n))` (0588); **D15i-3** lands the g-side Fourier decay for all
-    `k : ℤ` under the dominating constant `max(M′,C)` (0589).  Every
+    `k : ℤ` under the dominating constant `max(M′,C)` (0589), and **D15i-4** assembles the
+    `hdec` hypothesis `∃ M α, 0 < α < alphaStrip, ∀ k, ‖ĝ(k)‖ ≤ M·e^{-|k|α}` (0590).  Every
     analytic hypothesis of the J3 pipeline is now discharged and the Fourier
-    decay transfers from `g′` to `g` for all `k : ℤ`.  Next: finish the aliasing/trapezoid
-    instantiation — instantiate the existential bounds (M′ via `exists_gprime_norm_le`, C via
-    `exists_gCircle_bdd`), choose `0 < α < alphaStrip`, assemble the `hdec` hypothesis, prove
-    `Summable` → pointwise `hser` via `has_pointwise_sum_fourier_series_of_summable`,
+    decay transfers from `g′` to `g` for all `k : ℤ`, with the decay hypothesis packaged as an
+    existential.  Next: finish the aliasing/trapezoid instantiation — prove `Summable` from the
+    decay, then pointwise `hser` via `has_pointwise_sum_fourier_series_of_summable`,
     and feed `TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le` at N ≈ 2000–2600
     → D16 (Jensen wiring → `zeroCount C |R| ffun = 1`; Xi sign change for A > 0) →
     D17 (N3 annulus) → D18 (assembly) → honline.
