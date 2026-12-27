@@ -1,0 +1,26 @@
+{
+ "id": "0578",
+ "ts": "2026-12-27T07:41:18Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 273,
+ "no_rh_claim": true,
+ "title": "D14 numeric α-annulus containment: OnlineZetaJ3H alphaStrip = 1/250, hfun zero-free on |Im t| < 1/250 — D14 COMPLETE",
+ "facts": [
+  "D14 NUMERIC α-ANNULUS CONTAINMENT — **D14 COMPLETE**.  New in RhAttack/OnlineZetaJ3H.lean (now 270 lines, commit 732c895, unit 273): `alphaStrip : ℝ := 1/250`, `norm_circleZ_sub_C : ‖circleZ t − C‖ = R · exp (−t.im)`, the geometric lemma `circleZ_norm_mem_annulus_of_alpha`, the three numeric margins `alphaStrip_lo` / `alphaStrip_exp_neg` / `alphaStrip_exp`, and the assembled `circleZ_norm_mem_annulus` + `hfun_ne_zero_on_strip : |t.im| < 1/250 → hfun t ≠ 0`.  This supplies the numeric half that 0577 left parametric, so `h` is now certified zero-free on the whole strip |Im t| < 1/250.  Fourth and final D14 increment (0575 algebraic core, 0576 analyticity, 0577 structural zero-freeness, 0578 numerics).  NO RH CLAIM: pure nonvanishing machinery.",
+  "Choice of α₀ = 1/250.  The largest half-width the annulus permits is log(1 + 3/(100 R)) ≈ 0.004217838572 (R = 7.097658287474079), so 1/250 = 0.004 is close to optimal while remaining an EXACT rational — no floating-point constant ever enters the proof.  Verified margins: R·α₀ = 0.028390633 ≤ 3/100 (slack 1.609e−3) and R·α₀/(1−α₀) = R/249 = 0.028504652 ≤ 3/100 (slack 1.495e−3).  The runner-up 1/240 = 0.0041667 is tighter (slacks 4.264e−4 / 3.027e−4) and was rejected in favour of the roomier 1/250.",
+  "Both exponential margins are MATHLIB NATIVE — no hand-rolled exp bound was needed.  Lower side: `Real.one_sub_le_exp_neg (x : ℝ) : 1 − x ≤ exp (−x)`.  Upper side: `Real.exp_bound_div_one_sub_of_interval {x : ℝ} (h1 : 0 ≤ x) (h2 : x < 1) : exp x ≤ 1/(1−x)` (both in `namespace Real`, Mathlib/Analysis/Complex/Exponential.lean lines 638–641 and 618–622).  This supersedes the repo-local `OnlineZetaArcPieceBase.exp_le_one_div` (line 161), which proves the same inequality by hand but sits behind the heavy `OnlineZetaEtaUpperBand` import — importing it would have dragged that dependency into J3H for nothing.  After the exp step both margins are exact rational arithmetic from the existing `OnlineZetaDiskGeom.R_lt_71 : R < 71/10`: the lower needs R ≤ 7.5, the upper R ≤ 7.47.",
+  "Geometry lemma: `norm_circleZ_sub_C` rewrites circleZ t − C = (R : ℂ) · exp (I · t) and then applies `norm_mul`, `Complex.norm_real`, `Real.norm_eq_abs`, `abs_of_pos R_pos` and `Complex.norm_exp : ‖exp z‖ = Real.exp z.re` (Mathlib/Analysis/Complex/Trigonometric.lean:983), leaving ‖circleZ t − C‖ = R · exp (−Im t).  The containment then follows by monotonicity alone: |Im t| < α gives −α ≤ −Im t ≤ α, so `Real.exp_le_exp` sandwiches R·exp(−α) ≤ ‖circleZ t − C‖ ≤ R·exp(α) between the two margins.  Keeping the geometry parametric in α and the numerics separate means D15 can retarget a different half-width by repoving only the three margin lemmas.",
+  "Traps: (a) `div_le_iff` does NOT exist at this pin — the subscripted `div_le_iff₀` is the real name (a recurrence of the 0572-era trap, now confirmed for the ≤ direction too); (b) `linarith` cannot chain the NONLINEAR rewrite R · (250/249) = R + R · (1/249) — the fix is to `rw` that identity into the hypothesis FIRST and only then call `linarith` on the resulting linear goal; (c) `simp [circleZ]` already closes `circleZ t − C = (R : ℂ) · exp (I · t)` outright, so a trailing `; ring` fails with 'No goals to be solved'; (d) a parametric lemma whose margin hypotheses are consumed only implicitly by `linarith` trips `linter.unusedVariables` — resolved by restructuring so each margin is an explicit named hypothesis referenced in a `calc` chain, which also removed the need for the `_`-prefix hack.",
+  "Gates: targeted `lake build RhAttack.OnlineZetaJ3H` green (9397 jobs, EXIT=0, ZERO messages for OnlineZetaJ3H.lean in the log); full `lake build` green (17454 jobs, EXIT=0) with the warning count IDENTICAL to the 0576/0577 full-build logs at 2054 and zero warnings mentioning J3H or any new lemma — NOTE the '~350 baseline warnings' figure carried in earlier notes was MIS-SCOPED (it counted only the rebuilt-dependency subset); the true full-tree baseline is 2054, and the 21 log lines matching 'error:' are all pre-existing doc-string LINTER WARNINGS in B3Abel/W2Telescope/W2Integral/A1Growth whose message text merely contains the word 'error:' — no genuine errors; installed-module axiom probe clean `[propext, Classical.choice, Quot.sound]` for ALL SEVEN new lemmas (no sorryAx); four rhattack runtime gates PASS (14 PASS / 0 FAIL, EXIT=0) with B-3/B-4/B-5 CROSS-CHECK PASS and E7a replayed.  Commit 732c895.",
+  "Next: D15 — quadrature + aliasing instantiation on the ported J3 machinery (0574: `J3Shift.norm_integral_exp_mul_le`, `TrapzAliasing`), now that a concrete α₀ = 1/250 is available for the contour shift, with M = `ffunAnnulusM` from D13 and N ≈ 2000–2600.  Then D16 (Jensen wiring → `zeroCount C |R| ffun = 1`; Xi sign change for A > 0) → D17 (N3 annulus) → D18 (assembly) → honline."
+ ],
+ "pins": {
+  "repo_head": "732c895de2c928dc8801ccff762cc9e0089146d0",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ3H.lean"
+  ]
+ }
+}

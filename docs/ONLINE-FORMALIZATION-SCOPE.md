@@ -1806,18 +1806,44 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `map_add`/`map_mul` on `starRingEnd ℂ`); a header doc-comment must close
     `-/` not `/-`.  Targeted build green (0 warnings in the module); full lake
     build green (17454 jobs); axiom probe clean `[propext, Classical.choice,
-    Quot.sound]`; four gates PASS (14/0).  Remaining D14: the NUMERICAL
-    α-annulus containment `R·exp(±α) ⊂ [R − 3/100, R + 3/100]` (α = 1/250 gives
-    margins ≈ 1.55e-3/1.67e-3), fixed in D15.
+    Quot.sound]`; four gates PASS (14/0).
+
+    **D14 numeric α-annulus containment 2026-12-27**
+    (discovery 0578, unit 273, commit `732c895`): **D14 COMPLETE.**
+    `OnlineZetaJ3H` supplies the numeric half that 0577 left parametric:
+    `alphaStrip : ℝ := 1/250`, `norm_circleZ_sub_C : ‖circleZ t − C‖ =
+    R · exp (−t.im)`, the geometric `circleZ_norm_mem_annulus_of_alpha`, the
+    margins `alphaStrip_lo`/`alphaStrip_exp_neg`/`alphaStrip_exp`, and
+    `hfun_ne_zero_on_strip : |t.im| < 1/250 → hfun t ≠ 0`.  Both exp margins
+    are MATHLIB NATIVE — `Real.one_sub_le_exp_neg` (1 − α ≤ exp (−α)) and
+    `Real.exp_bound_div_one_sub_of_interval` (exp α ≤ 1/(1−α) for 0 ≤ α < 1) —
+    superseding the hand-rolled `OnlineZetaArcPieceBase.exp_le_one_div`, which
+    sits behind the heavy `OnlineZetaEtaUpperBand` import.  Afterwards both
+    margins are exact rational arithmetic from `R_lt_71 : R < 71/10` (lower
+    needs R ≤ 7.5, upper R ≤ 7.47); no floating-point constant enters the
+    proof.  α₀ = 1/250 is near-optimal: the annulus permits up to
+    log(1 + 3/(100 R)) ≈ 0.004217838572, and the slacks are 1.609e−3
+    (R·α₀ = 0.028390633) and 1.495e−3 (R/249 = 0.028504652) against 3/100;
+    1/240 was rejected as tighter (4.264e−4 / 3.027e−4).  Traps: `div_le_iff`
+    does not exist at this pin (use `div_le_iff₀`); `linarith` cannot chain
+    the nonlinear R · (250/249) = R + R · (1/249) — `rw` it into the
+    hypothesis first; `simp [circleZ]` already closes the `circleZ`
+    subtraction, so a trailing `ring` finds no goals.  Gates: targeted build
+    green (9397 jobs, 0 module messages); full build green (17454 jobs) with
+    warnings IDENTICAL to the 0576/0577 baseline at 2054 (the earlier "~350"
+    figure was mis-scoped to rebuilt deps only) and zero mentioning J3H;
+    axiom probe clean for all SEVEN new lemmas; four gates 14 PASS / 0 FAIL.
 
     What remains: the D13 two-sided annulus estimate is COMPLETE (upper 0572,
-    lower 0573), the D15 core validated machinery is in formal/ (0574), and the
-    D14 h machinery is well under way (0575 algebraic core: conjugate symmetry,
-    circle/h defs, 2π-periodicity, real-axis identity `h = ‖ffun‖²`; 0576
-    analyticity: `h` entire; 0577 structural strip zero-freeness).  Next D14
-    numerical α-annulus containment → D15 (quadrature + aliasing instantiation,
-    N ≈ 2000–2600 at α ≈ 0.0042, M = ffunAnnulusM) → D16 (Jensen wiring / Xi
-    sign change for A > 0) → D17 (N3 annulus) → D18 (assembly) → honline.
+    lower 0573), the J3 quadrature core is ported (0574), and **D14 is
+    COMPLETE** (0575 algebraic core: conjugate symmetry, circle/h defs,
+    2π-periodicity, real-axis identity `h = ‖ffun‖²`; 0576 analyticity: `h`
+    entire; 0577 structural strip zero-freeness; 0578 numeric α-annulus
+    containment — `h` zero-free on |Im t| < 1/250).  Next D15 (quadrature +
+    aliasing instantiation on `J3Shift`/`TrapzAliasing`, contour shift at the
+    concrete α₀ = 1/250, N ≈ 2000–2600, M = ffunAnnulusM) → D16 (Jensen wiring
+    → `zeroCount C |R| ffun = 1`; Xi sign change for A > 0) → D17 (N3 annulus)
+    → D18 (assembly) → honline.
 
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
