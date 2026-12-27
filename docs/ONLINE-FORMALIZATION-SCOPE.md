@@ -1957,6 +1957,30 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     byte-identical to baseline, 0 `sorryAx`, 0 genuine errors; axiom probe clean
     for all four lemmas; runtime gates 14 PASS / 0 FAIL, signature identical.
 
+    **D15f real→ℂ derivative bridge 2026-12-27**
+    (discovery 0584, unit 279, commit d8abd26): `OnlineZetaJ3G` grows 385 → 438
+    lines with **`deriv_hfun_im_zero_of_real : (deriv hfun (t:ℂ)).im = 0`** —
+    the real→ℂ derivative bridge that D15e left as the remaining ordinary step.
+    The key is Mathlib's **`HasDerivAt.real_of_complex`** (a complex derivative
+    restricts to the real derivative of the real part); there is no direct `.im`
+    version, but `((-I)·z).re = z.im` (`neg_I_mul_re`) converts the imaginary
+    part into a real part.  Applying it to the holomorphic −I·h (derivative
+    −I·h′) shows the real derivative of `x ↦ (h x).im` equals `h′.im`; but `h`
+    is real on ℝ (D15e), so that function is zero, its derivative is 0, and
+    `HasDerivAt.unique` forces `h′.im = 0`.  Hence `deriv hfun` — and so
+    `gprime = (1/2)h′/h` (`gprime_im_zero_of_real`) — is REAL on the real axis,
+    exactly the hypothesis the integration by parts `ĝ(k) = ĝ′(k)/(ik)` needs.
+    Supporting bridges: `hfun_re_pos` and `gCircle_eq_half_log : g(t) =
+    (1/2)·log((h t).re)`.  The 0583 probe mismatch (`NormedSpace ℂ ℝ`,
+    `hasFDerivAt.comp`) was the wrong API — the high-level `real_of_complex`
+    needs no scalar-tower instance — confirming an ordinary step, not a
+    structural obstruction.  Gates: scratch green after two fixes (both needed
+    `← Complex.ofReal_pow` first, coercion-inside-power); targeted build green
+    (0 module messages); full build green (17454 jobs), warning SET
+    byte-identical to baseline (2080), 0 genuine errors; axiom probe clean for
+    all four lemmas; runtime gates 14 PASS / 0 FAIL, CROSS-CHECK PASS, E7a
+    replayed.
+
     What remains: the D13 two-sided annulus estimate is COMPLETE (upper 0572,
     lower 0573), the J3 quadrature core is ported (0574), **D14 is COMPLETE**
     (0575 algebraic core: conjugate symmetry, circle/h defs, 2π-periodicity,
@@ -1966,10 +1990,11 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     **D15b** supplies the strip derivative bound (0580), **D15c** instantiates
     the contour shift (0581), **D15d** supplies the integrand itself as a
     branch-free real function (0582), and **D15e** supplies the reflection
-    identity making `h` manifestly real on ℝ (0583).  Every analytic hypothesis
-    of the J3 pipeline is now discharged.  Next: the real→ℂ derivative bridge,
-    then the aliasing/trapezoid instantiation at N ≈ 2000–2600 (integration by
-    parts plus the pointwise Fourier convergence `hser` via
+    identity making `h` manifestly real on ℝ (0583), and **D15f** lands the
+    real→ℂ derivative bridge making `h′` and `g′` real on ℝ (0584).  Every
+    analytic hypothesis of the J3 pipeline is now discharged.  Next: the
+    integration by parts `ĝ(k) = ĝ′(k)/(ik)` and the aliasing/trapezoid
+    instantiation at N ≈ 2000–2600 (pointwise Fourier convergence `hser` via
     `has_pointwise_sum_fourier_series_of_summable`) → D16 (Jensen wiring →
     `zeroCount C |R| ffun = 1`; Xi sign change for A > 0) → D17 (N3 annulus) →
     D18 (assembly) → honline.

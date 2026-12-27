@@ -1,0 +1,25 @@
+{
+ "id": "0584",
+ "ts": "2026-12-27T11:32:34Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 279,
+ "no_rh_claim": true,
+ "title": "D15f real→ℂ derivative bridge — deriv hfun and gprime are REAL on the real axis, via Mathlib HasDerivAt.real_of_complex applied to −I·h",
+ "facts": [
+  "THE DERIVATIVE BRIDGE.  RhAttack/OnlineZetaJ3G.lean grows 385 -> 438 lines (namespace OnlineZetaJ3G, commit d8abd26, unit 279) with `deriv_hfun_im_zero_of_real : (deriv hfun (t:ℂ)).im = 0`.  This is the real→ℂ derivative bridge that D15e recorded as the remaining ordinary step: it transports the COMPLEX derivative `deriv hfun` to a statement about the REAL axis.  NO RH CLAIM.",
+  "THE KEY MATHLIB LEMMA.  Mathlib ships `HasDerivAt.real_of_complex` (Analysis/Complex/RealDeriv.lean): a complex-differentiable function restricts to a real-differentiable one whose real derivative is the REAL part of the complex derivative.  There is no direct `.im` version, but the identity `((-I)·z).re = z.im` (recorded as `neg_I_mul_re`) converts the imaginary part into a real part.  Applying `real_of_complex` to the holomorphic function `−I·h` (derivative `−I·h′`) gives: the real derivative of `x ↦ ((−I)·h x).re = (h x).im` equals `((−I)·h′).re = h′.im`.  NO RH CLAIM.",
+  "UNIQUENESS CLOSES IT.  But `h` is real on ℝ (D15e, `hfun_im_zero_of_real`), so `x ↦ (h x).im` is the ZERO function, whose real derivative is 0 (`hasDerivAt_const`).  Two `HasDerivAt` statements for the same real function force equal derivatives (`HasDerivAt.unique`), hence `h′.im = 0`.  So `deriv hfun` is real on the real axis, and therefore `gprime = (1/2)·deriv hfun / hfun` is real there too (`gprime_im_zero_of_real`) — exactly the hypothesis the integration by parts `ĝ(k) = ĝ′(k)/(ik)` needs to treat `g′` as the real derivative of the real integrand `gCircle`.  NO RH CLAIM.",
+  "TWO SUPPORTING BRIDGE LEMMAS.  `hfun_re_pos : 0 < (hfun (t:ℂ)).re` (positivity, from `hfun_eq_norm_sq` and the D13 lower bound `norm_ffun_circleZ_pos`), and `gCircle_eq_half_log : gCircle t = (1/2)·Real.log((hfun (t:ℂ)).re)` — the pointwise identity rewriting the branch-free real integrand as half the real logarithm of `h`, the form ready for differentiation.  Both use `← Complex.ofReal_pow` first because the coercion in `hfun_eq_norm_sq` sits INSIDE the square (`(↑‖ffun‖)^2`, not `↑(‖ffun‖^2)`), the same trap already handled in `hfun_im_zero_of_real_analytic`.  NO RH CLAIM.",
+  "THE 0583 PROBE MISMATCH, RESOLVED.  The D15e increment recorded a failed probe (`Complex.ofRealCLM.comp` / `hasFDerivAt.comp` scalar-tower mismatch, `NormedSpace ℂ ℝ` failing to synthesize).  That probe was aiming at the wrong API.  The correct route is the high-level `HasDerivAt.real_of_complex` plus the `−I` trick — no continuous-linear-map composition, no scalar-tower instance needed.  This confirms the 0583 classification: an ordinary unresolved proof step, NOT a structural obstruction.  NO RH CLAIM.",
+  "VERIFICATION.  Scratch /tmp/j3realderiv.lean green after TWO fixes (EXIT=0): both `hfun_re_pos` and `gCircle_eq_half_log` needed `← Complex.ofReal_pow` before `Complex.ofReal_re` (coercion-inside-power).  Targeted `lake build RhAttack.OnlineZetaJ3G` green (EXIT=0, 9407 jobs, 0 messages mentioning the module).  Full `lake build` green (EXIT=0, 17454 jobs), warning SET byte-identical to the 0578 baseline (sort+diff, count 2080 = 2080), 0 genuine errors under the corrected filter `grep 'error:' | grep -v 'warning:' | grep -v 'info:'`.  Axiom probe against the INSTALLED module: all four lemmas depend only on [propext, Classical.choice, Quot.sound].  Runtime gates: 14 PASS / 0 FAIL, CROSS-CHECK PASS (B-3/B-4/B-5), E7a replayed.  Hygiene: 0 sorry/admit, 0 axiom declarations, delimiters 33/33, no escape leaks.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "d8abd262709e0e4ac7263d698c6c26dbf605aefe",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ3G.lean"
+  ]
+ }
+}
