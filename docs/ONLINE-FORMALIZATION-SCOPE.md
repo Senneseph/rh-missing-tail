@@ -1717,9 +1717,30 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     clean; targeted + full build green (17454 jobs, 0 errors); axiom probe
     clean; four gates PASS.
 
-    What remains: the D13 LOWER bound (NOT via the eta engine —
-    lower-bounding `‖η‖ = |1−2^{1−s}||ζ||` to bound `‖ζ‖` is circular; needs
-    a Dirichlet or direct method).  Then D14 (h/branch/strip machinery) →
+    **J1-D13 LOWER bound DONE 2026-12-27**
+    (discovery 0573, unit 268, commit `b44c09d`): `OnlineZetaAnnulusBound`
+    (2248 → 2292 lines) gains `norm_ffun_bounded_below_on_annulus :
+    ∃ m > 0, ∀ s, R − 3/100 ≤ ‖s−C‖ ≤ R + 3/100 → m ≤ ‖ffun s‖`, the lower
+    companion to `norm_ffun_le_on_annulus`, COMPLETING the D13 two-sided
+    annulus `‖ffun‖` estimate.  Method: `ffun` is entire
+    (`OnlineZetaPoleRemoved.ffun_diffAt`) and nonzero on the closed annulus
+    (D12 `ffun_nonzero_annulus`, now imported from `OnlineZetaJ1Annulus` —
+    no cycle, both were leaves), so the continuous `‖ffun ·‖` attains a
+    positive minimum: the annulus is a closed subset of the compact
+    `closedBall C (R+3/100)` (Heine–Borel in the proper space ℂ), hence
+    compact; `IsCompact.exists_isMinOn` + `Filter.eventually_principal`
+    extract the minimum, and D12 at the minimizer gives positivity.  NOT via
+    the eta engine (which is circular).  Traps: `open Filter` shadows the
+    set `IsBounded` (avoided via the closed-subset-of-compact route);
+    dist→norm via `Complex.dist_eq`; `‖(R:ℂ)‖ = R` via `Complex.norm_real` +
+    `Real.norm_eq_abs` + `abs_of_pos`; `ffun_diffAt.continuous` dot-notation
+    fails → `Differentiable.continuous ffun_diffAt`; `Set.mem_setOf_eq`
+    deprecated → `Set.mem_ofPred_eq`.  Scratch `/tmp/lower0573b.lean` clean;
+    targeted + full build green (17454 jobs, 0 errors); axiom probe clean
+    `[propext, Classical.choice, Quot.sound]`; four gates PASS.
+
+    What remains: the D13 two-sided annulus estimate is COMPLETE (upper
+    0572, lower 0573 via compactness).  Next D14 (h/branch/strip machinery) →
     D15 (quadrature + aliasing instantiation, N ≈ 2000–2600 at α ≈ 0.0042,
     M = ffunAnnulusM; requires first porting `scripts/rh/validated/` into
     `formal/`) → D16 (Jensen wiring / Xi sign change for A > 0) → D17 (N3

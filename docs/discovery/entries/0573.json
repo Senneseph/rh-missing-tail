@@ -1,0 +1,24 @@
+{
+ "id": "0573",
+ "ts": "2026-12-27T01:20:34Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 268,
+ "no_rh_claim": true,
+ "title": "J1-D13 LOWER bound on ||ffun|| via compactness — the two-sided annulus estimate is COMPLETE",
+ "facts": [
+  "Complete the D13 milestone (upper+lower): formal/RhAttack/OnlineZetaAnnulusBound.lean (2248 -> 2292 lines, +44) gains one theorem norm_ffun_bounded_below_on_annulus : ∃ m > 0, ∀ s, R - 3/100 <= ||s-C|| <= R + 3/100 -> m <= ||ffun s||. This is the LOWER companion to the 0572 upper bound norm_ffun_le_on_annulus, so the D13 annulus ||ffun|| estimate is now two-sided. NO RH CLAIM: a pure compactness (extreme-value) argument. One new import: RhAttack.OnlineZetaJ1Annulus (for D12 ffun_nonzero_annulus); no cycle because both AnnulusBound and J1Annulus were leaves nothing imports.",
+  "METHOD (compactness, NOT the eta engine which is circular ||eta|| = |1-2^(1-s)||zeta||). ffun is entire (OnlineZetaPoleRemoved.ffun_diffAt : ∀ s, DifferentiableAt ℂ ffun s) and nonzero on the closed annulus R - 3/100 <= ||s-C|| <= R + 3/100 (D12 OnlineZetaJ1Annulus.ffun_nonzero_annulus). Hence the continuous map ||ffun ·|| : ℂ → ℝ attains a positive minimum on that annulus. Region choice: R - 3/100 = Rin (etaBand = 3/100), so the region is [Rin, R+3/100], a SUPERSET of the eta-annulus [Rin, R] used by the upper bound and it covers the D15 strip image [R e^{-α}, R e^{α}] (~[7.068, 7.127]).",
+  "PROOF STRUCTURE. (1) A := {z | R-3/100 <= ||z-C|| <= R+3/100} is closed: A = (fun z => ||z-C||) ⁻¹' Set.Icc (R-3/100) (R+3/100), preimage of the closed Icc under the continuous norm map (isClosed_Icc.preimage ((continuous_id.sub continuous_const).norm)). (2) A ⊆ Metric.closedBall C (R+3/100) (from the outer inequality, via Metric.mem_closedBall + Complex.dist_eq). (3) A compact: closed subset of the compact closedBall (Heine-Borel in the proper space ℂ) — (isCompact_closedBall C (R+3/100)).of_isClosed_subset. (4) A nonempty: C + (R:ℂ) lies in A (||(R:ℂ)|| = R via Complex.norm_real + Real.norm_eq_abs + abs_of_pos since R > 7). (5) ||ffun ·|| continuous on A (Differentiable.continuous ffun_diffAt).norm.continuousOn. (6) IsCompact.exists_isMinOn gives a minimizer x ∈ A; positivity of ||ffun x|| is D12 at x (norm_pos_iff.mpr (ffun_nonzero_annulus hx.1 hx.2)); the bound ∀ y ∈ A is extracted from IsMinOn (= ∀ᶠ y in 𝓟 A, ...) via Filter.eventually_principal.mp.",
+  "Traps hit and resolved: (1) `open Filter` (which AnnulusBound opens) shadows the SET predicate IsBounded with Filter.IsBounded, so `IsBounded A` fails to elaborate — avoided entirely by the closed-subset-of-compact route instead of isCompact_of_isClosed_isBounded (which needs IsBounded). (2) dist→norm for ℂ is Complex.dist_eq (z w : ℂ) : dist z w = ||z - w||; there is NO standalone dist_eq_norm theorem for normed additive groups in this pin (only MeasureTheory.Lp.dist_eq_norm). (3) ||(R:ℂ)|| = R needs the chain Complex.norm_real (gives the REAL norm ||R||) then Real.norm_eq_abs (||R|| = |R|) then abs_of_pos — abs_of_nonneg alone fails because the goal shows norm notation ||R||, not |R|. (4) dot-notation ffun_diffAt.continuous fails ('Unknown constant') because ffun_diffAt is ∀ s, DifferentiableAt ..., not syntactically Differentiable; use Differentiable.continuous ffun_diffAt (Lean eta-expands). (5) IsMinOn f s a = IsMinFilter f (𝓟 s) a = ∀ᶠ x in 𝓟 s, f a ≤ f x, so it is NOT applied as hxmin s — extract with Filter.eventually_principal.mp. (6) Set.mem_setOf_eq is deprecated (since 2026-07-09) → Set.mem_ofPred_eq. (7) IsCompact.exists_isMinOn (Compact.lean:230) is the min-attainment lemma; exists_forall_le' needs a strict pointwise lower bound and does not apply.",
+  "Gates: scratch /tmp/lower0573.lean and the context-matched /tmp/lower0573b.lean (mirroring AnnulusBound's opens incl. Filter, with PoleRemoved/J1Annulus qualified) both clean (0 warnings); targeted lake build RhAttack.OnlineZetaAnnulusBound green (9404 jobs, 0 new warnings — only the pre-existing :234 ring/ring_nf info and baseline Ap3ZetaBounds/Ap3Growth doc warnings); full lake build green (17454 jobs, 0 errors; the 21 ': error:' grep hits are pre-existing doc-string formatting warnings in B3Abel/W2Telescope/W2Integral/W2Bound/A1Growth); installed-module axiom probe clean [propext, Classical.choice, Quot.sound] for norm_ffun_bounded_below_on_annulus; four rhattack runtime gates PASS (B-4/B-5 CROSS-CHECK + E7a replay, GATES_EXIT=0, 0 FAIL). Commit b44c09d. Remaining: D14 (h/branch/strip machinery) -> D15 (quadrature + aliasing instantiation, N ~ 2000-2600 at alpha ~ 0.0042, M = ffunAnnulusM; requires porting scripts/rh/validated/ into formal/) -> D16 (Jensen wiring / Xi sign change for A > 0) -> D17 (N3 annulus) -> D18 (assembly) -> honline."
+ ],
+ "pins": {
+  "repo_head": "b44c09dd3df0f93bc75c6ed323a1ebf6f298ffd5",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaAnnulusBound.lean"
+  ]
+ }
+}
