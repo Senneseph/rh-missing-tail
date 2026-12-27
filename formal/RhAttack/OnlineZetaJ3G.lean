@@ -39,6 +39,10 @@ This module establishes the `g′` machinery:
     real on the real axis (Mathlib `HasDerivAt.real_of_complex` applied to −I·h,
     since `((-I)·z).re = z.im`), so `g′ = (1/2)h′/h` is real there too and can
     serve as the real derivative of the real integrand `gCircle`.
+  * `gCircle_hasDerivAt` (D15g) — the REAL derivative of the integrand ITSELF is
+    `g′` (real part): `g = (1/2)·log(h.re)` differentiates via `HasDerivAt.log`
+    and the D15f bridge to `(g′ t).re`; `gCircle_deriv_coe` records
+    `(g'(t) : ℂ) = g′(t)`, the identification the integration by parts consumes.
 
 No `sorry`, no new axioms.
 -/
@@ -46,6 +50,7 @@ import RhAttack.OnlineZetaJ3H
 import RhAttack.OnlineZetaAnnulusBound
 import RhAttack.J3Shift
 import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 open Complex OnlineZetaPoleRemoved OnlineZetaDiskGeom OnlineZetaJ3H
 
@@ -433,5 +438,37 @@ lemma gCircle_eq_half_log (t : ℝ) :
   simp only [gCircle]
   rw [hr, pow_two, Real.log_mul h.ne' h.ne']
   ring
+
+/-- **The real derivative of `gCircle` is `g′`** (D15g): the integrand
+`g(t) = (1/2)·log((h t).re)` differentiates, via `HasDerivAt.log` and the D15f
+bridge, to `(1/2)·(h′).re/(h).re = (g′ t).re`. -/
+lemma gCircle_hasDerivAt (t : ℝ) :
+    HasDerivAt gCircle ((gprime (t : ℂ)).re) t := by
+  have hd : (deriv hfun (t : ℂ)).im = 0 := deriv_hfun_im_zero_of_real t
+  have hh : (hfun (t : ℂ)).im = 0 := hfun_im_zero_of_real t
+  have hderiv : (1 / 2) * ((deriv hfun (t : ℂ)).re / (hfun (t : ℂ)).re)
+      = (gprime (t : ℂ)).re := by
+    rw [gprime]
+    simp [Complex.mul_re, Complex.div_re, Complex.normSq_apply, hd, hh]
+    field_simp [(hfun_re_pos t).ne']
+  have hu : HasDerivAt (fun s : ℝ => (hfun (s : ℂ)).re) (deriv hfun (t : ℂ)).re t :=
+    ((hfun_analyticAt (t : ℂ)).differentiableAt.hasDerivAt).real_of_complex
+  have hhalf := (hu.log (hfun_re_pos t).ne').const_mul (1 / 2)
+  rw [hderiv] at hhalf
+  have hfun_eq : (fun s : ℝ => (1 / 2) * Real.log ((hfun (s : ℂ)).re)) = gCircle := by
+    funext s; exact (gCircle_eq_half_log s).symm
+  rw [hfun_eq] at hhalf
+  exact hhalf
+
+/-- The real derivative of `gCircle`, as a function. -/
+lemma deriv_gCircle (t : ℝ) : deriv gCircle t = (gprime (t : ℂ)).re :=
+  (gCircle_hasDerivAt t).deriv
+
+/-- **The real derivative of `gCircle`, coerced to ℂ, IS `gprime`** — exactly the
+identification the integration by parts `ĝ(k) = ĝ′(k)/(ik)` needs to transfer the
+D15c Fourier decay from `g′` to `g`. -/
+lemma gCircle_deriv_coe (t : ℝ) : ((deriv gCircle t : ℝ) : ℂ) = gprime (t : ℂ) := by
+  rw [deriv_gCircle]
+  refine Complex.ext ?_ ?_ <;> simp [gprime_im_zero_of_real t]
 
 end OnlineZetaJ3G
