@@ -1854,21 +1854,48 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `have` + `exact`); `gcongr` cannot chain the two division steps — clear
     denominators with `le_div_iff₀`/`div_le_one`.  Gates: targeted build green
     (9407 jobs, 0 module messages); full build green (17454 jobs, warnings
-    identical to the 2054 baseline, zero mentioning J3G); axiom probe clean for
+    identical to the 2080 baseline, zero mentioning J3G); axiom probe clean for
     all SIX lemmas; four gates 14 PASS / 0 FAIL.
+
+    **D15b strip derivative bound 2026-12-27**
+    (discovery 0580, unit 275, commit 477a9a8): `OnlineZetaJ3G` grows 127 → 212
+    lines with `continuous_deriv_hfun`, `exists_deriv_hfun_norm_le : ∃ D,
+    |Im t| < 1/250 → ‖deriv hfun t‖ ≤ D`, and `exists_gprime_norm_le : ∃ M′,
+    ‖g′ t‖ ≤ M′`, the last discharging D15a's parametric `D`.  **A real gap was
+    found and routed around**: the obvious Cauchy-estimate route needs `‖ffun‖`
+    bounded on the FULL strip image, whose top radius is `R·e^{α₀} ≈ R + 0.028`,
+    but `norm_ffun_le_on_annulus` is stated only for `Rin ≤ ‖s − C‖ ≤ R` (with
+    `Rin = R − 3/100`) — its range STOPS AT R and does not cover the outer
+    sliver `(R, R + 0.028]` the strip actually reaches.  Instead: `h` is entire
+    and 2π-periodic, so `deriv hfun` is continuous and 2π-periodic in the real
+    direction; `IsCompact.bddAbove_image` on `closedBall 0 (2π + α₀)` bounds it
+    there, every strip point reduces into that ball via `n := ⌊t.re/(2π)⌋`,
+    `w := t − n·(2π:ℂ)` (`w.im = t.im`, `0 ≤ w.re < 2π`, so `‖w‖ ≤ 2π + α₀`),
+    and `Function.Periodic.sub_int_mul_eq` transports the bound back.  The
+    bound is DELIBERATELY existential and costs nothing: `J3Shift` takes its `M`
+    as a variable, and the certified magnitudes come from the Python layer.
+    New traps: omitting `open OnlineZetaJ3H` surfaces as a STUCK
+    `TopologicalSpace ?m` rather than an unknown identifier; an apostrophe in a
+    `set … with` name breaks the parser; `Complex.re_add_im` is
+    decomposition-on-the-LEFT so rewriting a bare `z` needs `.symm` (the wrong
+    direction mangles nested `z.re`/`z.im`).  Gates: targeted build green (0
+    module messages); full build green, warning SET byte-identical to baseline
+    (and the baseline is 2080, not 2054 — the old figure was a narrower grep),
+    zero `sorryAx`; axiom probe clean for all FIVE J3G lemmas; four gates
+    14 PASS / 0 FAIL, signature identical to baseline.
 
     What remains: the D13 two-sided annulus estimate is COMPLETE (upper 0572,
     lower 0573), the J3 quadrature core is ported (0574), **D14 is COMPLETE**
     (0575 algebraic core: conjugate symmetry, circle/h defs, 2π-periodicity,
     real-axis identity `h = ‖ffun‖²`; 0576 analyticity: `h` entire; 0577
     structural strip zero-freeness; 0578 numeric α-annulus containment — `h`
-    zero-free on |Im t| < 1/250), and **D15a** lands the g′-route machinery
-    (0579).  Next D15b (Cauchy bound `D` for `h′` over the annulus → the
-    `‖g′‖ ≤ M′` hypothesis `J3Shift.norm_integral_exp_mul_le` consumes) → D15c
-    (Fourier-decay instantiation, integration by parts `ĝ(k) = ĝ′(k)/(ik)`,
-    aliasing/trapezoid instantiation at N ≈ 2000–2600, M = ffunAnnulusM) →
-    D16 (Jensen wiring → `zeroCount C |R| ffun = 1`; Xi sign change for A > 0)
-    → D17 (N3 annulus) → D18 (assembly) → honline.
+    zero-free on |Im t| < 1/250), **D15a** lands the g′-route machinery (0579),
+    and **D15b** supplies the strip derivative bound (0580), so the analytic
+    + bounded-on-a-strip hypothesis of `J3Shift.norm_integral_exp_mul_le` is
+    now fully discharged.  Next D15c (Fourier-decay instantiation, integration
+    by parts `ĝ(k) = ĝ′(k)/(ik)`, aliasing/trapezoid instantiation at
+    N ≈ 2000–2600) → D16 (Jensen wiring → `zeroCount C |R| ffun = 1`; Xi sign
+    change for A > 0) → D17 (N3 annulus) → D18 (assembly) → honline.
 
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
