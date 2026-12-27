@@ -2024,4 +2024,225 @@ lemma norm_ffun_le_high_band_right {s : ℂ} (hs1 : s ≠ 1) (hσ : (1 : ℝ) �
     ‖OnlineZetaPoleRemoved.ffun s‖ ≤ ‖s - 1‖ * ((7/2) * (709/50)) := by
   apply norm_ffun_le_of_norm_zeta_le hs1
   exact norm_zeta_le_high_band_right hσ hIM hIM'
+/-! ## D13 whole-annulus `‖ffun‖` assembly (0572)
+
+Every η-annulus point now has an individual slice bound; this assembles them into a
+single uniform numeric bound `‖ffun s‖ ≤ ffunAnnulusM`.  Region 2's constant
+`2*5040*16*(e^22 * 867/500) ≈ 1.0e15` dominates every other slice constant, and
+`‖s - 1‖ ≤ R + √(1/4 + T02²) ≈ 14.185`, so the product `≈ 1.4e16` bounds every case.
+The `Re s` case-split is region 1 / region 2 / sliver / thin / disk-edge / right edge /
+high band, with the `Im` split supplied by the wide GAP (`im_le_or_one_le`) on the
+sliver and right-edge slices and by `im_le_or_t_lo_le` on `0 < Re s ≤ 1`. -/
+
+/-- The uniform `‖ffun‖` bound on the η-annulus (D13 upper). -/
+noncomputable def ffunAnnulusM : ℝ :=
+  (R + Real.sqrt (1 / 4 + T02 ^ 2)) * (2 * 5040 * 16 * ((2.7182818286:ℝ)^22 * (867/500)))
+
+private lemma R_add_sqrt_nonneg : 0 ≤ R + Real.sqrt (1 / 4 + T02 ^ 2) := by
+  have h1 : 0 ≤ Real.sqrt (1 / 4 + T02 ^ 2) := Real.sqrt_nonneg _
+  have h2 : 0 ≤ R := by dsimp [R, Δ]; positivity
+  linarith
+
+lemma T02_add_R_le_t_hi2 : T02 + R ≤ OnlineZetaJ1Engine.t_hi2 := by
+  have hv : T02 = (707 : ℝ) / 100 := by norm_num [T02, T0]
+  have hs : Real.sqrt (1 / 4 + T02 ^ 2) ≤ (712 : ℝ) / 100 :=
+    sqrt_le (by norm_num) (by norm_num [T02, T0])
+  have ht : OnlineZetaJ1Engine.t_hi2 = (71 : ℝ) / 5 := rfl
+  rw [ht]; dsimp [R, Δ]; linarith
+
+lemma two_le_ffunAnnulusM : (2 : ℝ) ≤ ffunAnnulusM := by
+  have hcorner : (1 / 2 : ℝ) ≤ Real.sqrt (1 / 4 + T02 ^ 2) :=
+    Real.le_sqrt_of_sq_le (by norm_num [T02, T0])
+  have hRC : (1 : ℝ) ≤ R + Real.sqrt (1 / 4 + T02 ^ 2) := by
+    dsimp [R, Δ]; linarith
+  have hC2 : (2 : ℝ) ≤ 2 * 5040 * 16 * ((2.7182818286:ℝ)^22 * (867/500)) := by norm_num
+  calc (2 : ℝ) = 1 * 2 := by norm_num
+    _ ≤ (R + Real.sqrt (1 / 4 + T02 ^ 2)) *
+        (2 * 5040 * 16 * ((2.7182818286:ℝ)^22 * (867/500))) :=
+        mul_le_mul hRC hC2 (by norm_num) R_add_sqrt_nonneg
+    _ = ffunAnnulusM := rfl
+
+lemma le_ffunAnnulusM_of_le {s : ℂ} (C : ℝ) (hC0 : 0 ≤ C)
+    (hC : C ≤ 2 * 5040 * 16 * ((2.7182818286 : ℝ) ^ 22 * (867 / 500)))
+    (h1 : ‖s - 1‖ ≤ R + Real.sqrt (1 / 4 + T02 ^ 2))
+    (h2 : ‖OnlineZetaPoleRemoved.ffun s‖ ≤ ‖s - 1‖ * C) :
+    ‖OnlineZetaPoleRemoved.ffun s‖ ≤ ffunAnnulusM := by
+  calc ‖OnlineZetaPoleRemoved.ffun s‖ ≤ ‖s - 1‖ * C := h2
+    _ ≤ (R + Real.sqrt (1 / 4 + T02 ^ 2)) * C :=
+        mul_le_mul_of_nonneg_right h1 hC0
+    _ ≤ (R + Real.sqrt (1 / 4 + T02 ^ 2)) *
+        (2 * 5040 * 16 * ((2.7182818286:ℝ)^22 * (867/500))) :=
+        mul_le_mul_of_nonneg_left hC R_add_sqrt_nonneg
+    _ = ffunAnnulusM := rfl
+
+/-- Disk-edge `93/100 < Re s ≤ 1`, `|Im s| ≤ 6/100`, `s ≠ 1`: the pole-term
+cancellation of 0569, adapted to the left-of-1 edge.  `‖s−1‖ ≤ 93/1000` and
+`Re s ≥ 93/100` give `‖s‖/Re s ≤ 1093/930`; the pole term cancels to 1, so
+`‖ffun s‖ ≤ (93/1000)/2 + 1 + (93/1000)(1093/930) ≤ 2`. -/
+lemma norm_ffun_le_disk_edge {s : ℂ} (hs1 : s ≠ 1)
+    (hσ : (93 : ℝ) / 100 < s.re) (hσ' : s.re ≤ (1 : ℝ))
+    (ht : |s.im| ≤ (6 : ℝ) / 100) :
+    ‖OnlineZetaPoleRemoved.ffun s‖ ≤ 2 := by
+  have hb1 : ‖s - 1‖ ≤ (93 : ℝ) / 1000 := by
+    have h1 : ‖(s - 1 : ℂ)‖ = Real.sqrt ((s.re - 1) ^ 2 + s.im ^ 2) := by
+      rw [Complex.norm_def]
+      congr 1
+      rw [Complex.normSq_apply]
+      have hr : (s - 1 : ℂ).re = s.re - 1 := by simp
+      have hi : (s - 1 : ℂ).im = s.im := by simp
+      rw [hr, hi]
+      ring
+    have ha : (s.re - 1) ^ 2 ≤ ((7 : ℝ) / 100) ^ 2 := by
+      have hlo : -(7 : ℝ) / 100 ≤ s.re - 1 := by linarith
+      have hhi : s.re - 1 ≤ 0 := by linarith
+      nlinarith
+    have hb : s.im ^ 2 ≤ ((6 : ℝ) / 100) ^ 2 := by
+      have := abs_le.mp ht
+      nlinarith
+    have hsum : (s.re - 1) ^ 2 + s.im ^ 2 ≤
+        ((7 : ℝ) / 100) ^ 2 + ((6 : ℝ) / 100) ^ 2 := add_le_add ha hb
+    have hnum : ((7 : ℝ) / 100) ^ 2 + ((6 : ℝ) / 100) ^ 2 ≤ ((93 : ℝ) / 1000) ^ 2 := by
+      norm_num
+    have h2 : (s.re - 1) ^ 2 + s.im ^ 2 ≤ ((93 : ℝ) / 1000) ^ 2 := le_trans hsum hnum
+    calc ‖(s - 1 : ℂ)‖ = Real.sqrt ((s.re - 1) ^ 2 + s.im ^ 2) := h1
+      _ ≤ Real.sqrt (((93 : ℝ) / 1000) ^ 2) := Real.sqrt_le_sqrt h2
+      _ = (93 : ℝ) / 1000 := Real.sqrt_sq (by norm_num)
+  have hnorm : ‖s‖ ≤ (1093 : ℝ) / 1000 := by
+    have hadd := norm_add_le (s - 1 : ℂ) (1 : ℂ)
+    have hsum : (s - 1 : ℂ) + 1 = s := by ring
+    have hone : ‖(1 : ℂ)‖ = 1 := by norm_num
+    rw [hsum, hone] at hadd
+    linarith [hb1]
+  have hratio : ‖s‖ / s.re ≤ (1093 : ℝ) / 930 := by
+    have hre : (0 : ℝ) < s.re := by linarith
+    rw [div_le_iff₀ hre]
+    have h2 : (1093 : ℝ) / 930 * ((93 : ℝ) / 100) = (1093 : ℝ) / 1000 := by norm_num
+    have h1 : (1093 : ℝ) / 930 * ((93 : ℝ) / 100) ≤ (1093 : ℝ) / 930 * s.re :=
+      mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+    linarith
+  have hx : ‖s - 1‖ ≠ 0 := by
+    rw [norm_ne_zero_iff]
+    exact sub_ne_zero.mpr hs1
+  have h1s : ‖(1 : ℂ) - s‖ = ‖s - 1‖ := norm_sub_rev _ _
+  have hz := Ap3.RvM.norm_riemannZeta_le_of_re_pos (by linarith) hs1
+  rw [h1s] at hz
+  calc ‖OnlineZetaPoleRemoved.ffun s‖
+      = ‖s - 1‖ * ‖riemannZeta s‖ := by
+        rw [OnlineZetaPoleRemoved.ffun_eq_off_one hs1, norm_mul]
+    _ ≤ ‖s - 1‖ * (1 / 2 + 1 / ‖s - 1‖ + ‖s‖ / s.re) :=
+        mul_le_mul_of_nonneg_left hz (norm_nonneg _)
+    _ = ‖s - 1‖ / 2 + 1 + ‖s - 1‖ * (‖s‖ / s.re) := by
+        field_simp [hx]
+    _ ≤ (93 / 1000) / 2 + 1 + (93 / 1000) * ((1093 : ℝ) / 930) := by
+        have t1 : ‖s - 1‖ / 2 ≤ (93 / 1000) / 2 := by linarith [hb1]
+        have t2 : ‖s - 1‖ * (‖s‖ / s.re) ≤ (93 / 1000) * ((1093 : ℝ) / 930) :=
+          mul_le_mul hb1 hratio (by positivity) (by norm_num)
+        linarith
+    _ ≤ 2 := by norm_num
+
+/-- **D13 upper bound, whole annulus.**  For every `s` on the η-annulus
+(`Rin ≤ ‖s - C‖ ≤ R`), `‖ffun s‖ ≤ ffunAnnulusM ≈ 1.4e16`.  This is the uniform
+numeric bound that feeds the D15 quadrature/aliasing instantiation. -/
+theorem norm_ffun_le_on_annulus {s : ℂ} (hlo : Rin ≤ ‖s - C‖) (hhi : ‖s - C‖ ≤ R) :
+    ‖OnlineZetaPoleRemoved.ffun s‖ ≤ ffunAnnulusM := by
+  have hnorm1 : ‖s - 1‖ ≤ R + Real.sqrt (1 / 4 + T02 ^ 2) :=
+    norm_sub_one_le_of_norm_sub_C_le hhi
+  have him_le : s.im ≤ T02 + R := im_le_T02_add_R hhi
+  have him_ge : T02 - R ≤ s.im := T02_sub_R_le_im hhi
+  have hre_ge : 1 / 2 - R ≤ s.re := re_ge_half_sub_R hhi
+  by_cases hA : (107 : ℝ) / 100 ≤ s.re
+  · -- Region 1: Re s ≥ 107/100
+    exact le_ffunAnnulusM_of_le 16 (by norm_num) (by norm_num) hnorm1
+      (norm_ffun_le_of_one_le_re hA)
+  · -- Re s < 107/100
+    have hA' : s.re < (107 : ℝ) / 100 := not_le.mp hA
+    by_cases hB : s.re ≤ -(7 : ℝ) / 100
+    · -- Region 2: Re s ≤ -7/100
+      have hσ' : -(67 : ℝ) / 10 ≤ s.re := by linarith [hre_ge, neg_67_10_le_half_sub_R]
+      have hIM : |s.im| ≤ 143 / 10 :=
+        abs_le.mpr ⟨by linarith [him_ge, neg_6_100_le_T02_sub_R],
+          by linarith [him_le, T02_add_R_le_143_10]⟩
+      exact le_ffunAnnulusM_of_le (2 * 5040 * 16 * ((2.7182818286:ℝ)^22 * (867/500)))
+        (by positivity) (le_refl _) hnorm1
+        (norm_ffun_le_of_re_le hB hσ' hIM)
+    · -- -7/100 < Re s < 107/100
+      have hB' : -(7 : ℝ) / 100 < s.re := not_le.mp hB
+      by_cases hC : s.re ≤ 0
+      · -- Sliver: -7/100 < Re s ≤ 0
+        by_cases hs0 : s = 0
+        · -- s = 0: ffun 0 = 1/2
+          have h : ‖OnlineZetaPoleRemoved.ffun s‖ = 1 / 2 := by
+            rw [hs0, OnlineZetaPoleRemoved.ffun_zero]
+            norm_num
+          rw [h]
+          have h2 : (1 / 2 : ℝ) ≤ 2 := by norm_num
+          linarith [two_le_ffunAnnulusM]
+        · -- Sliver, s ≠ 0: wide GAP
+          have hwide : (s.re - 1 / 2) ^ 2 ≤ ((57 : ℝ) / 100) ^ 2 := by
+            have h1 : -(57 : ℝ) / 100 ≤ s.re - 1 / 2 := by linarith
+            have h2 : s.re - 1 / 2 ≤ (57 : ℝ) / 100 := by linarith
+            nlinarith
+          rcases im_le_or_one_le hwide hlo with him | him
+          · -- Im ≤ 6/100: sliver bound
+            have hIM : |s.im| ≤ (6 : ℝ) / 100 :=
+              abs_le.mpr ⟨by linarith [him_ge, neg_6_100_le_T02_sub_R], by linarith [him]⟩
+            exact le_ffunAnnulusM_of_le 24 (by norm_num) (by norm_num) hnorm1
+              (norm_ffun_le_on_sliver hs0 hB' hC hIM)
+          · -- 1 ≤ Im: high-band left
+            have him' : s.im ≤ (709 : ℝ) / 50 := by linarith [him_le, T02_add_R_le_709_50]
+            exact le_ffunAnnulusM_of_le
+              (2 * 1 * 2 * ((2.7182818286:ℝ)^22 * (867/500)) * ((7/2) * (709/50)))
+              (by positivity) (by norm_num) hnorm1
+              (norm_ffun_le_high_band_left hB' hC him him')
+      · -- 0 < Re s < 107/100
+        have hC' : (0 : ℝ) < s.re := not_le.mp hC
+        by_cases hD : s.re ≤ 1
+        · -- 0 < Re s ≤ 1
+          by_cases hs1 : s = 1
+          · -- s = 1: ffun 1 = 1
+            have h : ‖OnlineZetaPoleRemoved.ffun s‖ = 1 := by
+              rw [hs1, OnlineZetaPoleRemoved.ffun_one]
+              norm_num
+            rw [h]
+            have h2 : (1 : ℝ) ≤ 2 := by norm_num
+            linarith [two_le_ffunAnnulusM]
+          · -- im_le_or_t_lo_le
+            rcases im_le_or_t_lo_le hC' hD hlo with him | him
+            · -- Im ≤ 6/100: thin band or disk-edge
+              have hIM : |s.im| ≤ (6 : ℝ) / 100 :=
+                abs_le.mpr ⟨by linarith [him_ge, neg_6_100_le_T02_sub_R], by linarith [him]⟩
+              by_cases hE : s.re ≤ (93 : ℝ) / 100
+              · -- thin band
+                exact le_ffunAnnulusM_of_le 40 (by norm_num) (by norm_num) hnorm1
+                  (norm_ffun_le_thin_band hC' hE hIM)
+              · -- 93/100 < Re s ≤ 1: disk-edge
+                have hE' : (93 : ℝ) / 100 < s.re := not_le.mp hE
+                have h2 := norm_ffun_le_disk_edge hs1 hE' hD hIM
+                linarith [two_le_ffunAnnulusM]
+            · -- t_lo ≤ Im: J1out
+              have him' : s.im ≤ OnlineZetaJ1Engine.t_hi2 := by
+                linarith [him_le, T02_add_R_le_t_hi2]
+              exact le_ffunAnnulusM_of_le 121 (by norm_num) (by norm_num) hnorm1
+                (norm_ffun_le_high_band_J1out hC' hD him him')
+        · -- 1 < Re s < 107/100: right edge / high-band right
+          have hD' : (1 : ℝ) < s.re := not_le.mp hD
+          have hs1 : s ≠ 1 := by
+            intro h
+            rw [h] at hD'
+            norm_num at hD'
+          have hwide : (s.re - 1 / 2) ^ 2 ≤ ((57 : ℝ) / 100) ^ 2 := by
+            have h1 : -(57 : ℝ) / 100 ≤ s.re - 1 / 2 := by linarith
+            have h2 : s.re - 1 / 2 ≤ (57 : ℝ) / 100 := by linarith
+            nlinarith
+          rcases im_le_or_one_le hwide hlo with him | him
+          · -- Im ≤ 6/100: right edge
+            have hIM : |s.im| ≤ (6 : ℝ) / 100 :=
+              abs_le.mpr ⟨by linarith [him_ge, neg_6_100_le_T02_sub_R], by linarith [him]⟩
+            have h2 := norm_ffun_le_thin_band_right_edge hs1 (by linarith) (by linarith) hIM
+            linarith [two_le_ffunAnnulusM]
+          · -- 1 ≤ Im: high-band right
+            have him' : s.im ≤ (709 : ℝ) / 50 := by linarith [him_le, T02_add_R_le_709_50]
+            exact le_ffunAnnulusM_of_le ((7/2) * (709/50))
+              (by positivity) (by norm_num) hnorm1
+              (norm_ffun_le_high_band_right hs1 (by linarith) him him')
 end OnlineZetaAnnulusBound
