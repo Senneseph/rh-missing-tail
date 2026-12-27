@@ -14,11 +14,16 @@ algebraic foundation of `h`:
   * `circleW_eq_conj_circleZ`, `hfun_eq_norm_sq` — on the real axis
     `w = conj z` and `h = ‖ffun‖²`;
   * `hfun_analyticAt`, `hfun_analyticOnNhd` — `h` is entire;
-  * `circleW_eq_starRingEnd_circleZ`, `hfun_ne_zero_of_mem_strip` — strip zero-freeness.
+  * `circleW_eq_starRingEnd_circleZ`, `hfun_ne_zero_of_mem_strip` — strip zero-freeness;
+  * `norm_circleZ_sub_C`, `circleZ_norm_mem_annulus_of_alpha`, `alphaStrip`,
+    `hfun_ne_zero_on_strip` — the numeric α-annulus containment and the
+    zero-freeness it yields at the fixed half-width `α₀ = 1/250`.
 
 The structural zero-freeness reduces `h ≠ 0` on the strip `|Im t| < α` to the
-α-annulus containment `R - 3/100 ≤ ‖circleZ t - C‖ ≤ R + 3/100`, whose numerics
-are fixed in D15.  No `sorry`, no new axioms.
+α-annulus containment `R - 3/100 ≤ ‖circleZ t - C‖ ≤ R + 3/100`.  The numeric
+half of that containment is now supplied: at `alphaStrip = 1/250` the two
+exponential margins hold by exact rational arithmetic from `R < 71/10`, so `h`
+is zero-free on `|Im t| < 1/250`.  No `sorry`, no new axioms.
 -/
 import RhAttack.OnlineZetaPoleRemoved
 import RhAttack.OnlineZetaDiskGeom
@@ -185,5 +190,81 @@ lemma hfun_ne_zero_of_mem_strip {α : ℝ}
     apply hne
     have := congrArg (starRingEnd ℂ) h
     rwa [starRingEnd_self_apply, map_zero] at this
+
+/-- The strip half-width fixed for D14/D15: `α₀ = 1/250 = 0.004`.  The largest
+half-width the annulus allows is `log (1 + 3/(100 R)) ≈ 0.0042178`, so `1/250`
+is close to optimal while remaining an exact rational. -/
+noncomputable def alphaStrip : ℝ := 1 / 250
+
+/-- `‖circleZ t - C‖ = R · exp (-Im t)`: the circle image sits at distance
+`R·e^{-y}` from the centre, where `y = Im t`. -/
+lemma norm_circleZ_sub_C (t : ℂ) : ‖circleZ t - C‖ = R * Real.exp (-t.im) := by
+  have h : circleZ t - C = (R : ℂ) * exp (I * t) := by
+    simp [circleZ]
+  rw [h, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos R_pos,
+    Complex.norm_exp]
+  simp
+
+/-- **D14 numeric α-annulus containment (geometry).**  Given the two exponential
+margins at height `α`, the whole strip `|Im t| < α` maps into the D12/D13
+annulus, by monotonicity of `Real.exp`. -/
+lemma circleZ_norm_mem_annulus_of_alpha {α : ℝ}
+    (hlo : R - 3 / 100 ≤ R * Real.exp (-α)) (hhi : R * Real.exp α ≤ R + 3 / 100)
+    {t : ℂ} (ht : |t.im| < α) :
+    R - 3 / 100 ≤ ‖circleZ t - C‖ ∧ ‖circleZ t - C‖ ≤ R + 3 / 100 := by
+  rw [norm_circleZ_sub_C t]
+  obtain ⟨ht1, ht2⟩ := abs_lt.mp ht
+  constructor
+  · calc R - 3 / 100 ≤ R * Real.exp (-α) := hlo
+    _ ≤ R * Real.exp (-t.im) :=
+        mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by linarith)) R_pos.le
+  · calc R * Real.exp (-t.im) ≤ R * Real.exp α :=
+        mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by linarith)) R_pos.le
+    _ ≤ R + 3 / 100 := hhi
+
+/-- Rational margin: `R · (1/250) ≤ 3/100`, i.e. `R ≤ 7.5`; we have `R < 7.1`. -/
+lemma alphaStrip_lo : R * alphaStrip ≤ 3 / 100 := by
+  have hR := OnlineZetaDiskGeom.R_lt_71
+  have h1 : R * alphaStrip ≤ (71 / 10 : ℝ) * alphaStrip :=
+    mul_le_mul_of_nonneg_right hR.le (by norm_num [alphaStrip])
+  have h2 : (71 / 10 : ℝ) * alphaStrip ≤ 3 / 100 := by norm_num [alphaStrip]
+  linarith
+
+/-- Exponential margin at `α₀`, lower side: `R - 3/100 ≤ R · exp (-α₀)`, via
+`Real.one_sub_le_exp_neg : 1 - α ≤ exp (-α)`. -/
+lemma alphaStrip_exp_neg : R - 3 / 100 ≤ R * Real.exp (-alphaStrip) := by
+  have h1 : (1 - alphaStrip : ℝ) ≤ Real.exp (-alphaStrip) :=
+    Real.one_sub_le_exp_neg alphaStrip
+  have h2 : R * (1 - alphaStrip : ℝ) ≤ R * Real.exp (-alphaStrip) :=
+    mul_le_mul_of_nonneg_left h1 R_pos.le
+  have h3 : R * (1 - alphaStrip : ℝ) = R - R * alphaStrip := by ring
+  linarith [alphaStrip_lo]
+
+/-- Exponential margin at `α₀`, upper side: `R · exp (α₀) ≤ R + 3/100`, via
+`Real.exp_bound_div_one_sub_of_interval : exp α ≤ 1/(1-α)` for `0 ≤ α < 1`. -/
+lemma alphaStrip_exp : R * Real.exp alphaStrip ≤ R + 3 / 100 := by
+  have hα0 : (0 : ℝ) ≤ alphaStrip := by norm_num [alphaStrip]
+  have hα1 : alphaStrip < 1 := by norm_num [alphaStrip]
+  have h1 : Real.exp alphaStrip ≤ 1 / (1 - alphaStrip) :=
+    Real.exp_bound_div_one_sub_of_interval hα0 hα1
+  have h2 : R * Real.exp alphaStrip ≤ R * (1 / (1 - alphaStrip)) :=
+    mul_le_mul_of_nonneg_left h1 R_pos.le
+  have h3 : (1 / (1 - alphaStrip) : ℝ) = 250 / 249 := by norm_num [alphaStrip]
+  have h4 : R * (250 / 249 : ℝ) = R + R * (1 / 249 : ℝ) := by ring
+  rw [h3, h4] at h2
+  have hR := OnlineZetaDiskGeom.R_lt_71
+  have h5 : R * (1 / 249 : ℝ) ≤ (71 / 10 : ℝ) * (1 / 249 : ℝ) :=
+    mul_le_mul_of_nonneg_right hR.le (by norm_num)
+  have h6 : (71 / 10 : ℝ) * (1 / 249 : ℝ) ≤ 3 / 100 := by norm_num
+  linarith
+
+/-- The strip `|Im t| < 1/250` maps into the D12/D13 annulus. -/
+lemma circleZ_norm_mem_annulus {t : ℂ} (ht : |t.im| < alphaStrip) :
+    R - 3 / 100 ≤ ‖circleZ t - C‖ ∧ ‖circleZ t - C‖ ≤ R + 3 / 100 :=
+  circleZ_norm_mem_annulus_of_alpha alphaStrip_exp_neg alphaStrip_exp ht
+
+/-- **D14 COMPLETE: `h` is zero-free on the strip `|Im t| < 1/250`.** -/
+lemma hfun_ne_zero_on_strip {t : ℂ} (ht : |t.im| < alphaStrip) : hfun t ≠ 0 :=
+  hfun_ne_zero_of_mem_strip (fun _ hs => circleZ_norm_mem_annulus hs) t ht
 
 end OnlineZetaJ3H
