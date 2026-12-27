@@ -1,0 +1,26 @@
+{
+ "id": "0589",
+ "ts": "2026-12-27T16:59:31Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 284,
+ "no_rh_claim": true,
+ "title": "D15i-3 integrand Fourier decay for all k : ℤ — the D15h IBP ‖ĝ(k)‖ = ‖ĝ′(k)‖/‖(k:ℂ)‖ plus the D15i-2 derivative decay give ‖ĝ(k)‖ ≤ max(M′,C)·e^{-|k|α'} for every integer mode",
+ "facts": [
+  "THE RESULT.  RhAttack/OnlineZetaJ3G.lean grows to 674 lines (namespace OnlineZetaJ3G, commit 30555e5, unit 284) with three lemmas landing the integrand (g-side) Fourier-coefficient exponential decay for ALL `k : ℤ`: `norm_fourierCoeffOn_gCircle_coe_le_int_of_ne_zero` (k ≠ 0), `norm_fourierCoeffOn_gCircle_coe_zero_le` (k = 0), and the capstone `norm_fourierCoeffOn_gCircle_coe_le_int : ‖fourierCoeffOn two_pi_pos (fun t => (gCircle t:ℂ)) k‖ ≤ max M′ C · Real.exp(-(k.natAbs:ℝ)·α')` for every `0 ≤ α' < alphaStrip`.  This completes the g-side bound of the aliasing/trapezoid decay engine.  NO RH CLAIM.",
+  "THE k ≠ 0 CASE.  The D15h integration by parts `norm_fourierCoeffOn_gCircle : ‖ĝ(k)‖ = ‖ĝ′(k)‖/‖(k:ℂ)‖` transfers the D15i-2 derivative decay `‖ĝ′(k)‖ ≤ M′·e^{-|k|α'}` to g.  Since `‖(k:ℂ)‖ = |k| ≥ 1` for k ≠ 0 (`simp` gives `‖(k:ℂ)‖ = (k.natAbs:ℝ)`; then `Nat.one_le_iff_ne_zero` + `Int.natAbs_ne_zero`), `div_le_self` shows dividing only helps.  NO RH CLAIM.",
+  "THE k = 0 CASE.  `ĝ(0) = (1/2π)∫₀^{2π} g` (via `fourierCoeffOn_eq_integral` + `fourier(0) = 1` + `intervalIntegral.integral_congr` + `beta_reduce`), so `‖ĝ(0)‖ ≤ sup_t ‖g(t)‖` by `intervalIntegral.norm_integral_le_of_norm_le_const` (the constant integrand bound), closed by `field_simp` cancelling `1/(2π)` against `2π`.  NO RH CLAIM.",
+  "THE CAPSTONE.  The all-k lemma case-splits `by_cases hk : k = 0`; the k = 0 branch uses the integrand bound C and `le_max_right`, the k ≠ 0 branch uses the derivative bound M′ and `le_max_left` + `mul_le_mul_of_nonneg_right` against `Real.exp_pos`, both under the dominating constant `max M′ C`.  NO RH CLAIM.",
+  "TRAPS (new).  (i) `mul_le_iff_le_div` does not exist; use `mul_le_mul_of_nonneg_left` + `field_simp`.  (ii) `intervalIntegral.norm_integral_le_of_norm_le_const` concludes `‖∫ f‖ ≤ C·|b−a|` (NOT `|b−a|·C`) with the endpoints implicit — match the `C·|b−a|` form and simplify `|2π − 0| = 2π` via `abs_of_pos Real.two_pi_pos`.  (iii) In the combined lemma `rw [hk]` (hk : k = 0) correctly replaces k inside `k.natAbs` too (unlike the D15i-2 backward-rewrite trap), giving `(0:ℤ).natAbs = 0` and `Real.exp 0 = 1`.  (iv) `beta_reduce` is required after `integral_congr` before rewriting the beta-redex integrand.  NO RH CLAIM.",
+  "VERIFICATION.  Scratch /tmp/j3gdecay_full.lean green (EXIT=0, 0 warnings).  Targeted `lake build RhAttack.OnlineZetaJ3G` green (EXIT=0, 0 messages mentioning the module).  Full `lake build` green (EXIT=0, 17434 jobs), warning SET identical to the 0584 baseline (sort+diff, 2080 = 2080), 0 genuine errors.  Axiom probe against the INSTALLED module (all three lemmas): [propext, Classical.choice, Quot.sound].  Runtime gates: 14 PASS / 0 FAIL, CROSS-CHECK PASS (B-3/B-4/B-5), E7a replayed.  Hygiene: 0 sorry/admit, 0 axiom declarations, delimiters balanced (49/49), no escape leaks.  NO RH CLAIM.",
+  "WHAT THIS SETS UP.  The g-side Fourier decay now holds for all k : ℤ under the dominating constant max M′ C.  Next (D15i tail): instantiate the existential bounds (M′ via `exists_gprime_norm_le`, C via `exists_gCircle_bdd`), choose `0 < α < alphaStrip`, and assemble the `hdec : ∀ k, ‖ĝ(k)‖ ≤ M·e^{-|k|α}` hypothesis; prove `Summable` → pointwise `hser` via `has_pointwise_sum_fourier_series_of_summable`; feed `TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le` at N ≈ 2000–2600 (error ≤ 2M·e^{-Nα}/(1 − e^{-Nα})).  CAUTION (still valid): the D13 upper bound `norm_ffun_le_on_annulus` has range [Rin, R] only; the numeric M must come from the certified layer, not `ffunAnnulusM`.  Then D16 (Jensen wiring → `zeroCount C |R| ffun = 1`; Xi sign change for A > 0) → D17 (N3 annulus) → D18 (assembly) → honline.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "30555e56408c0b8e303ffa38198ccafdf1e0c003",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ3G.lean"
+  ]
+ }
+}

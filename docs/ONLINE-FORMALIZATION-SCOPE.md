@@ -2052,6 +2052,24 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     ([propext, Classical.choice, Quot.sound]); runtime gates 14 PASS / 0 FAIL,
     CROSS-CHECK PASS, E7a replayed.
 
+    **D15i-3 integrand Fourier decay for all k : ℤ 2026-12-27**
+    (discovery 0589, unit 284, commit 30555e5): `OnlineZetaJ3G` grows to 674
+    lines with three lemmas landing the g-side Fourier decay for ALL `k : ℤ`.
+    **`norm_fourierCoeffOn_gCircle_coe_le_int_of_ne_zero`** (k ≠ 0): the D15h IBP
+    `‖ĝ(k)‖ = ‖ĝ′(k)‖/‖(k:ℂ)‖` transfers the D15i-2 derivative decay, and
+    `‖(k:ℂ)‖ = |k| ≥ 1` makes `div_le_self` help.  **`norm_fourierCoeffOn_gCircle_coe_zero_le`**
+    (k = 0): `ĝ(0) = (1/2π)∫ g` bounded by `sup_t ‖g(t)‖` via
+    `intervalIntegral.norm_integral_le_of_norm_le_const`.  Capstone
+    **`norm_fourierCoeffOn_gCircle_coe_le_int : ‖ĝ(k)‖ ≤ max(M′,C)·e^{-|k|α'}`** for every
+    `0 ≤ α' < alphaStrip`, combining the two cases under `max M′ C`.  Traps:
+    `mul_le_iff_le_div` does not exist (use `mul_le_mul_of_nonneg_left` + `field_simp`);
+    `norm_integral_le_of_norm_le_const` concludes `C·|b−a|` with implicit endpoints;
+    `rw [hk]` correctly replaces k inside `k.natAbs` (unlike D15i-2); `beta_reduce`
+    after `integral_congr`.  Gates: scratch green; targeted build green (0 module
+    messages); full build green (17434 jobs), warning SET identical to baseline
+    (2080), 0 genuine errors; axiom probe clean ([propext, Classical.choice,
+    Quot.sound]); runtime gates 14 PASS / 0 FAIL, CROSS-CHECK PASS, E7a replayed.
+
     What remains: the D13 two-sided annulus estimate is COMPLETE (upper 0572,
     lower 0573), the J3 quadrature core is ported (0574), **D14 is COMPLETE**
     (0575 algebraic core: conjugate symmetry, circle/h defs, 2π-periodicity,
@@ -2067,11 +2085,12 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     **D15h** lands the integration by parts `ĝ(k) = ĝ′(k)/(k·I)` (0586), and
     **D15i-1** begins the aliasing instantiation with the derivative Fourier decay
     `‖ĝ′(k)‖ ≤ M′·e^{-kα'}` (0587), and **D15i-2** extends it to all `k : ℤ` via the conjugate symmetry
-    `ĝ′(-n) = conj(ĝ′(n))` (0588).  Every
+    `ĝ′(-n) = conj(ĝ′(n))` (0588); **D15i-3** lands the g-side Fourier decay for all
+    `k : ℤ` under the dominating constant `max(M′,C)` (0589).  Every
     analytic hypothesis of the J3 pipeline is now discharged and the Fourier
-    decay transfers from `g′` to `g`.  Next: finish the aliasing/trapezoid instantiation — the derivative decay now
-    holds for all `k : ℤ`; absorb the `1/|k|` from the D15h IBP into `e^{-|k|α}`
-    (choose α < α' < alphaStrip), handle k = 0 via `exists_gCircle_bdd`, prove
+    decay transfers from `g′` to `g` for all `k : ℤ`.  Next: finish the aliasing/trapezoid
+    instantiation — instantiate the existential bounds (M′ via `exists_gprime_norm_le`, C via
+    `exists_gCircle_bdd`), choose `0 < α < alphaStrip`, assemble the `hdec` hypothesis, prove
     `Summable` → pointwise `hser` via `has_pointwise_sum_fourier_series_of_summable`,
     and feed `TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le` at N ≈ 2000–2600
     → D16 (Jensen wiring → `zeroCount C |R| ffun = 1`; Xi sign change for A > 0) →
