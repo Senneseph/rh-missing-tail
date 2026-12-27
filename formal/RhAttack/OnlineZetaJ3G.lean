@@ -51,6 +51,7 @@ import RhAttack.OnlineZetaAnnulusBound
 import RhAttack.J3Shift
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.Fourier.AddCircle
 
 open Complex OnlineZetaPoleRemoved OnlineZetaDiskGeom OnlineZetaJ3H
 
@@ -470,5 +471,51 @@ D15c Fourier decay from `g′` to `g`. -/
 lemma gCircle_deriv_coe (t : ℝ) : ((deriv gCircle t : ℝ) : ℂ) = gprime (t : ℂ) := by
   rw [deriv_gCircle]
   refine Complex.ext ?_ ?_ <;> simp [gprime_im_zero_of_real t]
+
+/-- **D15h: the ℂ-valued integrand.**  `t ↦ (gCircle t : ℂ)` has derivative `gprime (t : ℂ)`
+at every real point, via `gCircle_hasDerivAt` and `HasDerivAt.ofReal_comp`. -/
+lemma hasDerivAt_gCircle_coe (x : ℝ) :
+    HasDerivAt (fun t : ℝ => (gCircle t : ℂ)) (gprime (x : ℂ)) x := by
+  have h := (gCircle_hasDerivAt x).ofReal_comp
+  have hrw : (↑((gprime (x : ℂ)).re) : ℂ) = gprime (x : ℂ) := by
+    refine Complex.ext ?_ ?_ <;> simp [gprime_im_zero_of_real x]
+  rw [hrw] at h
+  exact h
+
+/-- `gprime` is continuous on the circle interval, since it is analytic on the strip
+(which contains ℝ). -/
+lemma gprime_continuousOn_Icc :
+    ContinuousOn (fun t : ℝ => gprime (t : ℂ)) (Set.uIcc 0 (2 * Real.pi)) := by
+  refine ContinuousOn.comp gprime_analyticOnNhd.continuousOn
+    Complex.continuous_ofReal.continuousOn ?map
+  intro t _
+  simp only [J3Shift.strip, Set.mem_ofPred_eq, Complex.ofReal_im, abs_zero]
+  exact alphaStrip_pos
+
+/-- **D15h — integration by parts.**  For `k ≠ 0`, `ĝ(k) = ĝ′(k)/(k·I)`: the Fourier
+coefficient of the integrand equals that of its derivative divided by `k·I`.  The boundary
+term `gCircle(2π) − gCircle(0)` vanishes by 2π-periodicity. -/
+lemma fourierCoeffOn_gCircle (k : ℤ) (hk : k ≠ 0) :
+    fourierCoeffOn Real.two_pi_pos (fun t => (gCircle t : ℂ)) k
+      = fourierCoeffOn Real.two_pi_pos (fun t => gprime (t : ℂ)) k / ((k : ℂ) * I) := by
+  have hper : gCircle (2 * Real.pi) = gCircle 0 := by
+    have h := gCircle_periodic 0
+    rwa [zero_add] at h
+  have hIBP := fourierCoeffOn_of_hasDerivAt Real.two_pi_pos hk
+    (fun x _ => hasDerivAt_gCircle_coe x)
+    (gprime_continuousOn_Icc.intervalIntegrable)
+  rw [hIBP]
+  have hz : (↑(gCircle (2 * Real.pi)) : ℂ) - ↑(gCircle 0) = 0 := by simp [hper]
+  rw [hz]
+  field_simp [Int.cast_ne_zero.mpr hk, Real.pi_ne_zero, Complex.I_ne_zero]
+  push_cast
+  ring
+
+/-- **D15h — norm consequence.**  `‖ĝ(k)‖ = ‖ĝ′(k)‖ / ‖(k : ℂ)‖` (since `‖I‖ = 1`),
+the bridge that transfers the D15c exponential Fourier decay from `g′` to `g`. -/
+lemma norm_fourierCoeffOn_gCircle (k : ℤ) (hk : k ≠ 0) :
+    ‖fourierCoeffOn Real.two_pi_pos (fun t => (gCircle t : ℂ)) k‖
+      = ‖fourierCoeffOn Real.two_pi_pos (fun t => gprime (t : ℂ)) k‖ / ‖(k : ℂ)‖ := by
+  rw [fourierCoeffOn_gCircle k hk, norm_div, norm_mul, Complex.norm_I, mul_one]
 
 end OnlineZetaJ3G
