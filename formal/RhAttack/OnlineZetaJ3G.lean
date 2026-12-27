@@ -32,7 +32,9 @@ This module establishes the `g′` machinery:
   * `norm_integral_gprime_exp_mul_le` (D15c) — the instantiated contour shift, giving
     exponential Fourier decay `e^{-kα'}` for the mode-`k` integral of `g′`;
   * `gCircle` (D15d) — the quadrature integrand ITSELF, as a branch-free real
-    logarithm, plus `hfun_eq_exp_two_gCircle` (`h(t) = exp(2·g t)`).
+    logarithm, plus `hfun_eq_exp_two_gCircle` (`h(t) = exp(2·g t)`);
+  * `hfun_starRingEnd` (D15e) — the reflection identity `h(conj t) = conj (h t)`,
+    the structural reason `h` is real on the real axis.
 
 No `sorry`, no new axioms.
 -/
@@ -343,5 +345,41 @@ lemma exists_gCircle_bdd :
   · simp only [gCircle]; exact Real.log_le_log hm (hm' t)
   · simp only [gCircle]
     exact Real.log_le_log (norm_ffun_circleZ_pos t) (norm_ffun_circleZ_le t)
+
+/-- Conjugation sends the reflected circle to the original: `conj (w t) = z (conj t)`. -/
+lemma starRingEnd_circleW (t : ℂ) : starRingEnd ℂ (circleW t) = circleZ (starRingEnd ℂ t) := by
+  have h := congrArg (starRingEnd ℂ) (circleW_eq_starRingEnd_circleZ t)
+  rw [starRingEnd_self_apply] at h
+  exact h
+
+/-- Conjugation sends the original circle to the reflected one: `conj (z t) = w (conj t)`. -/
+lemma starRingEnd_circleZ (t : ℂ) : starRingEnd ℂ (circleZ t) = circleW (starRingEnd ℂ t) := by
+  have h := circleW_eq_starRingEnd_circleZ (starRingEnd ℂ t)
+  rw [starRingEnd_self_apply] at h
+  exact h.symm
+
+/-- **THE REFLECTION IDENTITY (D15e).**  `hfun` commutes with conjugation.
+
+Conjugation swaps the two circles (`conj (w t) = z (conj t)` and dually) and
+`ffun` itself already commutes with conjugation (`ffun_conj`), so the product
+`f(z t)·f(w t)` is carried to itself.  This is the STRUCTURAL reason `h` is
+real on the real axis — independent of the analytic route through
+`hfun_eq_norm_sq` (`h = ‖ffun‖²`) — and it is what the D15 integration by parts
+needs, since `g′ = (1/2)h′/h` must be real on ℝ to serve as the real derivative
+of the real integrand `gCircle`. -/
+lemma hfun_starRingEnd (t : ℂ) : hfun (starRingEnd ℂ t) = starRingEnd ℂ (hfun t) := by
+  simp only [hfun]
+  rw [map_mul, ← ffun_conj, ← ffun_conj, starRingEnd_circleZ, starRingEnd_circleW,
+    mul_comm]
+
+/-- Consequence: `hfun` is REAL on the real axis. -/
+lemma hfun_im_zero_of_real (t : ℝ) : (hfun (t : ℂ)).im = 0 := by
+  have h2 := hfun_starRingEnd (t : ℂ)
+  rw [starRingEnd_ofReal, starRingEnd_eq_conj] at h2
+  exact Complex.conj_eq_iff_im.mp h2.symm
+
+/-- Cross-check: the analytic route to reality agrees with the reflection route. -/
+lemma hfun_im_zero_of_real_analytic (t : ℝ) : (hfun (t : ℂ)).im = 0 := by
+  rw [hfun_eq_norm_sq, ← Complex.ofReal_pow, Complex.ofReal_im]
 
 end OnlineZetaJ3G
