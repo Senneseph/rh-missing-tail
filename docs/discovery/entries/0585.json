@@ -1,0 +1,25 @@
+{
+ "id": "0585",
+ "ts": "2026-12-27T11:54:17Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 280,
+ "no_rh_claim": true,
+ "title": "D15g real derivative of the integrand — gCircle differentiates to gprime, via HasDerivAt.log on g = (1/2)·log(h.re)",
+ "facts": [
+  "THE REAL DERIVATIVE OF THE INTEGRAND.  RhAttack/OnlineZetaJ3G.lean grows 438 -> 475 lines (namespace OnlineZetaJ3G, commit 57cc3b9, unit 280) with `gCircle_hasDerivAt : HasDerivAt gCircle ((gprime (t:ℂ)).re) t`.  This is the derivative of the J3 quadrature integrand ITSELF, the last analytic hypothesis the integration by parts `ĝ(k) = ĝ′(k)/(ik)` needs before the Fourier decay can be transferred from `g′` (bounded in D15c) back to `g`.  NO RH CLAIM.",
+  "THE CHAIN RULE.  D15f supplied `gCircle_eq_half_log : g(t) = (1/2)·Real.log((h t).re)`.  Differentiate: `x ↦ (h x).re` has real derivative `(deriv hfun t).re` by `HasDerivAt.real_of_complex` (D15f); `HasDerivAt.log` (Mathlib, Analysis/SpecialFunctions/Log/Deriv.lean) then gives derivative `(deriv hfun t).re / (h t).re` for the logarithm (valid since `(h t).re > 0` by `hfun_re_pos`); `.const_mul (1/2)` supplies the factor.  The result is rewritten to `(gprime t).re` and the function to `gCircle` by function extensionality.  NO RH CLAIM.",
+  "THE REAL/COMPLEX IDENTIFICATION.  `gCircle_deriv_coe : ((deriv gCircle t : ℝ) : ℂ) = gprime (t:ℂ)`.  Since `gprime` is real on ℝ (D15f, `gprime_im_zero_of_real`), the real derivative of `g`, coerced to ℂ, IS `gprime` — so the mode-`k` integral `∫ g′(x)e^{-ikx}dx` that D15c bounded is exactly the Fourier integral of the real derivative of `g`.  This is the seam the integration by parts threads.  `deriv_gCircle` records the un-coerced form.  NO RH CLAIM.",
+  "ONE SUBTLE COERCION TRAP.  `(deriv gCircle t : ℂ)` fails to elaborate: the `: ℂ` ascription makes Lean expect `gCircle : ℝ → ℂ`, but `gCircle : ℝ → ℝ`.  Fixed by ascribing the inner derivative as ℝ first: `((deriv gCircle t : ℝ) : ℂ)`.  A separate `.re` computation needed `Complex.normSq_apply` plus `field_simp` because `gprime`'s definition divides by `hfun`, whose `normSq` must be collapsed to `(h.re)²` using reality.  NO RH CLAIM.",
+  "VERIFICATION.  Scratch /tmp/j3gcirclederv.lean green after TWO fixes (EXIT=0): the `: ℂ` ascription trap above, and the `normSq`/`field_simp` step.  `HasDerivAt.log` confirmed available transitively (probe) but imported explicitly for clarity.  Targeted `lake build RhAttack.OnlineZetaJ3G` green (EXIT=0, 9407 jobs, 0 messages mentioning the module).  Full `lake build` green (EXIT=0, 17454 jobs), warning SET byte-identical to the 0578 baseline (sort+diff, 2080 = 2080), 0 genuine errors under the corrected filter.  Axiom probe against the INSTALLED module: all three lemmas depend only on [propext, Classical.choice, Quot.sound].  Runtime gates: 14 PASS / 0 FAIL, CROSS-CHECK PASS (B-3/B-4/B-5), E7a replayed.  Hygiene: 0 sorry/admit, 0 axiom declarations, delimiters 36/36, no escape leaks.  NO RH CLAIM.",
+  "WHAT THIS SETS UP.  With the real derivative of `g` in hand and equal to `g′`, the next increment is the integration by parts itself: `ĝ(k) = ĝ′(k)/(ik)` for `k ≠ 0` (boundary terms vanish by `gCircle_periodic`), then the pointwise Fourier convergence `hser` and the trapezoid/aliasing instantiation `TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le` at N ≈ 2000–2600.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "57cc3b93d8c3cda0d0e8fbd1079c5044620d621b",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ3G.lean"
+  ]
+ }
+}

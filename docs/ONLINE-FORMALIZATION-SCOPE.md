@@ -1981,6 +1981,24 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     all four lemmas; runtime gates 14 PASS / 0 FAIL, CROSS-CHECK PASS, E7a
     replayed.
 
+    **D15g real derivative of the integrand 2026-12-27**
+    (discovery 0585, unit 280, commit 57cc3b9): `OnlineZetaJ3G` grows 438 → 475
+    lines with **`gCircle_hasDerivAt : HasDerivAt gCircle ((gprime (t:ℂ)).re) t`**
+    — the REAL derivative of the J3 quadrature integrand itself, the last
+    analytic hypothesis the integration by parts needs.  D15f's
+    `gCircle_eq_half_log` writes `g(t) = (1/2)·Real.log((h t).re)`; differentiate
+    via `HasDerivAt.real_of_complex` (for `x ↦ (h x).re`) then `HasDerivAt.log`
+    (valid since `(h t).re > 0`), then `.const_mul (1/2)`.  `gCircle_deriv_coe`
+    records `((deriv gCircle t : ℝ) : ℂ) = gprime (t:ℂ)` — since `gprime` is real
+    on ℝ, the real derivative of `g`, coerced, IS `gprime`, so the mode-`k`
+    integral D15c bounded is exactly the Fourier integral of `g′`.  Trap: `(deriv
+    gCircle t : ℂ)` mis-elaborates (expects `gCircle : ℝ → ℂ`); ascribe the inner
+    derivative as ℝ first.  Gates: scratch green after two fixes; targeted build
+    green (0 module messages); full build green (17454 jobs), warning SET
+    byte-identical to baseline (2080), 0 genuine errors; axiom probe clean for
+    all three lemmas; runtime gates 14 PASS / 0 FAIL, CROSS-CHECK PASS, E7a
+    replayed.
+
     What remains: the D13 two-sided annulus estimate is COMPLETE (upper 0572,
     lower 0573), the J3 quadrature core is ported (0574), **D14 is COMPLETE**
     (0575 algebraic core: conjugate symmetry, circle/h defs, 2π-periodicity,
@@ -1991,7 +2009,8 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     the contour shift (0581), **D15d** supplies the integrand itself as a
     branch-free real function (0582), and **D15e** supplies the reflection
     identity making `h` manifestly real on ℝ (0583), and **D15f** lands the
-    real→ℂ derivative bridge making `h′` and `g′` real on ℝ (0584).  Every
+    real→ℂ derivative bridge making `h′` and `g′` real on ℝ (0584), and **D15g**
+    supplies the real derivative of the integrand, `g′` itself (0585).  Every
     analytic hypothesis of the J3 pipeline is now discharged.  Next: the
     integration by parts `ĝ(k) = ĝ′(k)/(ik)` and the aliasing/trapezoid
     instantiation at N ≈ 2000–2600 (pointwise Fourier convergence `hser` via
