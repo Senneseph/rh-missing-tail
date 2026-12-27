@@ -28,7 +28,9 @@ This module establishes the `g′` machinery:
     bound `D` on `h′`;
   * `exists_deriv_hfun_norm_le`, `exists_gprime_norm_le` (D15b) — the derivative bound
     itself, by compactness plus `2π`-periodicity rather than a Cauchy estimate,
-    discharging the parametric `D`.
+    discharging the parametric `D`;
+  * `norm_integral_gprime_exp_mul_le` (D15c) — the instantiated contour shift, giving
+    exponential Fourier decay `e^{-kα'}` for the mode-`k` integral of `g′`.
 
 No `sorry`, no new axioms.
 -/
@@ -208,5 +210,51 @@ lemma exists_gprime_norm_le :
   obtain ⟨mm, hm, hlo⟩ := norm_hfun_ge_on_strip
   obtain ⟨D, hD⟩ := exists_deriv_hfun_norm_le
   refine ⟨D / (2 * mm), gprime_norm_le hm hlo hD⟩
+
+/-- Contour-shift depth used by the D15 decay instantiation: half the analyticity
+half-width, so `0 ≤ alphaShift < alphaStrip` holds with room to spare. -/
+noncomputable def alphaShift : ℝ := alphaStrip / 2
+
+lemma alphaStrip_pos : (0 : ℝ) < alphaStrip := by norm_num [OnlineZetaJ3H.alphaStrip]
+
+lemma alphaShift_nonneg : 0 ≤ alphaShift := by rw [alphaShift]; linarith [alphaStrip_pos]
+
+lemma alphaShift_lt : alphaShift < alphaStrip := by rw [alphaShift]; linarith [alphaStrip_pos]
+
+/-- **D15c: exponential Fourier decay for `g′`, instantiated.**  This is the contour
+shift (`J3Shift.norm_integral_exp_mul_le`) applied to the logarithmic derivative of the
+J3 integrand: `g′` is analytic on the strip `|Im t| < alphaStrip` (D15a), `2π`-periodic
+(D15a), and bounded there (D15b), so its mode-`k` integral decays like `e^{-kα'}`.
+This is the analytic input to the trapezoid-rule aliasing bound.  NO RH CLAIM. -/
+lemma norm_integral_gprime_exp_mul_le {M' α' : ℝ}
+    (hM' : ∀ t : ℂ, |t.im| < alphaStrip → ‖gprime t‖ ≤ M')
+    (hα' : 0 ≤ α') (hα'l : α' < alphaStrip) (k : ℕ) :
+    ‖∫ x in (0 : ℝ)..(2 * Real.pi),
+        gprime (x : ℂ) * exp (-(k : ℂ) * (x : ℂ) * I)‖
+      ≤ (2 * Real.pi) * M' * Real.exp (-(k : ℝ) * α') := by
+  refine J3Shift.norm_integral_exp_mul_le hα' hα'l gprime_analyticOnNhd ?hper ?hbd k
+  · intro t
+    exact_mod_cast gprime_periodic t
+  · intro z hz
+    exact hM' z hz
+
+/-- **D15c: the decay bound with the D15b constant.**  Existential in the bound `M`,
+matching the shape `TrapzAliasing` consumes. -/
+lemma exists_norm_integral_gprime_exp_mul_le {α' : ℝ}
+    (hα' : 0 ≤ α') (hα'l : α' < alphaStrip) :
+    ∃ M, ∀ k : ℕ,
+      ‖∫ x in (0 : ℝ)..(2 * Real.pi),
+          gprime (x : ℂ) * exp (-(k : ℂ) * (x : ℂ) * I)‖
+        ≤ (2 * Real.pi) * M * Real.exp (-(k : ℝ) * α') := by
+  obtain ⟨M', hM'⟩ := exists_gprime_norm_le
+  exact ⟨M', fun k => norm_integral_gprime_exp_mul_le hM' hα' hα'l k⟩
+
+/-- Concrete instance at `alphaShift = alphaStrip / 2 = 1/500`. -/
+lemma exists_norm_integral_gprime_exp_mul_le_shift :
+    ∃ M, ∀ k : ℕ,
+      ‖∫ x in (0 : ℝ)..(2 * Real.pi),
+          gprime (x : ℂ) * exp (-(k : ℂ) * (x : ℂ) * I)‖
+        ≤ (2 * Real.pi) * M * Real.exp (-(k : ℝ) * alphaShift) :=
+  exists_norm_integral_gprime_exp_mul_le alphaShift_nonneg alphaShift_lt
 
 end OnlineZetaJ3G
