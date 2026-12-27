@@ -233,6 +233,8 @@ noncomputable def alphaShift : ℝ := alphaStrip / 2
 
 lemma alphaStrip_pos : (0 : ℝ) < alphaStrip := by norm_num [OnlineZetaJ3H.alphaStrip]
 
+lemma alphaShift_pos : 0 < alphaShift := by rw [alphaShift]; linarith [alphaStrip_pos]
+
 lemma alphaShift_nonneg : 0 ≤ alphaShift := by rw [alphaShift]; linarith [alphaStrip_pos]
 
 lemma alphaShift_lt : alphaShift < alphaStrip := by rw [alphaShift]; linarith [alphaStrip_pos]
@@ -670,5 +672,33 @@ lemma norm_fourierCoeffOn_gCircle_coe_le_int {M' C α' : ℝ}
         ≤ M' * Real.exp (-(k.natAbs : ℝ) * α') := hn
       _ ≤ max M' C * Real.exp (-(k.natAbs : ℝ) * α') :=
           mul_le_mul_of_nonneg_right (le_max_left M' C) (Real.exp_pos _).le
+
+/-- **D15i-4 — the `hdec` hypothesis for the trapezoid/aliasing consumer.**  Combines the
+derivative bound `M′` (D15b) and the integrand bound from `gCircle`'s boundedness
+(`exists_gCircle_bdd`) into a single exponential-decay bound `‖ĝ(k)‖ ≤ M·e^{-|k|α}` with
+`0 < α < alphaStrip`, via the D15i-3 capstone at `α = alphaShift`. -/
+lemma exists_fourierCoeffOn_gCircle_coe_le :
+    ∃ (M α : ℝ), 0 < α ∧ α < alphaStrip ∧
+      ∀ k : ℤ, ‖fourierCoeffOn Real.two_pi_pos (fun t => (gCircle t : ℂ)) k‖
+        ≤ M * Real.exp (-(k.natAbs : ℝ) * α) := by
+  obtain ⟨M', hM'⟩ := exists_gprime_norm_le
+  obtain ⟨lo, hi, hbdd⟩ := exists_gCircle_bdd
+  refine ⟨max M' (max |lo| |hi|), alphaShift, alphaShift_pos, alphaShift_lt, ?_⟩
+  intro k
+  have hC : ∀ t : ℝ, ‖(gCircle t : ℂ)‖ ≤ max |lo| |hi| := by
+    intro t
+    have hlo := (hbdd t).1
+    have hhi := (hbdd t).2
+    have hre : ‖(gCircle t : ℂ)‖ = |gCircle t| := by simp
+    rw [hre]
+    have h1 : gCircle t ≤ max |lo| |hi| :=
+      le_trans hhi (le_trans (le_abs_self hi) (le_max_right _ _))
+    have h2 : -(max |lo| |hi|) ≤ gCircle t := by
+      have h3 : -gCircle t ≤ -lo := by linarith
+      have h4 : -lo ≤ |lo| := neg_le_abs lo
+      have h5 : |lo| ≤ max |lo| |hi| := le_max_left _ _
+      linarith
+    exact abs_le.mpr ⟨h2, h1⟩
+  exact norm_fourierCoeffOn_gCircle_coe_le_int hM' hC alphaShift_nonneg alphaShift_lt k
 
 end OnlineZetaJ3G
