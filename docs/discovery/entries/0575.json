@@ -1,0 +1,25 @@
+{
+ "id": "0575",
+ "ts": "2026-12-27T03:46:12Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 270,
+ "no_rh_claim": true,
+ "title": "D14 h machinery algebraic core: OnlineZetaJ3H - conjugate symmetry + circle/h defs + 2π-periodicity + real-axis identity h = ‖ffun‖²",
+ "facts": [
+  "D14 (h/branch/strip machinery) BEGINS with its algebraic core: new module RhAttack/OnlineZetaJ3H.lean (orphan leaf, the J1 pattern - built by targeted build, not yet imported by anything), 106 lines.  It lays the foundation for the J3 analytic continuation h(t) = ffun(z(t))·ffun(w(t)) used by the D15 quadrature, where z(t) = C + R·exp(I·t) is the circle and w its reflection.  NO RH CLAIM: pure complex-analytic algebra.  Imports only OnlineZetaPoleRemoved (ffun) + OnlineZetaDiskGeom (C, R).",
+  "OnlineZetaJ3H.ffun_conj : ffun (starRingEnd ℂ s) = starRingEnd ℂ (ffun s) - conjugate symmetry of the pole-removed zeta.  Proven off s = 1 via ffun_eq_off_one (ffun s = (s-1)·riemannZeta s) + _root_.riemannZeta_conj; at s = 1 via ffun 1 = 1.  Needs NO Gammaℝ_conj / Ap3Fold import (the Gfun/Gamma-division cancels in ffun_eq_off_one), keeping the module light.",
+  "Defs: circleZ(t) = C + (R:ℂ)·exp(I·t), circleW(t) = starRingEnd ℂ C + (R:ℂ)·exp(-I·t), hfun(t) = ffun(circleZ t)·ffun(circleW t).  Periodicity: circleZ_periodic, circleW_periodic, hfun_periodic (hfun(t + 2π) = hfun t), each via Complex.exp_eq_one_iff (exp(2π·I·n) = 1, n = ±1).",
+  "Conjugation bridge: starRingEnd_eq_conj (starRingEnd ℂ x = conj x, via starRingEnd_apply + Complex.star_def), starRingEnd_ofReal, starRingEnd_I (starRingEnd ℂ I = -I), starRingEnd_exp (via Complex.exp_conj).  Real-axis geometry: circleW_eq_conj_circleZ (circleW t = starRingEnd ℂ (circleZ t) for real t).  Crown: hfun_eq_norm_sq : hfun (t:ℂ) = (‖ffun (circleZ (t:ℂ))‖^2 : ℂ) for real t - h restricts to ‖ffun‖² on ℝ, tying it to the quadrature integrand g = log‖ffun‖ (g = ½·log h on ℝ).",
+  "Traps fixed: (a) `conj` is a NOTATION in scope ComplexConjugate (needs `open scoped ComplexConjugate`); the qualified name Complex.conj does NOT exist (unknown constant) - use the notation or starRingEnd; (b) starRingEnd_apply : starRingEnd R x = star x is rfl and Complex.star_def : (Star.star : ℂ → ℂ) = conj; (c) the file MUST end with a trailing newline or linter.style.whitespace emits a spurious 'commands should start at the beginning of the line' warning at the last line.",
+  "Gates: targeted lake build RhAttack.OnlineZetaJ3H green (8767 jobs, 0 errors, 0 warnings in the new module); full lake build green (17454 jobs, EXIT=0 - orphan leaf so the exe target does not rebuild it, verified by the targeted build); installed-module axiom probe clean [propext, Classical.choice, Quot.sound] for ffun_conj + the five downstream lemmas; four rhattack runtime gates PASS (14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK + E7a replay, EXIT=0).  Commit 5af930f.  Remaining D14: analyticity (entireness) of hfun + zero-freeness on the strip |Im t| < α (via D12 + the conjugate annulus).  Then D15 (quadrature + aliasing instantiation, N ~ 2000-2600 at α ~ 0.0042, M = ffunAnnulusM) → D16 (Jensen wiring / Xi sign change for A > 0) → D17 (N3 annulus) → D18 (assembly) → honline."
+ ],
+ "pins": {
+  "repo_head": "5af930fb724307181a625380f75313e8a1917e71",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ3H.lean"
+  ]
+ }
+}
