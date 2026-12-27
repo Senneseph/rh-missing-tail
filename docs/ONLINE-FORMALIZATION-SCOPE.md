@@ -1931,6 +1931,32 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     baseline, 0 `sorryAx`; axiom probe clean for all seven lemmas; runtime gates
     14 PASS / 0 FAIL, signature identical to baseline.
 
+    **D15e reflection identity 2026-12-27**
+    (discovery 0583, unit 278, commit 1e2bd81): `OnlineZetaJ3G` grows 347 → 385
+    lines with **`hfun_starRingEnd : hfun(conj t) = conj(hfun t)`**.  Conjugation
+    SWAPS the two circles (`conj(w t) = z(conj t)`, and dually by
+    `starRingEnd_self_apply` involutivity) and `ffun` already commutes with
+    conjugation, so the product `f(z t)·f(w t)` is carried to itself.  This is
+    the STRUCTURAL reason `h` is real on the real axis — independent of the
+    analytic route through `hfun_eq_norm_sq` — and it is precisely the
+    integration-by-parts hypothesis: `g′ = (1/2)h′/h` must be real on ℝ to serve
+    as the real derivative of the real integrand `gCircle`.  Both routes to
+    reality are now in the build as separate same-statement lemmas
+    (`hfun_im_zero_of_real` / `hfun_im_zero_of_real_analytic`), so the redundancy
+    is visible rather than asserted.  **Scope honestly bounded: this lands the
+    identity, not the integration by parts.**  The remaining step — transporting
+    `deriv hfun` to the REAL derivative of `t ↦ hfun(t)` — needs the real→ℂ
+    derivative bridge, and a probe hit a scalar-tower mismatch
+    (`NormedSpace ℂ ℝ` fails; `hasFDerivAt.comp` wants a `HasFDerivAt`, not a
+    CLM).  That is an ordinary unresolved proof step, NOT a structural
+    obstruction like the D15d branch question was.  Reuse note: both swap lemmas
+    are derived from the EXISTING `circleW_eq_starRingEnd_circleZ` in two lines
+    each instead of re-proving a `map_add/map_mul/exp` chain (the first attempt
+    left an unreduced `(starRingEnd ℂ) ↑R`).  Gates: scratch green after one
+    fix; targeted build green (0 module messages); full build green, warning SET
+    byte-identical to baseline, 0 `sorryAx`, 0 genuine errors; axiom probe clean
+    for all four lemmas; runtime gates 14 PASS / 0 FAIL, signature identical.
+
     What remains: the D13 two-sided annulus estimate is COMPLETE (upper 0572,
     lower 0573), the J3 quadrature core is ported (0574), **D14 is COMPLETE**
     (0575 algebraic core: conjugate symmetry, circle/h defs, 2π-periodicity,
@@ -1938,13 +1964,15 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     structural strip zero-freeness; 0578 numeric α-annulus containment — `h`
     zero-free on |Im t| < 1/250), **D15a** lands the g′-route machinery (0579),
     **D15b** supplies the strip derivative bound (0580), **D15c** instantiates
-    the contour shift (0581), and **D15d** supplies the integrand itself as a
-    branch-free real function (0582).  Every analytic hypothesis of the J3
-    pipeline is now discharged.  Next: the aliasing/trapezoid instantiation at
-    N ≈ 2000–2600 (integration by parts, now that `g` exists, plus the pointwise
-    Fourier convergence `hser` via `has_pointwise_sum_fourier_series_of_summable`)
-    → D16 (Jensen wiring → `zeroCount C |R| ffun = 1`; Xi sign change for A > 0)
-    → D17 (N3 annulus) → D18 (assembly) → honline.
+    the contour shift (0581), **D15d** supplies the integrand itself as a
+    branch-free real function (0582), and **D15e** supplies the reflection
+    identity making `h` manifestly real on ℝ (0583).  Every analytic hypothesis
+    of the J3 pipeline is now discharged.  Next: the real→ℂ derivative bridge,
+    then the aliasing/trapezoid instantiation at N ≈ 2000–2600 (integration by
+    parts plus the pointwise Fourier convergence `hser` via
+    `has_pointwise_sum_fourier_series_of_summable`) → D16 (Jensen wiring →
+    `zeroCount C |R| ffun = 1`; Xi sign change for A > 0) → D17 (N3 annulus) →
+    D18 (assembly) → honline.
 
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:

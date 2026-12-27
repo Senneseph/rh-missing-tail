@@ -1,0 +1,25 @@
+{
+ "id": "0583",
+ "ts": "2026-12-27T10:04:55Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 278,
+ "no_rh_claim": true,
+ "title": "D15e reflection identity hfun(conj t) = conj(hfun t) — the structural reason h is real on the real axis, cross-checked against the analytic route",
+ "facts": [
+  "THE REFLECTION IDENTITY.  RhAttack/OnlineZetaJ3G.lean grows 347 -> 385 lines (namespace OnlineZetaJ3G, commit 1e2bd81, unit 278) with `hfun_starRingEnd : hfun (starRingEnd ℂ t) = starRingEnd ℂ (hfun t)`.  Proof: conjugation SWAPS the two circles (`starRingEnd_circleW : conj(w t) = z(conj t)`, `starRingEnd_circleZ : conj(z t) = w(conj t)`, the second from the first by `starRingEnd_self_apply` involutivity), and `ffun` already commutes with conjugation (`ffun_conj`), so the product `f(z t)·f(w t)` is carried to itself.  NO RH CLAIM.",
+  "WHY IT MATTERS — the integration-by-parts hypothesis.  The D15 integration by parts `ĝ(k) = ĝ′(k)/(ik)` needs `g′ = (1/2)h′/h` to be REAL on ℝ so that it can serve as the real derivative of the real integrand `gCircle`.  The reflection identity is exactly the hypothesis that forces this: setting `t` real (`starRingEnd ℂ (t:ℂ) = (t:ℂ)`) makes `hfun t` fixed by conjugation, hence real, by `Complex.conj_eq_iff_im`.  `hfun_im_zero_of_real` records the consequence.  NO RH CLAIM.",
+  "TWO INDEPENDENT ROUTES TO REALITY, NOW BOTH IN THE BUILD.  (a) ANALYTIC: `hfun_eq_norm_sq` gives `h(t) = ‖ffun(z(t))‖²`, a real number, hence `hfun_im_zero_of_real_analytic`.  (b) STRUCTURAL: the reflection identity gives `hfun_im_zero_of_real`.  Both are proved and the two conclusions are stated as separate lemmas with the same statement, so the redundancy is visible in the build rather than asserted in prose.  NO RH CLAIM.",
+  "SCOPE HONESTLY BOUNDARIED.  This increment lands the reflection IDENTITY, not the integration by parts itself.  The remaining step — transporting `deriv hfun` from the complex derivative to the REAL derivative of `t ↦ hfun(t)` — needs the real→ℂ derivative bridge, and a probe (`Complex.ofRealCLM.comp`) hit a scalar-tower mismatch: `hasFDerivAt.comp` wanted a `HasFDerivAt` argument, not a continuous linear map, and `NormedSpace ℂ ℝ` failed to synthesize.  That is an ordinary unresolved proof step, recorded here rather than glossed over; it is NOT a structural obstruction like the D15d branch question was.  NO RH CLAIM.",
+  "REUSE NOTE.  Rather than re-prove the circle-swap identity from the definitions, both new swap lemmas are derived from the EXISTING `OnlineZetaJ3H.circleW_eq_starRingEnd_circleZ` plus involutivity — 2 lines each instead of a `map_add/map_mul/exp` rewrite chain.  The first attempt at that chain left an unreduced `(starRingEnd ℂ) ↑R` because the rewrites fired in an order that never revisited the `R` factor; deriving from the existing lemma avoided the whole class of problem.  NO RH CLAIM.",
+  "VERIFICATION.  Scratch /tmp/j3refl.lean green after ONE fix (EXIT=0, zero warnings).  Targeted `lake build RhAttack.OnlineZetaJ3G` green (EXIT=0, 0 messages mentioning the module) after fixing a namespace error — `starRingEnd_self_apply` is a ROOT-namespace Mathlib lemma, not `OnlineZetaJ3H.starRingEnd_self_apply`, and the module already `open`s `OnlineZetaJ3H` so it needed no prefix at all.  Full `lake build` green (EXIT=0), 0 `sorryAx`, 0 module mentions, warning SET byte-identical to baseline (sort+diff, count 2080), 0 genuine errors under the CORRECTED filter `grep 'error:' | grep -v 'warning:' | grep -v 'info:'`.  Axiom probe against the INSTALLED module: all four lemmas depend only on [propext, Classical.choice, Quot.sound].  Runtime gates: 14 PASS / 0 FAIL, signature identical to baseline.  Hygiene: 0 sorry/admit, 0 axiom declarations, delimiters 28/28.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "1e2bd81fce23dd10efa12cbe0afb41688f27dc7f",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ3G.lean"
+  ]
+ }
+}
