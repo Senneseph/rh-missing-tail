@@ -1,0 +1,23 @@
+{
+ "id": "0576",
+ "ts": "2026-12-27T04:43:51Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 271,
+ "no_rh_claim": true,
+ "title": "D14 analyticity: OnlineZetaJ3H hfun entire - circleZ/circleW/hfun AnalyticAt + AnalyticOnNhd (ffun entire via exp_analytic bridge)",
+ "facts": [
+  "D14 analyticity COMPLETE: `hfun` is ENTIRE.  New lemmas in RhAttack/OnlineZetaJ3H.lean (now 151 lines, commit 82cce34, unit 271): `ffun_analyticAt`, `analyticAt_cexp`, `circleZ_analyticAt`, `circleW_analyticAt`, `hfun_analyticAt`, `hfun_analyticOnNhd`.  This is the second D14 increment (0575 was the algebraic core).  NO RH CLAIM: pure complex-analytic machinery.",
+  "Proof route: `ffun` is entire via `ffun_analyticOnNhd Set.univ`; the circles `circleZ(t) = C + R·exp(I·t)` and `circleW(t) = C̄ + R·exp(-I·t)` are analytic via `(analyticAt_const (v := I)).mul analyticAt_id` for the phase, `AnalyticAt.comp` against `exp_analytic`, then `.mul`/`.add`; and `hfun = (ffun ∘ circleZ)·(ffun ∘ circleW)` via `AnalyticAt.comp` + `AnalyticAt.mul`.  `hfun_analyticOnNhd U := fun x _ => hfun_analyticAt x` (AnalyticOnNhd is definitionally the pointwise ∀).",
+  "Traps: (a) `AnalyticOnNhd 𝕜 f s` is definitionally `∀ x ∈ s, AnalyticAt 𝕜 f x`, so the field projection `.analyticAt` FAILS (`Function.analyticAt` does not exist) - apply the hypothesis directly, e.g. `ffun_analyticOnNhd Set.univ s (Set.mem_univ s)`; (b) `Complex.exp` and `NormedSpace.exp` are not syntactically equal - bridge with `Complex.exp_eq_exp_ℂ : Complex.exp = NormedSpace.exp`, then `NormedSpace.exp_analytic x`; (c) doc-comment on the same line as a lemma header breaks parsing - keep them on their own line.",
+  "Gates: targeted lake build RhAttack.OnlineZetaJ3H green (0 errors, 0 warnings in the module); full lake build green (17454 jobs, EXIT=0 - orphan leaf, absent from the main-chain log, verified by the targeted build); installed-module axiom probe clean [propext, Classical.choice, Quot.sound] for all six new lemmas; four rhattack runtime gates PASS (14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK + E7a replay, EXIT=0).  Commit 82cce34.  Remaining D14: zero-freeness of hfun on the strip |Im t| < alpha (the alpha-annulus R·exp(±alpha) must fit inside R ± 3/100, using the D12/D13 annulus nonvanishing).  Then D15 (quadrature + aliasing instantiation) -> D16 (Jensen wiring / Xi sign change) -> D17 (N3 annulus) -> D18 (assembly) -> honline."
+ ],
+ "pins": {
+  "repo_head": "82cce34b15cf5de5455225ac1c8af45a8c6890f0",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ3H.lean"
+  ]
+ }
+}

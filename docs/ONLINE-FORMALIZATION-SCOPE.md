@@ -1777,14 +1777,30 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     (14/0).  Remaining D14: analyticity (entireness) + zero-freeness on
     `|Im t| < α`.
 
+    **D14 analyticity (hfun entire) 2026-12-27**
+    (discovery 0576, unit 271, commit `82cce34`): `OnlineZetaJ3H` now proves `h`
+    is ENTIRE.  `ffun_analyticAt` (ffun entire via `ffun_analyticOnNhd`);
+    `analyticAt_cexp` (bridge `Complex.exp_eq_exp_ℂ : Complex.exp =
+    NormedSpace.exp` + `NormedSpace.exp_analytic`);
+    `circleZ_analyticAt`/`circleW_analyticAt` (`(analyticAt_const (v := I)).mul
+    analyticAt_id` for the phase, `AnalyticAt.comp` against `exp_analytic`,
+    then `.mul`/`.add`); and `hfun_analyticAt`/`hfun_analyticOnNhd`
+    (`hfun = (ffun ∘ circleZ)·(ffun ∘ circleW)` via `AnalyticAt.comp` + `.mul`).
+    Traps: `AnalyticOnNhd 𝕜 f s` is definitionally `∀ x ∈ s, AnalyticAt 𝕜 f x`
+    (the `.analyticAt` field projection fails - apply the hypothesis directly);
+    `Complex.exp` and `NormedSpace.exp` are not syntactically equal.  Targeted
+    build green (0 warnings in the module); full lake build green (17454 jobs);
+    axiom probe clean `[propext, Classical.choice, Quot.sound]`; four gates PASS
+    (14/0).  Remaining D14: zero-freeness of `h` on `|Im t| < α`.
+
     What remains: the D13 two-sided annulus estimate is COMPLETE (upper 0572,
-    lower 0573), the D15 core validated machinery is in formal/ (0574), and
-    the D14 h machinery algebraic core is done (0575: `OnlineZetaJ3H` -
-    conjugate symmetry, circle/h defs, 2π-periodicity, real-axis identity
-    `h = ‖ffun‖²`).  Next D14 analyticity (entireness) + zero-freeness on the
-    strip → D15 (quadrature + aliasing instantiation, N ≈ 2000–2600 at
-    α ≈ 0.0042, M = ffunAnnulusM) → D16 (Jensen wiring / Xi sign change for
-    A > 0) → D17 (N3 annulus) → D18 (assembly) → honline.
+    lower 0573), the D15 core validated machinery is in formal/ (0574), and the
+    D14 h machinery is well under way (0575 algebraic core: conjugate symmetry,
+    circle/h defs, 2π-periodicity, real-axis identity `h = ‖ffun‖²`; 0576
+    analyticity: `h` entire).  Next D14 zero-freeness of `h` on the strip →
+    D15 (quadrature + aliasing instantiation, N ≈ 2000–2600 at α ≈ 0.0042,
+    M = ffunAnnulusM) → D16 (Jensen wiring / Xi sign change for A > 0) → D17
+    (N3 annulus) → D18 (assembly) → honline.
 
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
