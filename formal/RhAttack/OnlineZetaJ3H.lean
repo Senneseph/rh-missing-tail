@@ -13,13 +13,16 @@ algebraic foundation of `h`:
   * `circleZ_periodic`, `circleW_periodic`, `hfun_periodic` — 2π-periodicity;
   * `circleW_eq_conj_circleZ`, `hfun_eq_norm_sq` — on the real axis
     `w = conj z` and `h = ‖ffun‖²`;
-  * `hfun_analyticAt`, `hfun_analyticOnNhd` — `h` is entire.
+  * `hfun_analyticAt`, `hfun_analyticOnNhd` — `h` is entire;
+  * `circleW_eq_starRingEnd_circleZ`, `hfun_ne_zero_of_mem_strip` — strip zero-freeness.
 
-Zero-freeness on the strip `|Im t| < α` is the remaining D14 step.  No `sorry`,
-no new axioms.
+The structural zero-freeness reduces `h ≠ 0` on the strip `|Im t| < α` to the
+α-annulus containment `R - 3/100 ≤ ‖circleZ t - C‖ ≤ R + 3/100`, whose numerics
+are fixed in D15.  No `sorry`, no new axioms.
 -/
 import RhAttack.OnlineZetaPoleRemoved
 import RhAttack.OnlineZetaDiskGeom
+import RhAttack.OnlineZetaJ1Annulus
 
 open Complex OnlineZetaPoleRemoved OnlineZetaDiskGeom
 open scoped ComplexConjugate
@@ -147,5 +150,40 @@ lemma hfun_analyticAt (t : ℂ) : AnalyticAt ℂ hfun t :=
 /-- `hfun` is analytic on any set (entire). -/
 lemma hfun_analyticOnNhd (U : Set ℂ) : AnalyticOnNhd ℂ hfun U :=
   fun x _ => hfun_analyticAt x
+
+/-- Conjugation swaps the two circles: `circleW t = conj (circleZ (conj t))`. -/
+lemma circleW_eq_starRingEnd_circleZ (t : ℂ) :
+    circleW t = starRingEnd ℂ (circleZ (starRingEnd ℂ t)) := by
+  simp only [circleW, circleZ]
+  rw [map_add, map_mul, starRingEnd_ofReal, starRingEnd_exp, map_mul, starRingEnd_I,
+    starRingEnd_self_apply]
+
+/-- **D14 strip zero-freeness (structural).**  If the `circleZ` image of the strip
+`|Im t| < α` lies in the D12/D13 annulus `R - 3/100 ≤ ‖·-C‖ ≤ R + 3/100`, then `h`
+is zero-free there: the first factor by `ffun_nonzero_annulus`, the second by
+conjugation (`circleW t = conj (circleZ (conj t))` and `ffun_conj`). -/
+lemma hfun_ne_zero_of_mem_strip {α : ℝ}
+    (hZ : ∀ t : ℂ, |t.im| < α →
+      R - 3 / 100 ≤ ‖circleZ t - C‖ ∧ ‖circleZ t - C‖ ≤ R + 3 / 100) :
+    ∀ t : ℂ, |t.im| < α → hfun t ≠ 0 := by
+  intro t ht
+  simp only [hfun]
+  refine mul_ne_zero ?_ ?_
+  · obtain ⟨hlo, hhi⟩ := hZ t ht
+    exact OnlineZetaJ1Annulus.ffun_nonzero_annulus hlo hhi
+  · have hct : |(starRingEnd ℂ t).im| < α := by
+      have h1 : (starRingEnd ℂ t).im = -(t.im) := by
+        rw [starRingEnd_eq_conj, Complex.conj_im]
+      rw [h1, abs_neg]; exact ht
+    obtain ⟨hlo, hhi⟩ := hZ (starRingEnd ℂ t) hct
+    have hne : ffun (circleZ (starRingEnd ℂ t)) ≠ 0 :=
+      OnlineZetaJ1Annulus.ffun_nonzero_annulus hlo hhi
+    have hEq : ffun (circleW t) = starRingEnd ℂ (ffun (circleZ (starRingEnd ℂ t))) := by
+      rw [circleW_eq_starRingEnd_circleZ, ffun_conj]
+    rw [hEq]
+    intro h
+    apply hne
+    have := congrArg (starRingEnd ℂ) h
+    rwa [starRingEnd_self_apply, map_zero] at this
 
 end OnlineZetaJ3H
