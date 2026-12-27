@@ -2033,6 +2033,25 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     byte-identical to baseline (2080), 0 genuine errors; axiom probe clean; runtime
     gates 14 PASS / 0 FAIL, CROSS-CHECK PASS, E7a replayed.
 
+    **D15i-2 conjugate symmetry + k:ℤ derivative Fourier decay 2026-12-27**
+    (discovery 0588, unit 283, commit 249484b): `OnlineZetaJ3G` grows 559 → 612
+    lines with **`norm_fourierCoeffOn_gprime_coe_le_int : ‖ĝ′(k)‖ ≤ M′·e^{-|k|α'}`**
+    for ALL `k : ℤ` — the D15i-1 decay extended to negative modes.  Key identity
+    **`fourierCoeffOn_gprime_coe_neg : ĝ′(-n) = conj(ĝ′(n))`** (since `g′` is real on
+    ℝ, D15f): push `conj` through the `fourierCoeffOn` integral via `fourier_neg`,
+    `intervalIntegral.intervalIntegral_conj`, and `intervalIntegral.integral_congr`
+    (pointwise `fourier(n) x • g′(x) = conj(fourier(-n) x • g′(x))`, closed by `simp`
+    with `gprime_coe_conj` + `map_mul` + `smul_eq_mul`).  The k:ℤ decay case-splits on
+    the sign of k (`by_cases`), `omega` for the `natAbs` coercions, `norm_starRingEnd`
+    (`‖conj z‖ = ‖z‖`) for negative modes.  Traps: `conj` is the scoped `ComplexConjugate`
+    notation `starRingEnd _` (added `open scoped ComplexConjugate`); there is NO
+    `Complex.conj` constant; `intervalIntegral_conj` needs the `intervalIntegral.` prefix;
+    `rw [← h1]` rewrites inside `k.natAbs` — rewrite forward instead.  Gates: scratch
+    green; targeted build green (0 module messages); full build green (17454 jobs),
+    warning SET identical to baseline (2080), 0 genuine errors; axiom probe clean
+    ([propext, Classical.choice, Quot.sound]); runtime gates 14 PASS / 0 FAIL,
+    CROSS-CHECK PASS, E7a replayed.
+
     What remains: the D13 two-sided annulus estimate is COMPLETE (upper 0572,
     lower 0573), the J3 quadrature core is ported (0574), **D14 is COMPLETE**
     (0575 algebraic core: conjugate symmetry, circle/h defs, 2π-periodicity,
@@ -2047,11 +2066,12 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     supplies the real derivative of the integrand, `g′` itself (0585), and
     **D15h** lands the integration by parts `ĝ(k) = ĝ′(k)/(k·I)` (0586), and
     **D15i-1** begins the aliasing instantiation with the derivative Fourier decay
-    `‖ĝ′(k)‖ ≤ M′·e^{-kα'}` (0587).  Every
+    `‖ĝ′(k)‖ ≤ M′·e^{-kα'}` (0587), and **D15i-2** extends it to all `k : ℤ` via the conjugate symmetry
+    `ĝ′(-n) = conj(ĝ′(n))` (0588).  Every
     analytic hypothesis of the J3 pipeline is now discharged and the Fourier
-    decay transfers from `g′` to `g`.  Next: finish the aliasing/trapezoid instantiation — extend the derivative
-    decay to `k : ℤ` via conjugate symmetry (`intervalIntegral_conj`, `gprime`
-    real on ℝ), absorb the `1/|k|` from the D15h IBP into `e^{-|k|α}`, prove
+    decay transfers from `g′` to `g`.  Next: finish the aliasing/trapezoid instantiation — the derivative decay now
+    holds for all `k : ℤ`; absorb the `1/|k|` from the D15h IBP into `e^{-|k|α}`
+    (choose α < α' < alphaStrip), handle k = 0 via `exists_gCircle_bdd`, prove
     `Summable` → pointwise `hser` via `has_pointwise_sum_fourier_series_of_summable`,
     and feed `TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le` at N ≈ 2000–2600
     → D16 (Jensen wiring → `zeroCount C |R| ffun = 1`; Xi sign change for A > 0) →

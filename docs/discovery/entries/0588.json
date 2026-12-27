@@ -1,0 +1,25 @@
+{
+ "id": "0588",
+ "ts": "2026-12-27T16:08:04Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 283,
+ "no_rh_claim": true,
+ "title": "D15i-2 conjugate symmetry + k:ℤ derivative Fourier decay — ĝ′(-n) = conj(ĝ′(n)) extends the D15i-1 bound ‖ĝ′(k)‖ ≤ M′·e^{-|k|α'} to all integer modes",
+ "facts": [
+  "THE RESULT.  RhAttack/OnlineZetaJ3G.lean grows 559 → 612 lines (namespace OnlineZetaJ3G, commit 249484b, unit 283) with `norm_fourierCoeffOn_gprime_coe_le_int : ‖fourierCoeffOn two_pi_pos (fun t => gprime (t:ℂ)) k‖ ≤ M′ · Real.exp(-(k.natAbs:ℝ)·α')` for every `0 ≤ α' < alphaStrip` and ALL `k : ℤ`.  This completes the derivative Fourier decay for integer modes — the second step of the aliasing/trapezoid instantiation.  NO RH CLAIM.",
+  "THE CONJUGATE SYMMETRY.  `fourierCoeffOn_gprime_coe_neg : fourierCoeffOn two_pi_pos g′ (-n) = conj (fourierCoeffOn two_pi_pos g′ n)`.  Since `g′` is real on ℝ (D15f, `gprime_im_zero_of_real`), the mode-`-n` Fourier coefficient is the conjugate of the mode-`n` one.  Helpers `gprime_coe_conj` (conj fixes g′ on ℝ) and `conj_real_smul` (conj commutes with real scalar multiples), both private.  NO RH CLAIM.",
+  "THE PROOF.  Both sides via `fourierCoeffOn_eq_integral`; `conj_real_smul` pulls the real scalar `1/(2π)` outside the conjugate; `intervalIntegral.intervalIntegral_conj` (Mathlib, `∫ conj(f) = conj(∫ f)`) moves conjugation inside the integral; `intervalIntegral.integral_congr` reduces to the pointwise identity `fourier(n) x • g′(x) = conj(fourier(-n) x • g′(x))`, closed by `simp [gprime_coe_conj, map_mul, smul_eq_mul]` (Mathlib's simp lemmas `fourier_neg` and `star_star` do the rest).  The k:ℤ decay case-splits on the sign of k via `by_cases`, uses `omega` for the `natAbs` coercions, and `norm_starRingEnd` (`‖conj z‖ = ‖z‖`) for negative modes.  NO RH CLAIM.",
+  "TRAPS (new).  (i) The `conj` notation is the scoped `ComplexConjugate` notation `starRingEnd _`; `OnlineZetaJ3G` did not open it, so `open scoped ComplexConjugate` was added (notation-only, zero risk).  (ii) There is NO `Complex.conj` constant — `conj` IS `starRingEnd ℂ`; the re/im lemmas are `Complex.conj_re/conj_im/conj_ofReal`.  (iii) `intervalIntegral_conj` lives in the `intervalIntegral` namespace → full name `intervalIntegral.intervalIntegral_conj` (the module does not `open intervalIntegral`).  (iv) `rw [← h1]` with `h1 : -(↑k.natAbs) = k` rewrites the `k` INSIDE `k.natAbs` too — instead rewrite `h1` FORWARD into the conjugate-symmetry instance (`rw [h1] at h2`).  (v) `omega` discharges the `natAbs` coercions `(↑k.natAbs : ℤ) = ±k`.  (vi) `Int.lt_or_ge` does not exist; use `by_cases (0:ℤ) ≤ k`.  NO RH CLAIM.",
+  "VERIFICATION.  Scratch /tmp/j3conj.lean green (EXIT=0).  Targeted `lake build RhAttack.OnlineZetaJ3G` green (EXIT=0, 0 messages mentioning the module).  Full `lake build` green (EXIT=0, 17454 jobs), warning SET identical to the 0584 baseline (sort+diff, 2080 = 2080), 0 genuine errors.  Axiom probe against the INSTALLED module (`fourierCoeffOn_gprime_coe_neg`, `norm_fourierCoeffOn_gprime_coe_le_int`, `norm_fourierCoeffOn_gprime_coe_le`): [propext, Classical.choice, Quot.sound].  Runtime gates: 14 PASS / 0 FAIL, CROSS-CHECK PASS (B-3/B-4/B-5), E7a replayed.  Hygiene: 0 sorry/admit, 0 axiom declarations, delimiters balanced, no escape leaks.  NO RH CLAIM.",
+  "WHAT THIS SETS UP.  The derivative Fourier decay now holds for all k : ℤ.  Next (D15i tail): absorb the `1/|k|` from the D15h integration by parts (`norm_fourierCoeffOn_gCircle : ‖ĝ(k)‖ = ‖ĝ′(k)‖/‖(k:ℂ)‖`) into `exp(-|k|α)` (choose α < α' < alphaStrip), handle k = 0 via `exists_gCircle_bdd`, prove `Summable` → pointwise `hser` via `has_pointwise_sum_fourier_series_of_summable`, and feed `TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le` at N ≈ 2000–2600 (error ≤ 2M·e^{-Nα}/(1 − e^{-Nα})).  CAUTION (still valid): the D13 upper bound `norm_ffun_le_on_annulus` has range [Rin, R] only; the numeric M must come from the certified layer, not `ffunAnnulusM`.  Then D16 (Jensen wiring → `zeroCount C |R| ffun = 1`; Xi sign change for A > 0) → D17 (N3 annulus) → D18 (assembly) → honline.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "249484ba316197854afb9c054facc1b287c35cad",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ3G.lean"
+  ]
+ }
+}
