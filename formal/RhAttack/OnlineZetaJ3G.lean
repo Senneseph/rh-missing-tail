@@ -608,4 +608,67 @@ lemma norm_fourierCoeffOn_gprime_coe_le_int {M' α' : ℝ}
       exact h2
     rw [hconj, norm_starRingEnd]
     exact hnat
+/-- **D15i-3a — integrand Fourier decay for `k ≠ 0`.**  D15h IBP gives `‖ĝ(k)‖ =
+‖ĝ′(k)‖/‖(k:ℂ)‖`; D15i-2 gives `‖ĝ′(k)‖ ≤ M'·e^{-|k|α'}`; `‖(k:ℂ)‖ = |k| ≥ 1`, so
+dividing only helps. -/
+lemma norm_fourierCoeffOn_gCircle_coe_le_int_of_ne_zero {M' α' : ℝ}
+    (hM' : ∀ t : ℂ, |t.im| < alphaStrip → ‖gprime t‖ ≤ M')
+    (hα' : 0 ≤ α') (hα'l : α' < alphaStrip) (k : ℤ) (hk : k ≠ 0) :
+    ‖fourierCoeffOn Real.two_pi_pos (fun t => (gCircle t : ℂ)) k‖
+      ≤ M' * Real.exp (-(k.natAbs : ℝ) * α') := by
+  rw [norm_fourierCoeffOn_gCircle k hk]
+  have hder := norm_fourierCoeffOn_gprime_coe_le_int hM' hα' hα'l k
+  have hge : (1:ℝ) ≤ ‖(k:ℂ)‖ := by
+    have hnorm : ‖(k:ℂ)‖ = (k.natAbs : ℝ) := by simp
+    rw [hnorm]
+    exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Int.natAbs_ne_zero.mpr hk)
+  calc ‖fourierCoeffOn Real.two_pi_pos (fun t => gprime (t : ℂ)) k‖ / ‖(k : ℂ)‖
+      ≤ ‖fourierCoeffOn Real.two_pi_pos (fun t => gprime (t : ℂ)) k‖ :=
+        div_le_self (norm_nonneg _) hge
+    _ ≤ M' * Real.exp (-(k.natAbs : ℝ) * α') := hder
+
+/-- **D15i-3b — integrand Fourier decay at `k = 0`.**  `ĝ(0) = (1/2π)∫ g`, so
+`‖ĝ(0)‖ ≤ sup_t ‖g(t)‖` by the constant integrand bound. -/
+lemma norm_fourierCoeffOn_gCircle_coe_zero_le {C : ℝ}
+    (hC : ∀ t : ℝ, ‖(gCircle t : ℂ)‖ ≤ C) :
+    ‖fourierCoeffOn Real.two_pi_pos (fun t => (gCircle t : ℂ)) 0‖ ≤ C := by
+  have hkey : fourierCoeffOn Real.two_pi_pos (fun t => (gCircle t : ℂ)) (0 : ℤ)
+      = ((1 : ℝ) / (2 * Real.pi)) • ∫ x in (0:ℝ)..(2*Real.pi), (gCircle x : ℂ) := by
+    rw [fourierCoeffOn_eq_integral _ (0 : ℤ) Real.two_pi_pos, sub_zero]
+    congr 1
+    refine intervalIntegral.integral_congr ?_
+    intro x _
+    beta_reduce
+    simp
+  rw [hkey, norm_smul_of_nonneg (by positivity)]
+  have hbnd : ‖∫ x in (0:ℝ)..(2*Real.pi), (gCircle x : ℂ)‖
+      ≤ C * |(2*Real.pi) - 0| :=
+    intervalIntegral.norm_integral_le_of_norm_le_const (fun x _ => hC x)
+  calc ((1 : ℝ) / (2 * Real.pi)) * ‖∫ x in (0:ℝ)..(2*Real.pi), (gCircle x : ℂ)‖
+      ≤ ((1 : ℝ) / (2 * Real.pi)) * (C * |(2*Real.pi) - 0|) :=
+        mul_le_mul_of_nonneg_left hbnd (by positivity)
+    _ = C := by
+      rw [sub_zero, abs_of_pos Real.two_pi_pos]
+      field_simp
+
+/-- **D15i-3 — integrand Fourier decay for ALL `k : ℤ`.**  Combines 3a (`k ≠ 0`, derivative
+bound `M'`) and 3b (`k = 0`, integrand bound `C`) under the dominating constant `max M' C`. -/
+lemma norm_fourierCoeffOn_gCircle_coe_le_int {M' C α' : ℝ}
+    (hM' : ∀ t : ℂ, |t.im| < alphaStrip → ‖gprime t‖ ≤ M')
+    (hC : ∀ t : ℝ, ‖(gCircle t : ℂ)‖ ≤ C)
+    (hα' : 0 ≤ α') (hα'l : α' < alphaStrip) (k : ℤ) :
+    ‖fourierCoeffOn Real.two_pi_pos (fun t => (gCircle t : ℂ)) k‖
+      ≤ max M' C * Real.exp (-(k.natAbs : ℝ) * α') := by
+  by_cases hk : k = 0
+  · have h0 := norm_fourierCoeffOn_gCircle_coe_zero_le hC
+    rw [hk]
+    have hexp : Real.exp (-((0 : ℤ).natAbs : ℝ) * α') = 1 := by simp
+    rw [hexp, mul_one]
+    exact le_trans h0 (le_max_right M' C)
+  · have hn := norm_fourierCoeffOn_gCircle_coe_le_int_of_ne_zero hM' hα' hα'l k hk
+    calc ‖fourierCoeffOn Real.two_pi_pos (fun t => (gCircle t : ℂ)) k‖
+        ≤ M' * Real.exp (-(k.natAbs : ℝ) * α') := hn
+      _ ≤ max M' C * Real.exp (-(k.natAbs : ℝ) * α') :=
+          mul_le_mul_of_nonneg_right (le_max_left M' C) (Real.exp_pos _).le
+
 end OnlineZetaJ3G
