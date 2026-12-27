@@ -1,0 +1,25 @@
+{
+ "id": "0582",
+ "ts": "2026-12-27T09:41:12Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 277,
+ "no_rh_claim": true,
+ "title": "D15d branch-free real integrand gCircle — the J3 quadrature integrand exists outright; hfun(t) = exp(2·g t) bridges real g to analytic h",
+ "facts": [
+  "THE OBSTRUCTION FLAGGED AT 0581 IS DISSOLVED.  The 0581 write-up flagged that integration by parts `ĝ(k) = ĝ′(k)/(ik)` needs `g` itself as an actual function, and that the whole point of the g′-route was to AVOID building an analytic log branch (Mathlib has no \"zero-free + simply connected ⇒ analytic log\" theorem at this pin).  Resolution: the missing branch theorem is an obstruction ONLY to continuing `g` INTO THE STRIP.  On the real axis there is nothing to choose — `‖ffun(z(t))‖` is a positive REAL, so `Real.log` applies canonically.  The quadrature integrand exists outright, with no branch data.  NO RH CLAIM.",
+  "THE GEOMETRIC FACT THAT MAKES IT WORK.  The real circle `z(t) = C + R·e^{it}`, `t : ℝ`, sits at distance EXACTLY `R` from the centre: `norm_circleZ_sub_C` gives `‖circleZ t − C‖ = R·exp(−Im t)`, and `Im(t:ℂ) = 0`, so the distance is `R·exp 0 = R` (`norm_circleZ_sub_C_of_real`).  Since `R − 3/100 ≤ R ≤ R + 3/100` the circle never leaves the D13 annulus, so BOTH D13 bounds apply on it: `m ≤ ‖ffun‖` (compactness minimum) and `‖ffun‖ ≤ ffunAnnulusM` (D13 upper, whose ceiling is exactly `‖s − C‖ ≤ R`).  Hence `g` is total, positive-argument, and BOUNDED.  NO RH CLAIM.",
+  "NEW LEMMAS in RhAttack/OnlineZetaJ3G.lean (260 -> 347 lines, namespace OnlineZetaJ3G, commit fb9a00f, unit 277): `norm_circleZ_sub_C_of_real`, `Rin_le_R` (unfolds `OnlineZetaJ1Band.Rin = R − etaBand`), `exists_norm_ffun_circleZ_ge`, `norm_ffun_circleZ_pos`, `norm_ffun_circleZ_le`, `gCircle : ℝ → ℝ := Real.log ‖ffun (circleZ (t:ℂ))‖`, `gCircle_periodic`, `exp_two_gCircle`, `hfun_eq_exp_two_gCircle`, `circleZ_continuous`, `ffun_continuous`, `gCircle_continuous`, `exists_gCircle_bdd`.  NO RH CLAIM.",
+  "THE BRIDGE.  `hfun_eq_exp_two_gCircle (t : ℝ) : hfun (t:ℂ) = (Real.exp (2·gCircle t) : ℂ)` — the branch-free real `g` and the analytic `h` of OnlineZetaJ3H are the same object seen through the exponential, proved by rewriting `hfun_eq_norm_sq` (`h(t) = ‖ffun(z(t))‖²`) and `exp_two_gCircle` (`exp(2·log x) = x²`).  This is the seam the D16 Jensen wiring will need.  NO RH CLAIM.",
+  "PROCESS NOTE — a filter bug worth remembering.  The standing 'genuine error' filter `grep 'error:' | grep -v '^[0-9]*:warning:'` is WRONG for these logs: Lake prefixes each line with a FILE PATH, not a line number, so the anchored exclusion never fires and the filter reported 21 phantom 'genuine errors'.  The 21 are the pre-existing doc-string linter warnings (B3Abel/W2Telescope/W2Integral/A1Growth) whose message TEXT merely contains the word 'error:'.  Correct filter: `grep 'error:' | grep -v 'warning:' | grep -v 'info:'`, which gives 0 here and 0 on the baseline log.  NO RH CLAIM.",
+  "VERIFICATION.  Scratch /tmp/j3real.lean green in TWO iterations (EXIT=0, zero warnings) before any repo edit.  Targeted `lake build RhAttack.OnlineZetaJ3G` green (EXIT=0, 0 messages mentioning the module).  Full `lake build` green (EXIT=0), 0 `sorryAx`, 0 OnlineZetaJ3G.lean mentions, warning SET byte-identical to baseline (verified by `sort` + `diff`, count 2080 — NOT by count alone).  Axiom probe against the INSTALLED module: all seven new lemmas depend only on [propext, Classical.choice, Quot.sound].  Runtime gates `lake exe rhattack`: 14 PASS / 0 FAIL, 4 CROSS-CHECK PASS, PASS/FAIL signature identical to baseline.  Hygiene: 0 sorry/admit, 0 axiom declarations, comment delimiters 23/23.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "fb9a00f7c0bde4a52321549d2e75990d1b7073dc",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ3G.lean"
+  ]
+ }
+}

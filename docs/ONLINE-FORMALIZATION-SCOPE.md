@@ -1906,20 +1906,45 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     byte-identical to baseline, 0 `sorryAx`; axiom probe clean for all five
     lemmas; four gates 14 PASS / 0 FAIL, signature identical to baseline.
 
+    **D15d branch-free real integrand 2026-12-27**
+    (discovery 0582, unit 277, commit fb9a00f): the obstruction flagged at 0581
+    is **DISSOLVED**.  The worry was that integration by parts `ĝ(k) = ĝ′(k)/(ik)`
+    needs `g` itself as an actual function, and that building it would require
+    the analytic log branch Mathlib does not have.  Resolution: the missing
+    branch theorem obstructs only the continuation of `g` INTO THE STRIP.  On
+    the real axis there is nothing to choose — `‖ffun(z(t))‖` is a positive
+    REAL, so `Real.log` applies canonically.  The geometric fact that makes it
+    work: the real circle sits at distance EXACTLY `R` from `C`
+    (`norm_circleZ_sub_C` at `Im t = 0` gives `R·exp 0 = R`), so it never leaves
+    the D13 annulus and BOTH D13 bounds apply on it — `m ≤ ‖ffun‖ ≤ ffunAnnulusM`
+    — making `gCircle` total, continuous, 2π-periodic and bounded with no branch
+    data.  `OnlineZetaJ3G` grows 260 → 347 lines; the key new fact is
+    **`hfun_eq_exp_two_gCircle : hfun(t) = exp(2·g t)`**, the bridge tying the
+    branch-free real `g` to the analytic `h`, which is the seam D16's Jensen
+    wiring will need.  Two process notes recorded: (i) the standing genuine-error
+    filter `grep -v '^[0-9]*:warning:'` is WRONG here because Lake prefixes lines
+    with a file PATH, not a line number, so it reported 21 phantom errors — the
+    correct filter is `grep 'error:' | grep -v 'warning:' | grep -v 'info:'`,
+    giving 0 (baseline also 0); (ii) `Rin` must be unfolded before `linarith`
+    sees `Rin ≤ R`.  Gates: scratch green in two iterations; targeted build green
+    (0 module messages); full build green, warning SET byte-identical to
+    baseline, 0 `sorryAx`; axiom probe clean for all seven lemmas; runtime gates
+    14 PASS / 0 FAIL, signature identical to baseline.
+
     What remains: the D13 two-sided annulus estimate is COMPLETE (upper 0572,
     lower 0573), the J3 quadrature core is ported (0574), **D14 is COMPLETE**
     (0575 algebraic core: conjugate symmetry, circle/h defs, 2π-periodicity,
     real-axis identity `h = ‖ffun‖²`; 0576 analyticity: `h` entire; 0577
     structural strip zero-freeness; 0578 numeric α-annulus containment — `h`
     zero-free on |Im t| < 1/250), **D15a** lands the g′-route machinery (0579),
-    **D15b** supplies the strip derivative bound (0580), and **D15c**
-    instantiates the contour shift (0581), so the exponential Fourier decay for
-    `g′` is proved.  Next: the integration by parts `ĝ(k) = ĝ′(k)/(ik)` (which
-    needs `g` itself, i.e. the primitive of `g′`, as an actual function — the
-    one place the g′-route still owes a construction) and the
-    aliasing/trapezoid instantiation at N ≈ 2000–2600 → D16 (Jensen wiring →
-    `zeroCount C |R| ffun = 1`; Xi sign change for A > 0) → D17 (N3 annulus) →
-    D18 (assembly) → honline.
+    **D15b** supplies the strip derivative bound (0580), **D15c** instantiates
+    the contour shift (0581), and **D15d** supplies the integrand itself as a
+    branch-free real function (0582).  Every analytic hypothesis of the J3
+    pipeline is now discharged.  Next: the aliasing/trapezoid instantiation at
+    N ≈ 2000–2600 (integration by parts, now that `g` exists, plus the pointwise
+    Fourier convergence `hser` via `has_pointwise_sum_fourier_series_of_summable`)
+    → D16 (Jensen wiring → `zeroCount C |R| ffun = 1`; Xi sign change for A > 0)
+    → D17 (N3 annulus) → D18 (assembly) → honline.
 
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
