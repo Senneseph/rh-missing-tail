@@ -1793,14 +1793,31 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     axiom probe clean `[propext, Classical.choice, Quot.sound]`; four gates PASS
     (14/0).  Remaining D14: zero-freeness of `h` on `|Im t| < α`.
 
+    **D14 strip zero-freeness (structural) 2026-12-27**
+    (discovery 0577, unit 272, commit `5d78632`): `OnlineZetaJ3H` now proves the
+    structural strip zero-freeness `hfun_ne_zero_of_mem_strip`: if the `circleZ`
+    image of `|Im t| < α` lies in the D12/D13 annulus `R − 3/100 ≤ ‖·−C‖ ≤ R +
+    3/100`, then `h ≠ 0` there.  First factor by `ffun_nonzero_annulus` (D12);
+    second by conjugation — `circleW_eq_starRingEnd_circleZ : circleW t =
+    starRingEnd ℂ (circleZ (starRingEnd ℂ t))` (starRingEnd ring-hom + the
+    involution `starRingEnd_self_apply`) and `ffun_conj`, with `|Im (conj t)| =
+    |Im t|`.  New import `OnlineZetaJ1Annulus` (no circular dep).  Traps:
+    `conj` is the `star` operation (no `Complex.conj_add`/`conj_mul` — use
+    `map_add`/`map_mul` on `starRingEnd ℂ`); a header doc-comment must close
+    `-/` not `/-`.  Targeted build green (0 warnings in the module); full lake
+    build green (17454 jobs); axiom probe clean `[propext, Classical.choice,
+    Quot.sound]`; four gates PASS (14/0).  Remaining D14: the NUMERICAL
+    α-annulus containment `R·exp(±α) ⊂ [R − 3/100, R + 3/100]` (α = 1/250 gives
+    margins ≈ 1.55e-3/1.67e-3), fixed in D15.
+
     What remains: the D13 two-sided annulus estimate is COMPLETE (upper 0572,
     lower 0573), the D15 core validated machinery is in formal/ (0574), and the
     D14 h machinery is well under way (0575 algebraic core: conjugate symmetry,
     circle/h defs, 2π-periodicity, real-axis identity `h = ‖ffun‖²`; 0576
-    analyticity: `h` entire).  Next D14 zero-freeness of `h` on the strip →
-    D15 (quadrature + aliasing instantiation, N ≈ 2000–2600 at α ≈ 0.0042,
-    M = ffunAnnulusM) → D16 (Jensen wiring / Xi sign change for A > 0) → D17
-    (N3 annulus) → D18 (assembly) → honline.
+    analyticity: `h` entire; 0577 structural strip zero-freeness).  Next D14
+    numerical α-annulus containment → D15 (quadrature + aliasing instantiation,
+    N ≈ 2000–2600 at α ≈ 0.0042, M = ffunAnnulusM) → D16 (Jensen wiring / Xi
+    sign change for A > 0) → D17 (N3 annulus) → D18 (assembly) → honline.
 
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:

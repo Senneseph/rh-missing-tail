@@ -1,0 +1,23 @@
+{
+ "id": "0577",
+ "ts": "2026-12-27T06:09:31Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 272,
+ "no_rh_claim": true,
+ "title": "D14 strip zero-freeness: OnlineZetaJ3H hfun_ne_zero_of_mem_strip + circleW conjugation identity (structural; numerical α-annulus containment deferred to D15)",
+ "facts": [
+  "D14 STRUCTURAL strip zero-freeness.  New lemmas in RhAttack/OnlineZetaJ3H.lean (now 189 lines, commit 5d78632, unit 272): `circleW_eq_starRingEnd_circleZ : circleW t = starRingEnd ℂ (circleZ (starRingEnd ℂ t))` and `hfun_ne_zero_of_mem_strip`, reducing `h ≠ 0` on the strip |Im t| < α to the α-annulus containment R − 3/100 ≤ ‖circleZ t − C‖ ≤ R + 3/100.  Third D14 increment (0575 algebraic core, 0576 analyticity).  NO RH CLAIM: pure nonvanishing machinery.",
+  "Proof route: first factor ffun (circleZ t) ≠ 0 by D12 `OnlineZetaJ1Annulus.ffun_nonzero_annulus`; second factor ffun (circleW t) ≠ 0 by conjugation — `circleW t = starRingEnd ℂ (circleZ (starRingEnd ℂ t))` (starRingEnd is a ring hom: map_add/map_mul, starRingEnd_ofReal, starRingEnd_exp, starRingEnd_I, involution starRingEnd_self_apply), then `ffun_conj` gives ffun (circleW t) = starRingEnd ℂ (ffun (circleZ (starRingEnd ℂ t))) with |Im (starRingEnd ℂ t)| = |Im t| < α so the same annulus bound applies; starRingEnd injectivity finishes.  New import RhAttack.OnlineZetaJ1Annulus (no circular dependency — J1Annulus does not import J3H).",
+  "Traps: (a) at this pin `conj` is the `star` operation (ComplexConjugate-scope notation) and there is NO `Complex.conj_add`/`Complex.conj_mul` — conjugation of sums/products is `map_add`/`map_mul` on `starRingEnd ℂ`; the involution is `starRingEnd_self_apply : starRingEnd R (starRingEnd R x) = x` (aliased `Complex.conj_conj`); `Complex.conj_im : (conj z).im = -z.im`, `Complex.conj_ofReal`, `Complex.conj_I` are simp lemmas; (b) a header doc-comment must close with `-/` not `/-` — a stray `/-` produced 'unterminated comment' at EOF; (c) Lean files must end with a trailing newline or linter.style.whitespace fires.",
+  "Gates: targeted lake build RhAttack.OnlineZetaJ3H green (9397 jobs, 0 errors, 0 warnings in the module — the 350 build-log warnings are pre-existing OnlineZetaEta*/GammaBound/BandNonzero baseline noise in rebuilt deps); full lake build green (17454 jobs, EXIT=0 — orphan leaf, absent from the main-chain log); installed-module axiom probe clean [propext, Classical.choice, Quot.sound] for both new lemmas; four rhattack runtime gates PASS (14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK + E7a replay, EXIT=0).  Commit 5d78632.  Remaining D14: the NUMERICAL α-annulus containment R·exp(±α) ⊂ [R − 3/100, R + 3/100] (α = 1/250 gives margins ≈ 1.55e-3 / 1.67e-3; α ≈ 0.0042 also works) — deferred to D15 where α, N, M are fixed.  Then D15 (quadrature + aliasing instantiation) → D16 (Jensen wiring / Xi sign change) → D17 (N3 annulus) → D18 (assembly) → honline."
+ ],
+ "pins": {
+  "repo_head": "5d78632efa64b8c274a04d1504f886e329092e5b",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ3H.lean"
+  ]
+ }
+}
