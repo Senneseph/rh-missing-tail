@@ -54,6 +54,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Fourier.AddCircle
 
 open Complex OnlineZetaPoleRemoved OnlineZetaDiskGeom OnlineZetaJ3H
+open scoped ComplexConjugate
 
 namespace OnlineZetaJ3G
 
@@ -556,4 +557,55 @@ lemma norm_fourierCoeffOn_gprime_coe_le {M' α' : ℝ}
         mul_le_mul_of_nonneg_left (norm_integral_gprime_exp_mul_le hM' hα' hα'l k) (by positivity)
     _ = M' * Real.exp (-(k : ℝ) * α') := by field_simp
 
+/-- `gprime` is real on ℝ, so conjugation fixes it. -/
+private lemma gprime_coe_conj (x : ℝ) : conj (gprime (x : ℂ)) = gprime (x : ℂ) := by
+  have him : (gprime (x : ℂ)).im = 0 := gprime_im_zero_of_real x
+  rw [Complex.ext_iff]
+  refine ⟨Complex.conj_re _, ?_⟩
+  rw [Complex.conj_im, him]
+  simp
+
+/-- Conjugation commutes with a real scalar multiple. -/
+private lemma conj_real_smul (r : ℝ) (z : ℂ) : conj (r • z) = r • conj z := by
+  simp [Algebra.smul_def, map_mul, Complex.conj_ofReal]
+
+/-- **D15i-2 — conjugate symmetry of the derivative Fourier coefficients.**  Since `g′` is
+real on ℝ (D15f), `ĝ′(-n) = conj (ĝ′(n))`: the mode-`-n` coefficient is the conjugate of the
+mode-`n` one.  Proved by pushing `conj` through the `fourierCoeffOn` integral using
+`fourier_neg` (the character identity), `intervalIntegral.intervalIntegral_conj`, and the
+reality of `g′`. -/
+lemma fourierCoeffOn_gprime_coe_neg (n : ℤ) :
+    fourierCoeffOn Real.two_pi_pos (fun t => gprime (t : ℂ)) (-n)
+      = conj (fourierCoeffOn Real.two_pi_pos (fun t => gprime (t : ℂ)) n) := by
+  rw [fourierCoeffOn_eq_integral _ (-n) Real.two_pi_pos,
+      fourierCoeffOn_eq_integral _ n Real.two_pi_pos]
+  simp only [neg_neg, sub_zero]
+  rw [conj_real_smul]
+  congr 1
+  rw [← intervalIntegral.intervalIntegral_conj]
+  refine intervalIntegral.integral_congr ?_
+  intro x _
+  simp [gprime_coe_conj, map_mul, smul_eq_mul]
+
+/-- **D15i-2 — derivative Fourier decay for ALL `k : ℤ`.**  Extends the `k ≥ 0` bound of
+D15i-1 to negative modes: for `k < 0`, `ĝ′(k) = conj (ĝ′(|k|))` and the norm is
+conjugation-invariant, so the same exponential bound `M'·e^{-|k|α'}` holds. -/
+lemma norm_fourierCoeffOn_gprime_coe_le_int {M' α' : ℝ}
+    (hM' : ∀ t : ℂ, |t.im| < alphaStrip → ‖gprime t‖ ≤ M')
+    (hα' : 0 ≤ α') (hα'l : α' < alphaStrip) (k : ℤ) :
+    ‖fourierCoeffOn Real.two_pi_pos (fun t => gprime (t : ℂ)) k‖
+      ≤ M' * Real.exp (-(k.natAbs : ℝ) * α') := by
+  have hnat := norm_fourierCoeffOn_gprime_coe_le hM' hα' hα'l k.natAbs
+  by_cases hk : (0 : ℤ) ≤ k
+  · have h1 : (k.natAbs : ℤ) = k := by omega
+    rw [← h1]
+    exact hnat
+  · have h1 : (-(k.natAbs : ℤ) : ℤ) = k := by omega
+    have hconj : fourierCoeffOn Real.two_pi_pos (fun t => gprime (t : ℂ)) k
+        = conj (fourierCoeffOn Real.two_pi_pos (fun t => gprime (t : ℂ)) (k.natAbs : ℤ)) := by
+      have h2 := fourierCoeffOn_gprime_coe_neg (k.natAbs : ℤ)
+      rw [h1] at h2
+      exact h2
+    rw [hconj, norm_starRingEnd]
+    exact hnat
 end OnlineZetaJ3G
