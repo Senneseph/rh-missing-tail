@@ -1,0 +1,25 @@
+{
+ "id": "0574",
+ "ts": "2026-12-27T01:56:54Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 269,
+ "no_rh_claim": true,
+ "title": "J3 quadrature CORE ported into formal/ — J3Shift Fourier decay + TrapzAliasing (D15 prerequisites)",
+ "facts": [
+  "Begin the D15 port: the two self-contained, Mathlib-only validated J3 machinery files move from scripts/rh/validated/ into the built formal/ tree as new modules RhAttack/J3Shift.lean and RhAttack/TrapzAliasing.lean (orphan leaves, the J1 pattern — built by targeted build, not yet imported by anything). Together 606 lines; together they are the core certified-quadrature machinery for circleAverage(log ‖ffun‖). NO RH CLAIM: pure Fourier/series machinery. Ported byte-for-byte from the validated sources except a one-line header provenance note in each (verified with diff -q before the note).",
+  "RhAttack.J3Shift (from contour_shift_fourier_decay.lean, 183 lines, namespace J3Shift): def strip (α:ℝ) : Set ℂ := {z | |z.im| < α} and theorem norm_integral_exp_mul_le {g : ℂ → ℂ} {α M α' : ℝ} (hα' : 0 ≤ α') (hα'l : α' < α) (han : AnalyticOnNhd ℂ g (strip α)) (hper : ∀ t, g (t + 2π) = g t) (hbd : ∀ z ∈ strip α, ‖g z‖ ≤ M) (k : ℕ) : ‖∫ x in 0..2π, g x * exp (-(k:ℂ)*x*I)‖ ≤ 2π*M*exp (-(k:ℝ)*α'). Route: Cauchy–Goursat on the rectangle with corners 0 and 2π - α'I (integral_boundary_rect_eq_zero_of_continuousOn_of_differentiableOn); the two vertical sides cancel by 2π-periodicity and the bottom edge picks up the factor e^{-kα'}. This is the exponential Fourier-coefficient decay that controls the trapezoid aliasing error. (k ≥ 0 downward case; the k < 0 case follows from reality of g on ℝ, ĝ(-k) = conj ĝ(k) — a follow-up at instantiation.)",
+  "RhAttack.TrapzAliasing (from trapz_aliasing.lean, 423 lines, namespace TrapzAliasing): the roots-of-unity geometric-sum core of the trapezoid-rule aliasing identity. trapz_eq_tsum_fourierCoeffOn : (N:ℂ)⁻¹ · ∑_{j<N} g(2πj/N) = ∑'_m ĝ(mN) for pointwise-convergent Fourier series (ĝ = fourierCoeffOn two_pi_pos g), via sum_range_cexp_sample (∑_j exp(k·2πj·I/N) = N if (N:ℤ) ∣ k else 0) + hasSum_sum + the reindexing aliasEquiv : ℤ ≃ {k // (N:ℤ) ∣ k}. norm_trapz_sub_fourierCoeffOn_zero_le : ‖trapz_N(g) − ĝ 0‖ ≤ 2·M·e^{−Nα}/(1−e^{−Nα}) — the aliasing error bound obtained by combining the geometric-sum identity with the J3Shift decay (m=0 extraction by Summable.tsum_eq_add_tsum_ite, ℤ-split by tsum_of_nat_of_neg_add_one, geometric majorant).",
+  "Both files import ONLY Mathlib (no formal/ or vendor deps), so they port without import surgery. Dependency survey of scripts/rh/validated/: contour_shift_fourier_decay, trapz_aliasing, center_eval_comb_r1_r3, center_eval_taylor_r1 are Mathlib-only (clean ports); etaEuler_bridge, etaEuler_upper_bound, main_module_mechanisms depend on formal/ modules (OnlineZetaEta6/EtaUpperBand/ArcPieceBase/DiskGeom/EtaSeparation/GammaUpperBand) and are left for the steps that consume them. Only J3Shift + TrapzAliasing (the D15 quadrature core) are ported now.",
+  "Gates: targeted lake build RhAttack.J3Shift RhAttack.TrapzAliasing green (8707 jobs, 0 errors, 0 warnings in the new modules); full lake build green (17454 jobs, EXIT=0 — the 21 ': error:' grep hits are the pre-existing doc-string formatting warnings in B3Abel/W2Telescope/W2Integral/W2Bound/A1Growth; the new modules are orphan leaves so the exe target does not rebuild them, they are verified by the targeted build); installed-module axiom probe clean [propext, Classical.choice, Quot.sound] for J3Shift.norm_integral_exp_mul_le, TrapzAliasing.trapz_eq_tsum_fourierCoeffOn, TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le (TrapzAliasing also carries #print axioms in-file, consistent with the Z78* convention); four rhattack runtime gates PASS (B-4/B-5/B-3 CROSS-CHECK + E7a replay, GATES_EXIT=0, 0 FAIL). Commit 13bbd17. Remaining validated files not yet ported: etaEuler_bridge, etaEuler_upper_bound, main_module_mechanisms, center_eval_comb_r1_r3, center_eval_taylor_r1. Next: D14 (h/branch/strip machinery) -> D15 (quadrature + aliasing instantiation, N ~ 2000-2600 at alpha ~ 0.0042, M = ffunAnnulusM) -> D16 (Jensen wiring / Xi sign change for A > 0) -> D17 (N3 annulus) -> D18 (assembly) -> honline."
+ ],
+ "pins": {
+  "repo_head": "13bbd178082b415af8631838a8cfc66a50f91d0b",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/J3Shift.lean",
+   "formal/RhAttack/TrapzAliasing.lean"
+  ]
+ }
+}

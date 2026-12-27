@@ -1739,12 +1739,31 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     targeted + full build green (17454 jobs, 0 errors); axiom probe clean
     `[propext, Classical.choice, Quot.sound]`; four gates PASS.
 
-    What remains: the D13 two-sided annulus estimate is COMPLETE (upper
-    0572, lower 0573 via compactness).  Next D14 (h/branch/strip machinery) →
-    D15 (quadrature + aliasing instantiation, N ≈ 2000–2600 at α ≈ 0.0042,
-    M = ffunAnnulusM; requires first porting `scripts/rh/validated/` into
-    `formal/`) → D16 (Jensen wiring / Xi sign change for A > 0) → D17 (N3
-    annulus) → D18 (assembly) → honline.
+    **J3 QUADRATURE CORE PORTED into formal/ 2026-12-27**
+    (discovery 0574, unit 269, commit `13bbd17`): the two self-contained,
+    Mathlib-only validated J3 machinery files move from `scripts/rh/validated/`
+    into the built `formal/` tree as the core D15 quadrature prerequisites
+    (orphan leaves, the J1 pattern — built by targeted build, not yet imported):
+    `RhAttack.J3Shift` (from `contour_shift_fourier_decay.lean`) hosts
+    `J3Shift.strip` + `J3Shift.norm_integral_exp_mul_le` (contour-shift
+    Fourier-coefficient decay ‖∫₀^{2π} g·e^{-ikt} dt‖ ≤ 2π·M·e^{-kα'} for a
+    2π-periodic `g` analytic and ≤ M on |Im t| < α); `RhAttack.TrapzAliasing`
+    (from `trapz_aliasing.lean`) hosts the roots-of-unity aliasing core
+    (`trapz_eq_tsum_fourierCoeffOn`, `norm_trapz_sub_fourierCoeffOn_zero_le`).
+    Both import only Mathlib; ported byte-for-byte except a header provenance
+    note. Targeted build green (8707 jobs, 0 warnings); full lake build green
+    (17454 jobs — orphan leaves verified by the targeted build); axiom probe
+    clean `[propext, Classical.choice, Quot.sound]`; four gates PASS.  The
+    other validated files (`etaEuler_bridge`, `etaEuler_upper_bound`,
+    `main_module_mechanisms`, `center_eval_*`) still depend on formal/ modules
+    or serve later steps.
+
+    What remains: the D13 two-sided annulus estimate is COMPLETE (upper 0572,
+    lower 0573) and the D15 core validated machinery is now in formal/ (0574).
+    Next D14 (h/branch/strip machinery) → D15 (quadrature + aliasing
+    instantiation, N ≈ 2000–2600 at α ≈ 0.0042, M = ffunAnnulusM) → D16 (Jensen
+    wiring / Xi sign change for A > 0) → D17 (N3 annulus) → D18 (assembly) →
+    honline.
 
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
