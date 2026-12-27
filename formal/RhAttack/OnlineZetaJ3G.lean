@@ -25,7 +25,10 @@ This module establishes the `g′` machinery:
   * `gprime_analyticOnNhd` — `g′` is analytic on the strip;
   * `deriv_hfun_periodic`, `gprime_periodic` — 2π-periodicity;
   * `gprime_norm_le` — the bound `‖g′‖ ≤ D/(2m²)` parametric in the derivative
-    bound `D` on `h′`, which the Cauchy estimate supplies in D15b.
+    bound `D` on `h′`;
+  * `exists_deriv_hfun_norm_le`, `exists_gprime_norm_le` (D15b) — the derivative bound
+    itself, by compactness plus `2π`-periodicity rather than a Cauchy estimate,
+    discharging the parametric `D`.
 
 No `sorry`, no new axioms.
 -/
@@ -123,5 +126,87 @@ lemma gprime_norm_le {D m' : ℝ} (hm' : 0 < m')
         mul_le_mul_of_nonneg_left e3 (norm_nonneg _)
     _ = ‖deriv hfun t‖ := mul_one _
     _ ≤ D := hd
+
+/-- `deriv hfun` is continuous, since `h` is entire. -/
+lemma continuous_deriv_hfun : Continuous (deriv hfun) := by
+  have h : ∀ x : ℂ, ContinuousAt (deriv hfun) x := fun x =>
+    (OnlineZetaJ3H.hfun_analyticAt x).deriv.continuousAt
+  exact continuous_iff_continuousAt.mpr h
+
+/-- **D15b: `deriv hfun` is bounded on the whole strip.**  `h` is entire and `2π`-periodic,
+so `deriv hfun` is continuous and `2π`-periodic in the real direction; a continuous
+function on a compact set is bounded, and every strip point reduces into that compact
+set by an integer shift of the real part.
+
+This deliberately takes the bound **existentially** rather than numerically.  The
+Cauchy-estimate route would need a `‖ffun‖` bound on the full strip image, whose top
+radius is `R·e^{α₀} ≈ R + 0.028`, *outside* the D13 upper bound's range `[Rin, R]`;
+periodicity sidesteps that gap entirely, and `J3Shift.norm_integral_exp_mul_le`
+takes its `M` as a variable anyway, so no numerical loss is incurred here (the
+certified numerics are instantiated separately in D15c).  NO RH CLAIM. -/
+lemma exists_deriv_hfun_norm_le :
+    ∃ D, ∀ t : ℂ, |t.im| < alphaStrip → ‖deriv hfun t‖ ≤ D := by
+  have h2pi : (0 : ℝ) < 2 * Real.pi := by linarith [Real.pi_pos]
+  have hK : IsCompact (Metric.closedBall (0 : ℂ) (2 * Real.pi + alphaStrip)) :=
+    isCompact_closedBall _ _
+  have hcont : ContinuousOn (fun t => ‖deriv hfun t‖)
+      (Metric.closedBall (0 : ℂ) (2 * Real.pi + alphaStrip)) :=
+    continuous_deriv_hfun.norm.continuousOn
+  obtain ⟨D, hD⟩ := bddAbove_def.mp (hK.bddAbove_image hcont)
+  refine ⟨D, ?_⟩
+  intro t ht
+  -- reduce the real part of `t` into `[0, 2π)`
+  set n : ℤ := ⌊t.re / (2 * Real.pi)⌋ with hn
+  have hle : (n : ℝ) ≤ t.re / (2 * Real.pi) := Int.floor_le _
+  have hlt : t.re / (2 * Real.pi) < (n : ℝ) + 1 := Int.lt_floor_add_one _
+  have hre0 : (0 : ℝ) ≤ t.re - (n : ℝ) * (2 * Real.pi) := by
+    have h := (le_div_iff₀ h2pi).mp hle
+    linarith
+  have hre1 : t.re - (n : ℝ) * (2 * Real.pi) < 2 * Real.pi := by
+    have h := (div_lt_iff₀ h2pi).mp hlt
+    have hexp : ((n : ℝ) + 1) * (2 * Real.pi)
+        = (n : ℝ) * (2 * Real.pi) + 2 * Real.pi := by ring
+    linarith
+  -- the reduced point, its coordinates, and its membership in the compact ball
+  set w : ℂ := t - (n : ℂ) * (2 * Real.pi : ℂ) with hwdef
+  have him : w.im = t.im := by
+    rw [hwdef]; simp
+  have hre : w.re = t.re - (n : ℝ) * (2 * Real.pi) := by
+    rw [hwdef]; simp
+  have hball : w ∈ Metric.closedBall (0 : ℂ) (2 * Real.pi + alphaStrip) := by
+    rw [Metric.mem_closedBall, Complex.dist_eq, sub_zero]
+    have hdecomp : (w.re : ℂ) + (w.im : ℂ) * Complex.I = w := Complex.re_add_im w
+    calc ‖w‖ = ‖(w.re : ℂ) + (w.im : ℂ) * Complex.I‖ := by rw [hdecomp]
+      _ ≤ ‖(w.re : ℂ)‖ + ‖(w.im : ℂ) * Complex.I‖ := norm_add_le _ _
+      _ = |w.re| + |w.im| := by
+          rw [Complex.norm_real, Real.norm_eq_abs, norm_mul, Complex.norm_real,
+            Real.norm_eq_abs, Complex.norm_I, mul_one]
+      _ = |t.re - (n : ℝ) * (2 * Real.pi)| + |t.im| := by rw [hre, him]
+      _ ≤ 2 * Real.pi + alphaStrip := by
+          rw [abs_of_nonneg hre0]
+          have h2 : |t.im| ≤ alphaStrip := le_of_lt ht
+          linarith [hre1]
+  have himem : (fun s => ‖deriv hfun s‖) w ∈
+      (fun s => ‖deriv hfun s‖) ''
+        (Metric.closedBall (0 : ℂ) (2 * Real.pi + alphaStrip)) :=
+    Set.mem_image_of_mem _ hball
+  have hle' : ‖deriv hfun w‖ ≤ D := hD _ himem
+  -- periodicity transports the bound from the reduced point back to `t`
+  have hper : Function.Periodic (deriv hfun) (2 * Real.pi : ℂ) :=
+    fun s => deriv_hfun_periodic s
+  have hkey : deriv hfun w = deriv hfun t := by
+    rw [hwdef]
+    exact Function.Periodic.sub_int_mul_eq hper n
+  rw [hkey] at hle'
+  exact hle'
+
+/-- **D15b: the `g′` bound with an explicit existential constant.**  Combines the strip
+lower bound for `h` (D15a) with the derivative bound above, discharging the
+parametric `D` of `gprime_norm_le`. -/
+lemma exists_gprime_norm_le :
+    ∃ M', ∀ t : ℂ, |t.im| < alphaStrip → ‖gprime t‖ ≤ M' := by
+  obtain ⟨mm, hm, hlo⟩ := norm_hfun_ge_on_strip
+  obtain ⟨D, hD⟩ := exists_deriv_hfun_norm_le
+  refine ⟨D / (2 * mm), gprime_norm_le hm hlo hD⟩
 
 end OnlineZetaJ3G
