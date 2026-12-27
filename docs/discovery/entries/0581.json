@@ -1,0 +1,25 @@
+{
+ "id": "0581",
+ "ts": "2026-12-27T09:21:49Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 276,
+ "no_rh_claim": true,
+ "title": "D15c instantiated contour shift — exponential Fourier decay e^{-kα'} for g′; D15a+D15b+D15c discharge the contour shift's hypotheses",
+ "facts": [
+  "D15c INSTANTATED CONTOUR SHIFT.  RhAttack/OnlineZetaJ3G.lean grows 212 -> 260 lines (namespace OnlineZetaJ3G, commit 92dbe6a, unit 276) with `alphaShift := alphaStrip / 2` (plus `alphaStrip_pos`, `alphaShift_nonneg`, `alphaShift_lt`), `norm_integral_gprime_exp_mul_le : 0 ≤ α' < alphaStrip → ‖∫₀^{2π} g′(x)·e^{-ikx} dx‖ ≤ 2π·M′·e^{-kα'}`, `exists_norm_integral_gprime_exp_mul_le` (existential in `M`, the shape `TrapzAliasing` consumes), and the concrete instance `exists_norm_integral_gprime_exp_mul_le_shift` at `alphaShift = 1/500`.  NO RH CLAIM.",
+  "D15a+D15b+D15c NOW DISCHARGE THE CONTOUR SHIFT'S HYPOTHESES.  `J3Shift.norm_integral_exp_mul_le` asks for exactly three things about its integrand: analyticity on the strip, `2π`-periodicity, and a uniform bound on the strip.  Those are `gprime_analyticOnNhd` (D15a, from `h` entire + `h ≠ 0` on the strip), `gprime_periodic` (D15a, via `deriv_comp_add_const`), and `exists_gprime_norm_le` (D15b, by compactness plus periodicity).  So the exponential Fourier decay that controls the trapezoid-rule aliasing error is now a THEOREM in the build rather than a line in the plan.  This is the analytic half of D15; the numeric half (the certified error budget at N ≈ 2000–2600) is instantiated separately in the Python layer.",
+  "WHY `alphaShift = alphaStrip / 2` AND WHY THE SHIFT DEPTH IS A FREE PARAMETER.  The contour shift only needs `0 ≤ α' < α`; the depth `α'` trades decay rate against how much room is left inside the analyticity strip.  Taking half the half-width gives a comfortable `e^{-k/500}` with a large margin, and — per the D15b lesson — costs nothing, because `norm_integral_exp_mul_le` takes `α` and `M` as implicit VARIABLES.  Keeping `α'` parametric in the main lemma means a later increment can retarget the depth by repoving only the three `alphaShift` lemmas, exactly the parametric-geometry / named-numeric-margin split used for `alphaStrip` in 0578.",
+  "THE ONLY REAL FRICTION WAS A COERCION, AND `exact_mod_cast` CLOSED IT.  `J3Shift.norm_integral_exp_mul_le` states its periodicity hypothesis with a REAL period, `∀ t : ℂ, g (t + (2 * π : ℝ)) = g t`, whereas `gprime_periodic` is stated in ℂ as `gprime (t + (2 * Real.pi : ℂ)) = gprime t`.  These differ only by the ℝ → ℂ embedding of the period, and `exact_mod_cast gprime_periodic t` discharges it without an explicit `push_cast`/`norm_cast` dance.  Worth remembering for any future use of `J3Shift` from a `ℂ`-native periodicity lemma.  Likewise the strip membership `z ∈ J3Shift.strip alphaStrip` is definitionally `|z.im| < alphaStrip`, so the bound hypothesis transfers by a bare `exact hM' z hz`.",
+  "SCRATCH-FIRST PAID OFF IMMEDIATELY.  Unlike the D15b cycle (4 iterations to EXIT=0), the D15c scratch compiled first try: EXIT=0, zero warnings, clean axioms on all four new lemmas.  The reason is structural — D15c is a 2-line application of an existing theorem to hypotheses D15a/D15b already supply, so there was no new estimate to get wrong.  Corollary discipline: when an increment is pure instantiation, budget the effort for verification (installed-module axiom probe, warning-SET diff, gate signature diff) rather than for proof search.",
+  "VERIFICATION.  Scratch-validated in /tmp/j3decay.lean before any repo edit, per house rules.  Targeted `lake build RhAttack.OnlineZetaJ3G` green with ZERO messages mentioning the module.  Full `lake build` green (EXIT=0), warning set byte-identical to the baseline under `sort` + `diff` (baseline 2080), 0 `sorryAx`, 0 J3G mentions.  `#print axioms` from the INSTALLED module returns `[propext, Classical.choice, Quot.sound]` for all five new/changed lemmas.  Runtime gates `lake exe rhattack`: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed, and the PASS/FAIL signature diffed IDENTICAL to the baseline.  No `sorry`/`admit` tactic.  Comment delimiters balanced (15/15).  Pinned Mathlib v4.33.1."
+ ],
+ "pins": {
+  "repo_head": "92dbe6a34f35f7203117fcb16db05624dcad5374",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ3G.lean"
+  ]
+ }
+}

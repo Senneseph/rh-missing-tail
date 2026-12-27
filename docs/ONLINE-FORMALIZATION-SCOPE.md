@@ -1884,18 +1884,42 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     zero `sorryAx`; axiom probe clean for all FIVE J3G lemmas; four gates
     14 PASS / 0 FAIL, signature identical to baseline.
 
+    **D15c instantiated contour shift 2026-12-27**
+    (discovery 0581, unit 276, commit 92dbe6a): `OnlineZetaJ3G` grows 212 → 260
+    lines with `alphaShift := alphaStrip / 2` (plus `alphaStrip_pos`,
+    `alphaShift_nonneg`, `alphaShift_lt`), `norm_integral_gprime_exp_mul_le :
+    0 ≤ α' < alphaStrip → ‖∫₀^{2π} g′(x)·e^{-ikx} dx‖ ≤ 2π·M′·e^{-kα'}`,
+    `exists_norm_integral_gprime_exp_mul_le` (existential in `M`, the shape
+    `TrapzAliasing` consumes), and the concrete instance at `alphaShift =
+    1/500`.  **D15a + D15b + D15c now discharge the contour shift's three
+    hypotheses** — analyticity on the strip (`gprime_analyticOnNhd`),
+    `2π`-periodicity (`gprime_periodic`), and a uniform strip bound
+    (`exists_gprime_norm_le`) — so the exponential Fourier decay controlling
+    the trapezoid-rule aliasing error is a theorem rather than a plan line.
+    The only friction was a coercion: `J3Shift` states periodicity with a REAL
+    period `(2 * π : ℝ)` while `gprime_periodic` is ℂ-native, and
+    `exact_mod_cast gprime_periodic t` closes it.  `α'` stays PARAMETRIC so a
+    later increment can retarget the depth by repoving only the three
+    `alphaShift` lemmas.  Gates: scratch green first try (unlike D15b's four
+    iterations — pure instantiation has no new estimate to get wrong);
+    targeted build green (0 module messages); full build green, warning SET
+    byte-identical to baseline, 0 `sorryAx`; axiom probe clean for all five
+    lemmas; four gates 14 PASS / 0 FAIL, signature identical to baseline.
+
     What remains: the D13 two-sided annulus estimate is COMPLETE (upper 0572,
     lower 0573), the J3 quadrature core is ported (0574), **D14 is COMPLETE**
     (0575 algebraic core: conjugate symmetry, circle/h defs, 2π-periodicity,
     real-axis identity `h = ‖ffun‖²`; 0576 analyticity: `h` entire; 0577
     structural strip zero-freeness; 0578 numeric α-annulus containment — `h`
     zero-free on |Im t| < 1/250), **D15a** lands the g′-route machinery (0579),
-    and **D15b** supplies the strip derivative bound (0580), so the analytic
-    + bounded-on-a-strip hypothesis of `J3Shift.norm_integral_exp_mul_le` is
-    now fully discharged.  Next D15c (Fourier-decay instantiation, integration
-    by parts `ĝ(k) = ĝ′(k)/(ik)`, aliasing/trapezoid instantiation at
-    N ≈ 2000–2600) → D16 (Jensen wiring → `zeroCount C |R| ffun = 1`; Xi sign
-    change for A > 0) → D17 (N3 annulus) → D18 (assembly) → honline.
+    **D15b** supplies the strip derivative bound (0580), and **D15c**
+    instantiates the contour shift (0581), so the exponential Fourier decay for
+    `g′` is proved.  Next: the integration by parts `ĝ(k) = ĝ′(k)/(ik)` (which
+    needs `g` itself, i.e. the primitive of `g′`, as an actual function — the
+    one place the g′-route still owes a construction) and the
+    aliasing/trapezoid instantiation at N ≈ 2000–2600 → D16 (Jensen wiring →
+    `zeroCount C |R| ffun = 1`; Xi sign change for A > 0) → D17 (N3 annulus) →
+    D18 (assembly) → honline.
 
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
