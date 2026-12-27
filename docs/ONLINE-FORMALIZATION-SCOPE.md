@@ -1834,16 +1834,41 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     figure was mis-scoped to rebuilt deps only) and zero mentioning J3H;
     axiom probe clean for all SEVEN new lemmas; four gates 14 PASS / 0 FAIL.
 
+    **D15a g′-route machinery 2026-12-27**
+    (discovery 0579, unit 274, commit `80f3dd7`): new orphan-leaf module
+    `OnlineZetaJ3G.lean` (127 lines) opens D15 on the **g′-route**, which is
+    forced because Mathlib has NO "zero-free + simply connected ⇒ analytic
+    log" theorem — the branch `L = (1/2)·log h` cannot be taken directly.
+    Instead `g′ = (1/2)·h′/h` is analytic wherever `h` is analytic and nonzero,
+    and D14 supplies exactly those facts.  New: `norm_starRingEnd` (isometry),
+    `norm_hfun_ge_on_strip : ∃ m′ > 0, |Im t| < 1/250 → m′ ≤ ‖hfun t‖` (both
+    factors of `h` are `‖ffun‖` at annulus points — the second via
+    `circleW t = conj (circleZ (conj t))`, conjugation preserving |Im| — so the
+    D13 compactness minimum gives `m²`), `gprime`, `gprime_analyticOnNhd`
+    (from `AnalyticAt.deriv` + `AnalyticAt.div`), `deriv_hfun_periodic` /
+    `gprime_periodic` (via `deriv_comp_add_const` + `funext hfun_periodic`),
+    and `gprime_norm_le : ‖g′ t‖ ≤ D/(2·m′)` kept PARAMETRIC in the derivative
+    bound `D`, which D15b supplies by a Cauchy estimate.  Traps:
+    `analyticAt_const`'s implicit is `v` not `c`; `show` trips
+    `linter.style.show` when restating a definitional unfolding (use a named
+    `have` + `exact`); `gcongr` cannot chain the two division steps — clear
+    denominators with `le_div_iff₀`/`div_le_one`.  Gates: targeted build green
+    (9407 jobs, 0 module messages); full build green (17454 jobs, warnings
+    identical to the 2054 baseline, zero mentioning J3G); axiom probe clean for
+    all SIX lemmas; four gates 14 PASS / 0 FAIL.
+
     What remains: the D13 two-sided annulus estimate is COMPLETE (upper 0572,
-    lower 0573), the J3 quadrature core is ported (0574), and **D14 is
-    COMPLETE** (0575 algebraic core: conjugate symmetry, circle/h defs,
-    2π-periodicity, real-axis identity `h = ‖ffun‖²`; 0576 analyticity: `h`
-    entire; 0577 structural strip zero-freeness; 0578 numeric α-annulus
-    containment — `h` zero-free on |Im t| < 1/250).  Next D15 (quadrature +
-    aliasing instantiation on `J3Shift`/`TrapzAliasing`, contour shift at the
-    concrete α₀ = 1/250, N ≈ 2000–2600, M = ffunAnnulusM) → D16 (Jensen wiring
-    → `zeroCount C |R| ffun = 1`; Xi sign change for A > 0) → D17 (N3 annulus)
-    → D18 (assembly) → honline.
+    lower 0573), the J3 quadrature core is ported (0574), **D14 is COMPLETE**
+    (0575 algebraic core: conjugate symmetry, circle/h defs, 2π-periodicity,
+    real-axis identity `h = ‖ffun‖²`; 0576 analyticity: `h` entire; 0577
+    structural strip zero-freeness; 0578 numeric α-annulus containment — `h`
+    zero-free on |Im t| < 1/250), and **D15a** lands the g′-route machinery
+    (0579).  Next D15b (Cauchy bound `D` for `h′` over the annulus → the
+    `‖g′‖ ≤ M′` hypothesis `J3Shift.norm_integral_exp_mul_le` consumes) → D15c
+    (Fourier-decay instantiation, integration by parts `ĝ(k) = ĝ′(k)/(ik)`,
+    aliasing/trapezoid instantiation at N ≈ 2000–2600, M = ffunAnnulusM) →
+    D16 (Jensen wiring → `zeroCount C |R| ffun = 1`; Xi sign change for A > 0)
+    → D17 (N3 annulus) → D18 (assembly) → honline.
 
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:

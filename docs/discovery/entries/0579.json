@@ -1,0 +1,27 @@
+{
+ "id": "0579",
+ "ts": "2026-12-27T09:12:44Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 274,
+ "no_rh_claim": true,
+ "title": "D15a g′-route machinery: OnlineZetaJ3G logarithmic derivative — strip analyticity, 2π-periodicity, h lower bound m², ‖g′‖ ≤ D/(2m²)",
+ "facts": [
+  "D15a g′-ROUTE MACHINERY.  New orphan-leaf module RhAttack/OnlineZetaJ3G.lean (127 lines, namespace OnlineZetaJ3G, commit 80f3dd7, unit 274): `norm_starRingEnd`, `norm_hfun_ge_on_strip`, `gprime`, `gprime_analyticOnNhd`, `deriv_hfun_periodic`, `gprime_periodic`, `gprime_norm_le`.  First D15 increment.  NO RH CLAIM: pure Fourier/analytic machinery.",
+  "WHY the g′-route.  Mathlib has NO \"zero-free + simply connected ⇒ analytic log\" theorem, so the branch `L = (1/2)·log h` of the J3 integrand's continuation cannot be taken directly.  The g′-route sidesteps the branch: `g′ = (1/2)·h′/h` is analytic wherever `h` is analytic and nonzero, and D14 supplies exactly those two facts (`hfun_analyticOnNhd` from 0576, `hfun_ne_zero_on_strip` from 0578).  The contour shift `J3Shift.norm_integral_exp_mul_le` then converts strip-analyticity into exponential Fourier-coefficient decay, and integration by parts transfers the decay from `g′` back to `g`.  NOTE the repo does contain an `Ap3StrongPNTPrefix.LogOfAnalyticFunction` that builds such a primitive via `DifferentiableOn.isExactOn_ball` — a viable alternative route, but the g′-route is what the plan specifies and needs strictly less machinery.",
+  "Lower bound for h on the strip: `norm_hfun_ge_on_strip : ∃ m' > 0, |Im t| < 1/250 → m' ≤ ‖hfun t‖`.  Both factors of `h` are `‖ffun‖` evaluated at points of the D12/D13 annulus: the first is `circleZ t`, the second is `circleW t = conj (circleZ (conj t))`, and conjugation preserves `|Im|` (so `conj t` is still in the strip).  The D13 compactness minimum `OnlineZetaAnnulusBound.norm_ffun_bounded_below_on_annulus` therefore yields the bound `m²`, transported across the conjugation by the isometry `norm_starRingEnd : ‖starRingEnd ℂ z‖ = ‖z‖` (i.e. `starRingEnd_eq_conj` + `Complex.norm_conj`).  This is the denominator control that makes the quotient `h′/h` bounded.",
+  "Analyticity: `gprime_analyticOnNhd : AnalyticOnNhd ℂ gprime (J3Shift.strip alphaStrip)`, assembled from `AnalyticAt.deriv` (Mathlib/Analysis/Calculus/FDeriv/Analytic.lean:467) applied to `hfun` entire, then `AnalyticAt.div` (Mathlib/Analysis/Analytic/Constructions.lean:1115) against the D14 zero-freeness.  Periodicity: `deriv_hfun_periodic` via `deriv_comp_add_const` (Mathlib/Analysis/Calculus/Deriv/Shift.lean:71) combined with `funext hfun_periodic`, then `gprime_periodic`.",
+  "The bound is kept PARAMETRIC in the derivative bound `D`: `gprime_norm_le : 0 < m' → (m' ≤ ‖h t‖) → (‖h′ t‖ ≤ D) → ‖g′ t‖ ≤ D/(2·m')`.  Supplying `D` — a Cauchy estimate for `h′` over the annulus — is D15b.  This mirrors the 0577/0578 structural-vs-numeric split and keeps the algebra separable from the numerics.  Note the in-repo precedent `Ap3StrongPNTPrefix.DerivativeBound` (`‖deriv f z‖ ≤ 16·M·R²/(R−r)³`, Borel–Carathéodory) is a candidate source for `D`, though it is stated for a real-part bound vanishing at the origin and would need adapting to the annulus.",
+  "Traps: (a) `analyticAt_const`'s implicit constant is named `v`, NOT `c` — `(c := …)` is an invalid-argument-name error; (b) the `show` tactic trips `linter.style.show` (\"should only be used to indicate intermediate goal states\") when it is used to restate a definitional unfolding — use a named `have` at the unfolded type plus `exact` instead, which is lint-clean; (c) `gcongr` CANNOT chain the two division steps in the norm bound — clear denominators with `le_div_iff₀` and `div_le_one`, then finish with `mul_le_mul_of_nonneg_left`; (d) `field_simp` alone closes the `‖g′‖ * (2·m')` rearrangement, a trailing `ring` then fails with 'No goals to be solved'.",
+  "Gates: targeted `lake build RhAttack.OnlineZetaJ3G` green (9407 jobs, EXIT=0, ZERO messages for OnlineZetaJ3G.lean); full `lake build` green (17454 jobs, EXIT=0) with warnings IDENTICAL to the 2054 baseline and zero mentioning J3G; zero `^error:` lines and zero `sorryAx` in the full log (the single `info:` line at W2Bound.lean:31 is pre-existing — present in both the 0577 and 0578 baseline logs); installed-module axiom probe clean `[propext, Classical.choice, Quot.sound]` for ALL SIX new lemmas; four rhattack runtime gates PASS (14 PASS / 0 FAIL, EXIT=0) with B-3/B-4/B-5 CROSS-CHECK PASS and E7a replayed.  Commit 80f3dd7.",
+  "Next: D15b — the Cauchy/derivative bound `D` for `h′` over the annulus, which completes the `‖g′‖ ≤ M'` hypothesis that `J3Shift.norm_integral_exp_mul_le` consumes; then the Fourier-decay instantiation, integration by parts `ĝ(k) = ĝ′(k)/(ik)`, and the aliasing/trapezoid instantiation at N ≈ 2000–2600.  Then D16 (Jensen wiring → `zeroCount C |R| ffun = 1`; Xi sign change for A > 0) → D17 (N3 annulus) → D18 (assembly) → honline."
+ ],
+ "pins": {
+  "repo_head": "80f3dd7ef3ed45b1a9308664dfe01c4ad0c9d730",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ3G.lean"
+  ]
+ }
+}
