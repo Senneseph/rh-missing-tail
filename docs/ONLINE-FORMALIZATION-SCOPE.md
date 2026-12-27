@@ -1695,12 +1695,36 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     clean; targeted + full build green (17454 jobs); axiom probe clean
     (all 15); four gates PASS.
 
-    What remains: the whole-annulus NUMERIC assembly itself (case-split
-    `Re s` at `107/100`, `−7/100`, `0`, `1`; GAP-threshold the `Im` split;
-    special points `s=0`/`s=1`; take the max `M` — region-2 constant
-    ~1.0e15 dominates, `‖s−1‖ ≤ R+√(1/4+T02²)` ~ 14.185, so `M` ~ 1.4e16).  Plus the D13 LOWER bound (NOT via the eta engine — 
-    lower-bounding `‖η‖ = |1−2^{1−s}||ζ||` to bound `‖ζ‖` is circular; needs 
-    a Dirichlet or direct method).
+    **J1-D13 whole-annulus NUMERIC assembly DONE 2026-12-27**
+    (discovery 0572, unit 267, commit `6bb5f05`): `OnlineZetaAnnulusBound`
+    (2027 → 2248 lines) gains the uniform bound
+    `norm_ffun_le_on_annulus : Rin ≤ ‖s−C‖ ≤ R → ‖ffun s‖ ≤ ffunAnnulusM`
+    with `ffunAnnulusM = (R+√(1/4+T02²))·(2·5040·16·(e²²·867/500))`
+    ≈ 14.185·1.0e15 ≈ 1.4e16.  Region-2's constant ≈1.0e15 dominates every
+    slice constant; the new slice `norm_ffun_le_disk_edge`
+    (93/100 < Re s ≤ 1, |Im s| ≤ 6/100, s≠1 → ‖ffun‖ ≤ 2) is the 0569
+    pole cancellation adapted to the left-of-1 edge.  The `Re s` case-split
+    (107/100, −7/100, 0, 1, 93/100) crossed with the `Im` GAP split
+    (`im_le_or_one_le` on the sliver/right edge, `im_le_or_t_lo_le` on
+    0<Re s≤1) covers every annulus point; special points s=0 (ffun=1/2),
+    s=1 (ffun=1) and the absolute edges (≤2) are ≤ ffunAnnulusM via
+    `two_le_ffunAnnulusM`.  Traps: `linter.style.whitespace` flags unspaced
+    fractions in a signature BINDER only (space
+    `(2.7182818286 : ℝ) ^ 22 * (867 / 500)`); `abs_le.mpr` wants `-(c) ≤ x`
+    (prove components by `linarith`); `positivity` cannot see through the
+    `R`/`Δ` defs; pass `C` explicitly to dodge a metavariable trap;
+    `div_le_iff₀` (subscript) is the Real form.  Scratch `/tmp/asm0572.lean`
+    clean; targeted + full build green (17454 jobs, 0 errors); axiom probe
+    clean; four gates PASS.
+
+    What remains: the D13 LOWER bound (NOT via the eta engine —
+    lower-bounding `‖η‖ = |1−2^{1−s}||ζ||` to bound `‖ζ‖` is circular; needs
+    a Dirichlet or direct method).  Then D14 (h/branch/strip machinery) →
+    D15 (quadrature + aliasing instantiation, N ≈ 2000–2600 at α ≈ 0.0042,
+    M = ffunAnnulusM; requires first porting `scripts/rh/validated/` into
+    `formal/`) → D16 (Jensen wiring / Xi sign change for A > 0) → D17 (N3
+    annulus) → D18 (assembly) → honline.
+
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
     `ffun_ne_zero_of_zeta_ne_zero` (ffun level ← ζ level via
