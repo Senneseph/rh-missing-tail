@@ -518,4 +518,42 @@ lemma norm_fourierCoeffOn_gCircle (k : ℤ) (hk : k ≠ 0) :
       = ‖fourierCoeffOn Real.two_pi_pos (fun t => gprime (t : ℂ)) k‖ / ‖(k : ℂ)‖ := by
   rw [fourierCoeffOn_gCircle k hk, norm_div, norm_mul, Complex.norm_I, mul_one]
 
+/-- **D15i foundation.**  On the real circle of period `2π`, `fourier(-k)` evaluates to
+`exp(-k·x·I)` — exactly the integrand D15c bounds.  This is the convention bridge that lets
+the D15c contour-shift estimate be read as a Fourier-coefficient decay. -/
+private lemma fourier_neg_coe (k : ℤ) (x : ℝ) :
+    fourier (-k) (x : AddCircle (2 * Real.pi)) = Complex.exp (-(k : ℂ) * (x : ℂ) * I) := by
+  rw [fourier_coe_apply]
+  congr 1
+  field_simp
+  push_cast
+  ring
+
+/-- **D15i-1 — derivative Fourier decay (mode `k ≥ 0`).**  The `k`-th Fourier coefficient of
+`g′` inherits D15c's exponential decay: `fourierCoeffOn g′ k` is the D15c contour-shift
+integral normalised by `2π`, so `‖ĝ′(k)‖ ≤ M′ e^{-kα'}` for every `0 ≤ α' < α`.  This is the
+first step of transferring the analytic decay to the integrand `g` itself, via the D15h
+integration by parts `‖ĝ(k)‖ = ‖ĝ′(k)‖/‖(k : ℂ)‖`. -/
+lemma norm_fourierCoeffOn_gprime_coe_le {M' α' : ℝ}
+    (hM' : ∀ t : ℂ, |t.im| < alphaStrip → ‖gprime t‖ ≤ M')
+    (hα' : 0 ≤ α') (hα'l : α' < alphaStrip) (k : ℕ) :
+    ‖fourierCoeffOn Real.two_pi_pos (fun t => gprime (t : ℂ)) (k : ℤ)‖
+      ≤ M' * Real.exp (-(k : ℝ) * α') := by
+  have key : fourierCoeffOn Real.two_pi_pos (fun t => gprime (t : ℂ)) (k : ℤ)
+      = ((1 : ℝ) / (2 * Real.pi)) • ∫ x in (0:ℝ)..(2*Real.pi),
+          gprime (x:ℂ) * exp (-(k:ℂ)*(x:ℂ)*I) := by
+    rw [fourierCoeffOn_eq_integral (fun t => gprime (t:ℂ)) (k:ℤ) Real.two_pi_pos, sub_zero]
+    congr 1
+    refine intervalIntegral.integral_congr ?_
+    intro x _
+    beta_reduce
+    rw [fourier_neg_coe]
+    push_cast
+    simp [mul_comm]
+  rw [key, norm_smul_of_nonneg (by positivity)]
+  calc (1 : ℝ) / (2 * Real.pi) * ‖∫ x in (0:ℝ)..(2*Real.pi), gprime (x:ℂ) * exp (-(k:ℂ)*(x:ℂ)*I)‖
+      ≤ (1 : ℝ) / (2 * Real.pi) * ((2 * Real.pi) * M' * Real.exp (-(k : ℝ) * α')) :=
+        mul_le_mul_of_nonneg_left (norm_integral_gprime_exp_mul_le hM' hα' hα'l k) (by positivity)
+    _ = M' * Real.exp (-(k : ℝ) * α') := by field_simp
+
 end OnlineZetaJ3G
