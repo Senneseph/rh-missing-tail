@@ -1,0 +1,25 @@
+{
+ "id": "0597",
+ "ts": "2026-12-28T12:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 292,
+ "no_rh_claim": true,
+ "title": "D16d-step2 trapz→circleAverage consolidation — OnlineZetaJ3G gains norm_trapz_sub_circleAverage_le: the trapezoid sum bounds the Jensen circle mean with the explicit aliasing error from trapz_gCircle_error rewritten through the D16d bridge, the link transferring a certified quadrature value onto the analytic circle mean for the D16d numeric assembly",
+ "facts": [
+  "THE RESULT.  One lemma in RhAttack/OnlineZetaJ3G.lean (namespace OnlineZetaJ3G, commit f01a967, unit 292; module 871 → 885 lines): **`norm_trapz_sub_circleAverage_le (N : ℕ) (hN : 1 ≤ N) : ∃ M α : ℝ, 0 ≤ M ∧ 0 < α ∧ ‖(N : ℂ)⁻¹ * ∑ j ∈ Finset.range N, (gCircle (2 * Real.pi * (j : ℝ) / N) : ℂ) - (Real.circleAverage (fun s => Real.log ‖ffun s‖) C R : ℂ)‖ ≤ 2 * M * Real.exp (-((N : ℝ) * α)) / (1 - Real.exp (-((N : ℝ) * α)))`**.  The trapezoid sum bounds the Jensen circle mean with the explicit aliasing error from the D15i-6 decay bound.  NO RH CLAIM.",
+  "THE ROLE.  D16d-step2 consolidation.  `trapz_gCircle_error` bounds the trapezoid sum against `fourierCoeffOn Real.two_pi_pos (fun t => (gCircle t : ℂ)) 0`; the D16d bridge `circleAverage_log_norm_eq_fourierCoeffOn_zero` identifies that Fourier-0 coefficient with `(Real.circleAverage (fun s => Real.log ‖ffun s‖) C R : ℂ)`.  This lemma composes the two, so a Python-certified trapezoid value plus the aliasing error bound the analytic circle mean `A + log‖ffun C‖` directly.  It is the spine the D16d numeric assembly uses to move a quadrature certificate onto the analytic quantity.  NO RH CLAIM.",
+  "THE PROOF.  Three tactics: `obtain ⟨M, α, hM, hα, herr⟩ := trapz_gCircle_error N hN`; `rw [← circleAverage_log_norm_eq_fourierCoeffOn_zero] at herr` (the reverse rewrite turns the Fourier-0 coefficient inside `herr` into the circle mean); `exact ⟨M, α, hM, hα, herr⟩`.  NO RH CLAIM.",
+  "TRAPS (new).  (i) The bridge must be applied with `←` (reverse): `trapz_gCircle_error`'s conclusion contains the bridge's RHS `fourierCoeffOn … 0`, which has to become the bridge's LHS `(Real.circleAverage … : ℂ)`.  (ii) `OnlineZetaJ3G` is a LEAF module — no other `RhAttack` file imports it, so the full `lake build` re-verifies J3G plus the cached tree (17454 jobs) and re-emits the whole warning corpus (2080), keeping the baseline set-diff meaningful.  (iii) The `∑ j ∈ Finset.range N` big-operator needs the unicode `∈`, not ASCII `in`.  NO RH CLAIM.",
+  "VERIFICATION.  Scratch /tmp/consol.lean green (EXIT=0) under J3G's exact opens + namespace.  Targeted `lake build RhAttack.OnlineZetaJ3G` green (EXIT=0, 9408 jobs, 0 module messages).  Full `lake build` green (EXIT=0, 17454 jobs); warning SET identical to the 0584 baseline via bare `grep 'warning:' | sort` + diff (2080 = 2080), 0 genuine errors.  Axiom probe against the INSTALLED module: [propext, Classical.choice, Quot.sound].  Runtime gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  Hygiene: 0 sorry/admit, 0 new axioms, 0 backslashes, trailing newline, all new lines under 100 chars.  NO RH CLAIM.",
+  "NEXT (D16d numeric phase).  (1) Pin a concrete error constant: `α = alphaShift = 1/500` is concrete, but `M = max M' (max |lo| |hi|)` is existential — `M' = D/(2·mm)` with `D` from the compactness derivative bound `exists_deriv_hfun_norm_le` and `mm`/`m` from the compactness annulus lower bound `norm_ffun_bounded_below_on_annulus` (both `exists_isMinOn` / closed-ball-max, NOT clean rationals), so a rational upper bound on `M` requires re-deriving those with explicit constants.  (2) Certify the trapezoid sum `trapz_N` by Python interval arithmetic over a certified `‖ffun‖` evaluator; the repo's pointwise-evaluation pattern is the large generated `OnlineZetaEtaC0Eval` module (term-by-term `norm_num`, about 4000 lines for one point).  (3) Combine via `norm_trapz_sub_circleAverage_le` + the bridge into `0 < A < 2·log(R/Rin) ≈ 0.0085`, then `zeroCount_eq_one_of_divisorSum_bounds` (D16c) yields `zeroCount C R ffun = 1`.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "f01a967a30003174f04485bae94abefe1f89f1c9",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ3G.lean"
+  ]
+ }
+}

@@ -2171,7 +2171,12 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     the Jensen↔Fourier bridge (0596): `circleAverage_log_norm_eq_fourierCoeffOn_zero`
     in `OnlineZetaJ3G` — `(circleAverage (log‖ffun‖) C R : ℂ) = fourierCoeffOn (2π) gCircle 0`
     — identifying the circle mean with the 0-th Fourier coefficient that the D15i-6
-    trapz/aliasing error bound controls.  Next: the D16d numeric phase — pin the
+    trapz/aliasing error bound controls.  **D16d-step2** lands the
+    trapz→circleAverage consolidation (0597):
+    `norm_trapz_sub_circleAverage_le` in `OnlineZetaJ3G` — the trapezoid
+    sum bounds the circle mean with the explicit aliasing error, the bridge
+    rewriting the Fourier-0 coefficient into the circle mean.  Next: the
+    D16d numeric phase — pin the
     concrete error constant `M` (`α = alphaShift = 1/500` is concrete), certify the
     trapezoid sum `trapz_N`, and combine via the bridge into the two numeric bounds
     `0 < S < 2·log(R/(R−3/100)) ≈ 0.0085` (true `S ≈ 0.0047`) — then bridge
