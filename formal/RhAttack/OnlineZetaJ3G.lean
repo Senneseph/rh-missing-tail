@@ -850,4 +850,22 @@ lemma trapz_gCircle_error (N : ℕ) (hN : 1 ≤ N) :
     (fun t => (gCircle t : ℂ)) N hN M α hM hα hdec hser
   exact ⟨M, α, hM, hα, hcons⟩
 
+/-- `circleMap C R θ` is the repository circle `circleZ` at the real parameter `θ`. -/
+lemma circleMap_C_R_eq_circleZ (θ : ℝ) : circleMap C R θ = circleZ (θ : ℂ) := by
+  simp only [circleMap, circleZ]
+  ring_nf
+
+/-- **D16d bridge (Jensen ↔ Fourier).**  The Jensen circle mean of `log‖ffun‖` around `C`
+equals the `0`-th Fourier coefficient of the quadrature integrand `gCircle`.  This lets the
+D15i-6 trapezoid/aliasing error bound — which controls exactly this coefficient — certify
+the upper bound on the Jensen mean `A`.  NO RH CLAIM. -/
+lemma circleAverage_log_norm_eq_fourierCoeffOn_zero :
+    (Real.circleAverage (fun s => Real.log ‖ffun s‖) C R : ℂ)
+      = fourierCoeffOn Real.two_pi_pos (fun t => (gCircle t : ℂ)) 0 := by
+  rw [Real.circleAverage_def]
+  have hcm : ∀ θ : ℝ, (Real.log ‖ffun (circleMap C R θ)‖ : ℂ) = (gCircle θ : ℂ) := by
+    intro θ; simp only [gCircle, circleMap_C_R_eq_circleZ]
+  rw [intervalIntegral.integral_congr (fun θ _ => hcm θ)]
+  rw [fourierCoeffOn_eq_integral (fun t => (gCircle t : ℂ)) 0 Real.two_pi_pos]
+  simp only [sub_zero, neg_zero, fourier_zero, one_smul, inv_eq_one_div]
 end OnlineZetaJ3G
