@@ -2159,10 +2159,15 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     **D15i-6** instantiates the trapezoid consumer, bounding the quadrature error for
     `gCircle` at every `N ≥ 1` (0592); **D16a** opens the disk-count phase with the
     Jensen wiring `circleAverage_log_norm_ffun` in the new module `OnlineZetaJensen`
-    (0593).  Next: D16 continues — zero localization via the D13 annulus lower bound,
-    the quadrature upper bound on `A` (via the D15i-6 trapz feed), the Xi sign change
-    for `A > 0`, together giving `zeroCount C |R| ffun = 1` →
-    D17 (N3 annulus) → D18 (assembly) → honline.
+    (0593).  **D16b** lands the zero-localization core (0594): zeros of `ffun` in
+    `closedBall C |R|` lie strictly inside `Rin = R − 3/100` (the J1 annulus
+    `R − 3/100 ≤ ‖z − C‖ ≤ R + 3/100` is zero-free), divisor support points are
+    zeros, the divisor of the entire `ffun` is nonnegative, and the termwise Jensen
+    comparison `divisor_mul_log_ge` gives every divisor term the `log(R/Rin)` weight.
+    Next: D16c — the finsum comparison `A ≥ (zeroCount C |R| ffun : ℝ)·log(R/Rin)`
+    and the combination lemma, then the quadrature upper bound on `A` (via the
+    D15i-6 trapz feed) and the Xi sign change for `A > 0`, together giving
+    `zeroCount C |R| ffun = 1` → D17 (N3 annulus) → D18 (assembly) → honline.
 
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
