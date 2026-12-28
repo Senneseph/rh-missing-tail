@@ -701,4 +701,120 @@ lemma exists_fourierCoeffOn_gCircle_coe_le :
     exact abs_le.mpr ⟨h2, h1⟩
   exact norm_fourierCoeffOn_gCircle_coe_le_int hM' hC alphaShift_nonneg alphaShift_lt k
 
+lemma liftIoc_periodic_coe {f : ℝ → ℂ} [Fact (0 < 2 * Real.pi)]
+    (hf : Function.Periodic f (2 * Real.pi)) (x : ℝ) :
+    AddCircle.liftIoc (2 * Real.pi) 0 f (x : AddCircle (2 * Real.pi)) = f x := by
+  set e := AddCircle.equivIoc (2 * Real.pi) 0 (x : AddCircle (2 * Real.pi)) with he
+  have hmem : (e : ℝ) ∈ Set.Ioc 0 (0 + 2 * Real.pi) := e.prop
+  have hrep : ((e : ℝ) : AddCircle (2 * Real.pi)) = (x : AddCircle (2 * Real.pi)) := by
+    rw [he]; exact AddCircle.coe_equivIoc
+  have hlift : AddCircle.liftIoc (2 * Real.pi) 0 f
+      ((e : ℝ) : AddCircle (2 * Real.pi)) = f (e : ℝ) :=
+    AddCircle.liftIoc_coe_apply hmem
+  have hsub : (((e : ℝ) - x : ℝ) : AddCircle (2 * Real.pi)) = 0 := by
+    rw [AddCircle.coe_sub, hrep]; simp
+  rw [AddCircle.coe_eq_zero_iff] at hsub
+  obtain ⟨n, hn⟩ := hsub
+  have hfyx : f (e : ℝ) = f x := by
+    have hn' : (n : ℤ) • (2 * Real.pi) = (e : ℝ) - x := hn
+    rw [zsmul_eq_mul] at hn'
+    have hreq : (e : ℝ) = x + (n : ℝ) * (2 * Real.pi) := by linarith
+    have h2 : f (x + (n : ℝ) * (2 * Real.pi)) = f x := (hf.int_mul n) x
+    rw [hreq]; exact h2
+  calc AddCircle.liftIoc (2 * Real.pi) 0 f (x : AddCircle (2 * Real.pi))
+      = AddCircle.liftIoc (2 * Real.pi) 0 f ((e : ℝ) : AddCircle (2 * Real.pi)) := by rw [hrep]
+    _ = f (e : ℝ) := hlift
+    _ = f x := hfyx
+
+lemma summable_fourierCoeffOn_gCircle :
+    Summable (fourierCoeffOn Real.two_pi_pos (fun t => (gCircle t : ℂ))) := by
+  obtain ⟨M, α, hα, _, hdec⟩ := exists_fourierCoeffOn_gCircle_coe_le
+  have hQ0 : 0 ≤ Real.exp (-α) := (Real.exp_pos _).le
+  have hQ1 : Real.exp (-α) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
+  have hsumQ : Summable fun n : ℕ => Real.exp (-α) ^ n :=
+    summable_geometric_of_lt_one hQ0 hQ1
+  have hmaj_nat : Summable fun n : ℕ => M * Real.exp (-α) ^ n := hsumQ.mul_left M
+  have hmaj_neg : Summable fun n : ℕ => M * Real.exp (-α) * Real.exp (-α) ^ n :=
+    hsumQ.mul_left (M * Real.exp (-α))
+  have hmaj : Summable fun k : ℤ => M * Real.exp (-((k.natAbs : ℝ)) * α) := by
+    refine Summable.of_nat_of_neg_add_one ?pos ?neg
+    · have hfeq : (fun n : ℕ => M * Real.exp (-(((n : ℤ).natAbs : ℝ)) * α))
+        = fun n => M * Real.exp (-α) ^ n := by
+        funext n
+        have hna : ((n : ℤ).natAbs : ℝ) = (n : ℝ) := by rw [Int.natAbs_natCast]
+        rw [hna]
+        have hexp : Real.exp (-((n : ℝ)) * α) = Real.exp (-α) ^ n := by
+          rw [← Real.exp_nat_mul]; congr 1; ring_nf
+        rw [hexp]
+      rw [hfeq]; exact hmaj_nat
+    · have hfeq : (fun n : ℕ => M * Real.exp (-(((-(↑n + 1) : ℤ).natAbs : ℝ)) * α))
+        = fun n => M * Real.exp (-α) * Real.exp (-α) ^ n := by
+        funext n
+        have hna : ((-(↑n + 1) : ℤ).natAbs : ℝ) = (n : ℝ) + 1 := by
+          have h2 : (-(↑n + 1) : ℤ).natAbs = n + 1 := by
+            rw [Int.natAbs_neg]
+            have h3 : (↑n + 1 : ℤ) = ↑(n + 1) := by simp
+            rw [h3, Int.natAbs_natCast]
+          rw [h2]
+          simp
+        rw [hna]
+        have hexp : Real.exp (-(((n : ℝ) + 1)) * α) = Real.exp (-α) ^ (n + 1) := by
+          rw [← Real.exp_nat_mul]; congr 1; push_cast; ring_nf
+        rw [hexp, pow_succ]; ring_nf
+      rw [hfeq]; exact hmaj_neg
+  exact Summable.of_norm_bounded hmaj hdec
+
+lemma hser_gCircle [Fact (0 < 2 * Real.pi)] (x : ℝ) :
+    HasSum (fun k : ℤ => fourierCoeffOn Real.two_pi_pos (fun t => (gCircle t : ℂ)) k *
+      cexp ((k : ℂ) * (x : ℂ) * I)) ((gCircle x : ℂ)) := by
+  let gL : AddCircle (2 * Real.pi) → ℂ :=
+    AddCircle.liftIoc (2 * Real.pi) 0 (fun t => (gCircle t : ℂ))
+  have hfL : Function.Periodic (fun t : ℝ => (gCircle t : ℂ)) (2 * Real.pi) := by
+    intro t
+    rw [Complex.ofReal_inj]
+    exact gCircle_periodic t
+  have hfc (k : ℤ) : fourierCoeffOn Real.two_pi_pos (fun t => (gCircle t : ℂ)) k =
+      fourierCoeff gL k := by
+    dsimp [gL]
+    rw [fourierCoeff_liftIoc_eq]
+    simp [zero_add]
+  have hsumL : Summable (fourierCoeff gL) := by
+    have h := summable_fourierCoeffOn_gCircle
+    convert h using 1
+    ext k
+    exact (hfc k).symm
+  have hcont_gL : Continuous gL := by
+    dsimp [gL]
+    apply AddCircle.liftIoc_zero_continuous
+    · have h := hfL 0
+      simpa [sub_zero] using h.symm
+    · have hgcont : Continuous (fun t : ℝ => (gCircle t : ℂ)) := by
+        exact Complex.continuous_ofReal.comp gCircle_continuous
+      exact hgcont.continuousOn
+  let gLcm : C(AddCircle (2 * Real.pi), ℂ) := ⟨gL, hcont_gL⟩
+  have hsumLcm : Summable (fourierCoeff gLcm) := hsumL
+  have hx := has_pointwise_sum_fourier_series_of_summable (f := gLcm) hsumLcm
+    (x : AddCircle (2 * Real.pi))
+  have hx' : HasSum (fun i => fourierCoeff gL i • fourier i (x : AddCircle (2 * Real.pi)))
+      (gL (x : AddCircle (2 * Real.pi))) := by
+    simpa only [gLcm, ContinuousMap.coe_mk] using hx
+  have hlift : gL (x : AddCircle (2 * Real.pi)) = (gCircle x : ℂ) := by
+    dsimp [gL]
+    rw [liftIoc_periodic_coe hfL x]
+  rw [hlift] at hx'
+  have hcoeff (k : ℤ) : fourierCoeff gL k • fourier k (x : AddCircle (2 * Real.pi)) =
+      fourierCoeffOn Real.two_pi_pos (fun t => (gCircle t : ℂ)) k *
+        cexp ((k : ℂ) * (x : ℂ) * I) := by
+    rw [hfc k]
+    have hfour : fourier k (x : AddCircle (2 * Real.pi)) =
+        cexp ((k : ℂ) * (x : ℂ) * I) := by
+      rw [fourier_coe_apply]
+      congr 1
+      field_simp
+      push_cast
+      ring
+    rw [hfour]
+    simp [smul_eq_mul]
+  simpa only [hcoeff] using hx'
+
 end OnlineZetaJ3G
