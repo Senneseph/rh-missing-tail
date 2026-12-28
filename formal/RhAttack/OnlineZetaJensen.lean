@@ -15,6 +15,7 @@ import RhAttack.OnlineZetaC0Nonzero
 import RhAttack.OnlineZetaDiskGeom
 import RhAttack.OnlineZetaJ1Band
 import RhAttack.OnlineZetaJ1Annulus
+import RhAttack.OnlineZetaDisk
 
 open Complex Set Filter MeromorphicOn Metric BigOperators
 open scoped Topology
@@ -151,5 +152,139 @@ lemma divisor_mul_log_ge (u : ℂ) :
     have hpos : (0 : ℝ) < divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) u :=
       Int.cast_pos.mpr (lt_of_le_of_ne (divisor_ffun_nonneg u) (Ne.symm hdu))
     exact le_of_lt (mul_lt_mul_of_pos_left hkey hpos)
+
+/-- The cast of `zeroCount` to `ℝ` is the finsum of the cast divisor. -/
+lemma cast_zeroCount :
+    (zeroCount C R OnlineZetaPoleRemoved.ffun : ℝ)
+    = ∑ᶠ u : ℂ, (divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) u : ℝ) := by
+  have hfinℤ : Function.HasFiniteSupport
+      (fun u => divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) u) :=
+    divisor_closedBall_finiteSupport
+  have h := map_finsum (Int.castRingHom ℝ) hfinℤ
+  simpa [zeroCount] using h
+
+/-- **D16c-1: the weighted comparison.**  The constant weight `log (R / Rin)`
+times the (cast) zero count is bounded by the Jensen divisor sum: every divisor
+term dominates `log (R / Rin)` (D16b termwise comparison) and the divisor has
+finite support. -/
+lemma zeroCount_mul_log_Rin_le_divisorSum :
+    (zeroCount C R OnlineZetaPoleRemoved.ffun : ℝ)
+        * Real.log (R / OnlineZetaJ1Band.Rin)
+    ≤ ∑ᶠ u : ℂ, divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) u
+        * Real.log (R * ‖C - u‖⁻¹) := by
+  have hsubℝ : (fun u => (divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) u : ℝ)).support
+      ⊆ (divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|)).support := by
+    intro u hu
+    simp only [Function.mem_support, ne_eq] at hu ⊢
+    intro h
+    exact hu (by simp [h])
+  have hfinℝ : Function.HasFiniteSupport
+      (fun u => (divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) u : ℝ)) :=
+    Set.Finite.subset divisor_closedBall_finiteSupport hsubℝ
+  have hsubL : (fun u => (divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) u : ℝ)
+        * Real.log (R / OnlineZetaJ1Band.Rin)).support
+      ⊆ (divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|)).support := by
+    intro u hu
+    simp only [Function.mem_support, ne_eq] at hu ⊢
+    intro h
+    exact hu (by simp [h])
+  have hfinL : Function.HasFiniteSupport
+      (fun u => (divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) u : ℝ)
+        * Real.log (R / OnlineZetaJ1Band.Rin)) :=
+    Set.Finite.subset divisor_closedBall_finiteSupport hsubL
+  have hsubR : (fun u => divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) u
+        * Real.log (R * ‖C - u‖⁻¹)).support
+      ⊆ (divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|)).support := by
+    intro u hu
+    simp only [Function.mem_support, ne_eq] at hu ⊢
+    intro h
+    exact hu (by simp [h])
+  have hfinR : Function.HasFiniteSupport
+      (fun u => divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) u
+        * Real.log (R * ‖C - u‖⁻¹)) :=
+    Set.Finite.subset divisor_closedBall_finiteSupport hsubR
+  have hcmp : (∑ᶠ u : ℂ, (divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) u : ℝ)
+        * Real.log (R / OnlineZetaJ1Band.Rin))
+      ≤ ∑ᶠ u : ℂ, divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) u
+        * Real.log (R * ‖C - u‖⁻¹) :=
+    finsum_le_finsum' hfinL hfinR divisor_mul_log_ge
+  rw [cast_zeroCount,
+    finsum_mul' (fun u => (divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) u : ℝ))
+      (Real.log (R / OnlineZetaJ1Band.Rin)) hfinℝ]
+  exact hcmp
+
+/-- **D16c combination.**  If the Jensen divisor sum `S` satisfies
+`0 < S < 2 * log (R / Rin)`, then `ffun` has exactly one zero (counted with
+multiplicity) in `closedBall C |R|`: the lower bound forces `1 ≤ zeroCount`
+(some divisor term is nonzero), the upper bound forces `zeroCount ≤ 1`
+(via the weighted comparison and `log (R / Rin) > 0`). -/
+lemma zeroCount_eq_one_of_divisorSum_bounds
+    (hpos : 0 < ∑ᶠ u : ℂ, divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) u
+        * Real.log (R * ‖C - u‖⁻¹))
+    (hlt : ∑ᶠ u : ℂ, divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) u
+        * Real.log (R * ‖C - u‖⁻¹) < 2 * Real.log (R / OnlineZetaJ1Band.Rin)) :
+    zeroCount C R OnlineZetaPoleRemoved.ffun = 1 := by
+  have hlog : 0 < Real.log (R / OnlineZetaJ1Band.Rin) := by
+    refine Real.log_pos ((one_lt_div₀ OnlineZetaJ1Band.Rin_pos).mpr ?_)
+    change R - 3 / 100 < R
+    linarith
+  have hz2 : (zeroCount C R OnlineZetaPoleRemoved.ffun : ℝ) < 2 := by
+    by_contra h
+    have h2 : (2 : ℝ) ≤ zeroCount C R OnlineZetaPoleRemoved.ffun := not_lt.mp h
+    have hmul : (2 : ℝ) * Real.log (R / OnlineZetaJ1Band.Rin)
+        ≤ (zeroCount C R OnlineZetaPoleRemoved.ffun : ℝ)
+          * Real.log (R / OnlineZetaJ1Band.Rin) :=
+      mul_le_mul_of_nonneg_right h2 hlog.le
+    have hchain : (zeroCount C R OnlineZetaPoleRemoved.ffun : ℝ)
+          * Real.log (R / OnlineZetaJ1Band.Rin)
+        < 2 * Real.log (R / OnlineZetaJ1Band.Rin) :=
+      lt_of_le_of_lt zeroCount_mul_log_Rin_le_divisorSum hlt
+    linarith
+  have hzle : zeroCount C R OnlineZetaPoleRemoved.ffun ≤ 1 := by
+    have hlt2 : zeroCount C R OnlineZetaPoleRemoved.ffun < 2 := Int.cast_lt.mp hz2
+    omega
+  have hge : 1 ≤ zeroCount C R OnlineZetaPoleRemoved.ffun := by
+    have hne : ∃ u : ℂ, divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) u
+        * Real.log (R * ‖C - u‖⁻¹) ≠ 0 := by
+      by_contra h
+      have hall : ∀ u : ℂ, divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) u
+          * Real.log (R * ‖C - u‖⁻¹) = 0 := by
+        intro u
+        by_contra h2
+        exact h ⟨u, h2⟩
+      have hS0 : ∑ᶠ u : ℂ, divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) u
+          * Real.log (R * ‖C - u‖⁻¹) = 0 := by
+        have hf0 : (fun u : ℂ => divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) u
+            * Real.log (R * ‖C - u‖⁻¹)) = 0 := funext hall
+        rw [hf0]
+        exact finsum_zero
+      rw [hS0] at hpos
+      exact lt_irrefl _ hpos
+    obtain ⟨u, hu⟩ := hne
+    have hdu : divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) u ≠ 0 := by
+      intro h
+      apply hu
+      simp [h]
+    have hdu1 : 1 ≤ divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) u := by
+      have hnn := divisor_ffun_nonneg u
+      omega
+    have hfin : (divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|)).support.Finite :=
+      divisor_closedBall_finiteSupport
+    have hsub : (fun u : ℂ => divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) u).support
+        ⊆ (hfin.toFinset : Set ℂ) := by
+      intro v hv
+      rw [Set.Finite.coe_toFinset]
+      exact hv
+    have hsum : zeroCount C R OnlineZetaPoleRemoved.ffun
+        = ∑ v ∈ hfin.toFinset, divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) v := by
+      rw [zeroCount,
+        finsum_eq_finsetSum_of_support_subset
+          (fun u : ℂ => divisor OnlineZetaPoleRemoved.ffun (closedBall C |R|) u) hsub]
+    have hmem : u ∈ hfin.toFinset := by
+      rw [Set.Finite.mem_toFinset]
+      exact Function.mem_support.mpr hdu
+    have hsingle := Finset.single_le_sum (fun v _ => divisor_ffun_nonneg v) hmem
+    linarith
+  omega
 
 end OnlineZetaJensen
