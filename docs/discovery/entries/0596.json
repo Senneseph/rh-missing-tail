@@ -1,0 +1,25 @@
+{
+ "id": "0596",
+ "ts": "2026-12-28T09:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 291,
+ "no_rh_claim": true,
+ "title": "D16d-step1 Jensen↔Fourier bridge — OnlineZetaJ3G gains circleAverage_log_norm_eq_fourierCoeffOn_zero: (circleAverage (log‖ffun‖) C R : ℂ) = fourierCoeffOn (2π) gCircle 0, the link letting the D15i-6 trapz/aliasing error bound certify the upper bound on the Jensen mean A",
+ "facts": [
+  "THE RESULT.  Two lemmas in RhAttack/OnlineZetaJ3G.lean (namespace OnlineZetaJ3G, commit bde2f29, unit 291; module 853 → 871 lines): **`circleAverage_log_norm_eq_fourierCoeffOn_zero : (Real.circleAverage (fun s => Real.log ‖ffun s‖) C R : ℂ) = fourierCoeffOn Real.two_pi_pos (fun t => (gCircle t : ℂ)) 0`** plus the helper `circleMap_C_R_eq_circleZ (θ : ℝ) : circleMap C R θ = circleZ (θ : ℂ)`.  This is the Jensen↔Fourier bridge: the Jensen circle mean of `log‖ffun‖` equals the 0-th Fourier coefficient of the quadrature integrand `gCircle`.  NO RH CLAIM.",
+  "THE ROLE.  The D16 disk count needs `0 < A < 2·log(R/Rin)` where `A = circleAverage (log‖ffun‖) C R − log‖ffun C‖` (D16a).  The upper bound comes from the D15i-6 trapezoid/aliasing error bound `trapz_gCircle_error`, which controls exactly `fourierCoeffOn (2π) gCircle 0`.  This bridge identifies that Fourier coefficient with the circle mean, so a certified trapezoid sum + the aliasing error certify `A`.  The bridge is the pure-Lean spine of the D16d numeric phase.  NO RH CLAIM.",
+  "THE PROOF.  `Real.circleAverage_def` unfolds the mean to `(2π)⁻¹ • ∫ θ in 0..2π, log‖ffun (circleMap C R θ)‖`; `circleMap_C_R_eq_circleZ` rewrites the integrand to `gCircle` (via `intervalIntegral.integral_congr`); `fourierCoeffOn_eq_integral` at `n = 0` gives `(1/(2π)) • ∫ x in 0..2π, fourier 0 x • (gCircle x : ℂ)`; `fourier_zero` (`fourier 0 x = 1`) and `one_smul` collapse the integrand, and `inv_eq_one_div` matches the scalars.  NO RH CLAIM.",
+  "TRAPS (new).  (i) `fourier_zero'` is about `toCircle T 0 = 1`, NOT `fourier 0 x`; the right lemma is **`fourier_zero : fourier 0 x = 1`** (AddCircle.lean:146).  (ii) Casting `circleAverage` (a real) to `ℂ` makes `Complex.ofReal` distribute INTO the interval-integral integrand automatically, so the integrand is `↑(log‖ffun (circleMap C R θ)‖)` and the congruence helper `hcm` must be stated with the coercion `(… : ℂ) = (gCircle θ : ℂ)`.  (iii) `ring` FAILS on `circleMap C R θ = circleZ (θ : ℂ)` (smul-vs-mul and `θ*I` vs `I*θ` under `exp`); **`ring_nf`** closes it.  (iv) `intervalIntegral.integral_ofReal : ∫ x in a..b, ↑(f x) = ↑(∫ x in a..b, f x)` exists but was NOT needed (the cast was already distributed).  (v) J3G does NOT open `Real`, so `Real.` prefixes are required; `Real.circleAverage` is transitively available via J3G (no new import).  NO RH CLAIM.",
+  "VERIFICATION.  Scratch /tmp/bridge_j3gctx.lean green (EXIT=0, 0 warnings) under J3G's exact opens + namespace.  Targeted `lake build RhAttack.OnlineZetaJ3G` green (EXIT=0, 9408 jobs, 0 module messages).  Full `lake build` green (EXIT=0, 17454 jobs), warning SET identical to the 0584 baseline (sort+diff, 2080 = 2080), 0 genuine errors.  Axiom probe against the INSTALLED module (both lemmas): [propext, Classical.choice, Quot.sound].  Runtime gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  Hygiene: 0 sorry/admit, 0 new axioms, 0 backslashes, trailing newline, all new lines < 100 chars.  NO RH CLAIM.",
+  "NEXT (D16d numeric phase).  The remaining pieces of the numeric bound on `A`: (1) a concrete error constant — `trapz_gCircle_error` supplies `M, α` existentially (`α = alphaShift = 1/500` is concrete; `M = max M' (max |lo| |hi|)` is existential and must be pinned); (2) a certified trapezoid sum `trapz_N = (N)⁻¹ ∑_{j<N} gCircle(2πj/N)` (Python interval arithmetic over the repo's certified `‖ffun‖` evaluator); (3) combine via the bridge + `trapz_gCircle_error` into `0 < A < 2·log(R/Rin) ≈ 0.0085`, then `zeroCount_eq_one_of_divisorSum_bounds` (D16c) gives `zeroCount C R ffun = 1`.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "bde2f29b2f0c23d1d2a333a56913420b58c62c39",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ3G.lean"
+  ]
+ }
+}

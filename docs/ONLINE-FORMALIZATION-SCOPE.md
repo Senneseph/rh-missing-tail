@@ -2167,11 +2167,15 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     **D16c** completes the counting machinery (0595): `cast_zeroCount` and the
     weighted comparison `(zeroCount C R ffun : ℝ)·log(R/Rin) ≤ S` (the Jensen
     divisor sum), and the combination `zeroCount_eq_one_of_divisorSum_bounds`:
-    `0 < S < 2·log(R/Rin)` forces `zeroCount C R ffun = 1`.  Next: the two numeric
-    bounds on `S` — the quadrature upper bound `S < 2·log(R/(R−3/100)) ≈ 0.0085`
-    (via the D15i-6 trapz feed, A to ±0.003, true A ≈ 0.0047) and the lower bound
-    `0 < S` (Xi sign change on (14, 14.2), or directly from the quadrature) — then
-    bridge `zeroCount C R` to the repo's `zeroCount C |R|` (countZerosDisk) →
+    `0 < S < 2·log(R/Rin)` forces `zeroCount C R ffun = 1`.  **D16d-step1** lands
+    the Jensen↔Fourier bridge (0596): `circleAverage_log_norm_eq_fourierCoeffOn_zero`
+    in `OnlineZetaJ3G` — `(circleAverage (log‖ffun‖) C R : ℂ) = fourierCoeffOn (2π) gCircle 0`
+    — identifying the circle mean with the 0-th Fourier coefficient that the D15i-6
+    trapz/aliasing error bound controls.  Next: the D16d numeric phase — pin the
+    concrete error constant `M` (`α = alphaShift = 1/500` is concrete), certify the
+    trapezoid sum `trapz_N`, and combine via the bridge into the two numeric bounds
+    `0 < S < 2·log(R/(R−3/100)) ≈ 0.0085` (true `S ≈ 0.0047`) — then bridge
+    `zeroCount C R` to the repo's `zeroCount C |R|` (countZerosDisk) →
     D17 (N3 annulus) → D18 (assembly) → honline.
 
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
