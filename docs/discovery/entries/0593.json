@@ -1,0 +1,24 @@
+{
+ "id": "0593",
+ "ts": "2026-12-28T08:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 288,
+ "no_rh_claim": true,
+ "title": "D16a Jensen wiring — new module OnlineZetaJensen: circleAverage (log‖ffun‖) C R = ∑ᶠ divisor·log(R/‖C−u‖) + log‖ffun C‖ via AnalyticOnNhd.circleAverage_log_norm; the D16 disk-count chain begins",
+ "facts": [
+  "THE RESULT.  New module RhAttack/OnlineZetaJensen.lean (59 lines, namespace OnlineZetaJensen, commit 3dbf761, unit 288) lands the D16 Jensen wiring: **`circleAverage_log_norm_ffun : Real.circleAverage (fun s => Real.log ‖ffun s‖) C R = ∑ᶠ u, divisor ffun (closedBall C |R|) u * Real.log (R * ‖C - u‖⁻¹) + Real.log ‖ffun C‖`** (Mathlib `AnalyticOnNhd.circleAverage_log_norm`, JensenFormula.lean:377) plus the subtracted form `circleAverage_sub_log_norm_ffun` (A = divisor sum) and the helpers `C_eq_C0`, `ffun_C_ne_zero`, `R_ne_zero`.  NO RH CLAIM.",
+  "THE WIRING.  Three hypotheses feed the Jensen formula: `R ≠ 0` (from `OnlineZetaDiskGeom.R_pos`), `AnalyticOnNhd ℂ ffun (closedBall C |R|)` (from `ffun_analyticOnNhd`, ffun entire), and `ffun C ≠ 0` — the latter is J2: the DiskGeom centre `C = 1/2 + T02·I` with `T02 = T0/2 = 707/100` equals the FFunCBase point `C0 = 1/2 + (707/100)·I` (`C_eq_C0` by `Complex.ext` + `norm_num [C, C0, T02, T0]`), and `OnlineZetaC0Nonzero.ffun_C0_ne_zero` closes it.  NO RH CLAIM.",
+  "TRAPS (new).  (i) `circleAverage` is `Real.circleAverage` (MeasureTheory/Integral/CircleAverage.lean:53, namespace Real) — JensenFormula.lean only writes it bare because it opens `Real`.  (ii) `divisor` is `MeromorphicOn.divisor` (Analysis/Meromorphic/Divisor.lean:39).  (iii) `apply Complex.ext <;> simp <;> norm_num` trips `linter.unnecessarySeqFocus` (simp closes the re goal, leaving one); bullet structure `· norm_num [...]` per goal is warning-free.  (iv) A file whose last line lacks a trailing newline trips `linter.style.whitespace` ('' starts on column N) at the unterminated `end` line.  NO RH CLAIM.",
+  "VERIFICATION.  Scratch /tmp/jensen1.lean green (EXIT=0, 0 warnings).  Targeted `lake build RhAttack.OnlineZetaJensen` green (EXIT=0, 0 module messages).  Full `lake build` green (EXIT=0, 17454 jobs), warning SET identical to the 0584 baseline (sort+diff, 2080 = 2080), 0 genuine errors.  Axiom probe against the INSTALLED module (all five lemmas): [propext, Classical.choice, Quot.sound].  Runtime gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  Hygiene: 0 sorry/admit, 0 axiom declarations, delimiters balanced (6/6), 0 backslashes, trailing newline.  NO RH CLAIM.",
+  "WHAT THIS SETS UP.  The Jensen identity is the D16 foundation: A := circleAverage − log‖ffun C‖ now equals the divisor-weighted zero sum.  Next in the D16 chain: (1) zero localization — the D13 annulus lower bound pushes every zero of ffun in closedBall C |R| into the ball of radius Rin = R − 3/100, so a second zero would add ≥ log(R/(R−3/100)) to A; (2) the quadrature upper bound A < 2·log(R/(R−3/100)) via the D15i-6 trapz feed (A to ±0.003, true A ≈ 0.0047); (3) the Xi sign change on (14, 14.2) giving a genuine on-line zero u′ ∈ D, hence A > 0; together: `zeroCount C |R| ffun = 1`.  Then D17 (N3 annulus) → D18 (assembly) → honline.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "3dbf761bba539ad9928ae77a4440668c3b53f411",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJensen.lean"
+  ]
+ }
+}

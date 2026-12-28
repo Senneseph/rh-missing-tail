@@ -2118,6 +2118,22 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     probe clean ([propext, Classical.choice, Quot.sound]); runtime gates 14 PASS /
     0 FAIL, CROSS-CHECK PASS, E7a replayed.
 
+    **D16a Jensen wiring 2026-12-28**
+    (discovery 0593, unit 288, commit 3dbf761): new module
+    `OnlineZetaJensen.lean` (59 lines) lands **`circleAverage_log_norm_ffun :
+    Real.circleAverage (fun s => Real.log ‖ffun s‖) C R = ∑ᶠ u, divisor ffun
+    (closedBall C |R|) u * Real.log (R * ‖C - u‖⁻¹) + Real.log ‖ffun C‖`**
+    (Mathlib `AnalyticOnNhd.circleAverage_log_norm`) plus the subtracted form
+    `circleAverage_sub_log_norm_ffun` (A = divisor sum) and helpers `C_eq_C0`
+    (DiskGeom centre = J2 point C0), `ffun_C_ne_zero`, `R_ne_zero`.  Traps:
+    `circleAverage` is `Real.circleAverage`; `divisor` is `MeromorphicOn.divisor`;
+    `apply Complex.ext <;> simp <;> norm_num` trips `unnecessarySeqFocus` (use
+    per-goal bullets); a missing trailing newline trips `linter.style.whitespace`.
+    Gates: scratch green; targeted build green (0 module messages); full build
+    green (17454 jobs), warning SET identical to baseline (2080), 0 genuine
+    errors; axiom probe clean ([propext, Classical.choice, Quot.sound]); runtime
+    gates 14 PASS / 0 FAIL, CROSS-CHECK PASS, E7a replayed.
+
     What remains: the D13 two-sided annulus estimate is COMPLETE (upper 0572,
     lower 0573), the J3 quadrature core is ported (0574), **D14 is COMPLETE**
     (0575 algebraic core: conjugate symmetry, circle/h defs, 2π-periodicity,
@@ -2141,8 +2157,11 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     existential.  **D15i-5** lands the aliasing/trapezoid `hser` hypothesis (0591): `Summable`
     from the decay, then pointwise `hser` via `has_pointwise_sum_fourier_series_of_summable`.
     **D15i-6** instantiates the trapezoid consumer, bounding the quadrature error for
-    `gCircle` at every `N ≥ 1` (0592).  Next: D16 (Jensen wiring → `zeroCount C |R| ffun = 1`;
-    the quadrature upper bound on `A`; Xi sign change for A > 0) →
+    `gCircle` at every `N ≥ 1` (0592); **D16a** opens the disk-count phase with the
+    Jensen wiring `circleAverage_log_norm_ffun` in the new module `OnlineZetaJensen`
+    (0593).  Next: D16 continues — zero localization via the D13 annulus lower bound,
+    the quadrature upper bound on `A` (via the D15i-6 trapz feed), the Xi sign change
+    for `A > 0`, together giving `zeroCount C |R| ffun = 1` →
     D17 (N3 annulus) → D18 (assembly) → honline.
 
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
