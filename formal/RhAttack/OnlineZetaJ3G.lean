@@ -868,4 +868,18 @@ lemma circleAverage_log_norm_eq_fourierCoeffOn_zero :
   rw [intervalIntegral.integral_congr (fun θ _ => hcm θ)]
   rw [fourierCoeffOn_eq_integral (fun t => (gCircle t : ℂ)) 0 Real.two_pi_pos]
   simp only [sub_zero, neg_zero, fourier_zero, one_smul, inv_eq_one_div]
+
+/-- **D16d-step2 (trapz → circleAverage).**  The trapezoid sum approximates the Jensen circle
+mean with the explicit aliasing error from `trapz_gCircle_error`, rewritten through the D16d
+bridge.  This is the link the D16d numeric assembly uses to transfer a certified quadrature
+value onto the analytic circle mean.  NO RH CLAIM. -/
+lemma norm_trapz_sub_circleAverage_le (N : ℕ) (hN : 1 ≤ N) :
+    ∃ M α : ℝ, 0 ≤ M ∧ 0 < α ∧
+      ‖(N : ℂ)⁻¹ * ∑ j ∈ Finset.range N, (gCircle (2 * Real.pi * (j : ℝ) / N) : ℂ)
+          - (Real.circleAverage (fun s => Real.log ‖ffun s‖) C R : ℂ)‖
+        ≤ 2 * M * Real.exp (-((N : ℝ) * α)) / (1 - Real.exp (-((N : ℝ) * α))) := by
+  obtain ⟨M, α, hM, hα, herr⟩ := trapz_gCircle_error N hN
+  rw [← circleAverage_log_norm_eq_fourierCoeffOn_zero] at herr
+  exact ⟨M, α, hM, hα, herr⟩
+
 end OnlineZetaJ3G
