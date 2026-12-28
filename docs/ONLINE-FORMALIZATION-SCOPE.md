@@ -2083,6 +2083,23 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     0 genuine errors; axiom probe clean ([propext, Classical.choice, Quot.sound]); runtime
     gates 14 PASS / 0 FAIL, CROSS-CHECK PASS, E7a replayed.
 
+    **D15i-5 hser 2026-12-28**
+    (discovery 0591, unit 286, commit 1c053e6): `OnlineZetaJ3G` grows to 820
+    lines with three lemmas completing the trapz `hser` hypothesis:
+    **`liftIoc_periodic_coe`** (lift agreement `AddCircle.liftIoc (2π) 0 f x = f x`
+    for 2π-periodic `f`), **`summable_fourierCoeffOn_gCircle`** (`Summable` from the
+    D15i-4 decay via `Summable.of_nat_of_neg_add_one` + geometric majorant), and
+    **`hser_gCircle`** (`HasSum (fun k => ĝ(k)·cexp(k·x·I)) (gCircle x)`).  The core
+    bridge is `fourierCoeff_liftIoc_eq` (Mathlib AddCircle.lean:388), which normalizes
+    the period and avoids the dependent-typeclass swamp around the internal `Fact`
+    instance in `fourierCoeffOn`.  The pointwise sum needs `f` bundled as a
+    `ContinuousMap` (`has_pointwise_sum_fourier_series_of_summable` expects
+    `C(AddCircle T, ℂ)`); continuity comes from `AddCircle.liftIoc_zero_continuous`.
+    Gates: scratch green; targeted build green (0 module messages); full build green
+    (17454 jobs), warning SET identical to baseline (2080), 0 genuine errors; axiom
+    probe clean ([propext, Classical.choice, Quot.sound]); runtime gates 14 PASS /
+    0 FAIL, CROSS-CHECK PASS, E7a replayed.
+
     What remains: the D13 two-sided annulus estimate is COMPLETE (upper 0572,
     lower 0573), the J3 quadrature core is ported (0574), **D14 is COMPLETE**
     (0575 algebraic core: conjugate symmetry, circle/h defs, 2π-periodicity,
@@ -2103,9 +2120,9 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `hdec` hypothesis `∃ M α, 0 < α < alphaStrip, ∀ k, ‖ĝ(k)‖ ≤ M·e^{-|k|α}` (0590).  Every
     analytic hypothesis of the J3 pipeline is now discharged and the Fourier
     decay transfers from `g′` to `g` for all `k : ℤ`, with the decay hypothesis packaged as an
-    existential.  Next: finish the aliasing/trapezoid instantiation — prove `Summable` from the
-    decay, then pointwise `hser` via `has_pointwise_sum_fourier_series_of_summable`,
-    and feed `TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le` at N ≈ 2000–2600
+    existential.  **D15i-5** lands the aliasing/trapezoid `hser` hypothesis (0591): `Summable`
+    from the decay, then pointwise `hser` via `has_pointwise_sum_fourier_series_of_summable`.
+    Next: feed `TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le` at N ≈ 2000–2600
     → D16 (Jensen wiring → `zeroCount C |R| ffun = 1`; Xi sign change for A > 0) →
     D17 (N3 annulus) → D18 (assembly) → honline.
 

@@ -1,0 +1,26 @@
+{
+ "id": "0591",
+ "ts": "2026-12-28T05:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 286,
+ "no_rh_claim": true,
+ "title": "D15i-5 hser — pointwise Fourier convergence for ĝ: liftIoc_periodic_coe, summable_fourierCoeffOn_gCircle, hser_gCircle — the trapz hser hypothesis now complete",
+ "facts": [
+  "THE RESULT.  RhAttack/OnlineZetaJ3G.lean grows to 820 lines (namespace OnlineZetaJ3G, commit 1c053e6, unit 286) with three lemmas completing the D15i tail: (i) `liftIoc_periodic_coe : Function.Periodic f (2π) → AddCircle.liftIoc (2π) 0 f (x : AddCircle (2π)) = f x`; (ii) `summable_fourierCoeffOn_gCircle : Summable (fourierCoeffOn two_pi_pos (fun t => (gCircle t : ℂ)))`; (iii) `hser_gCircle : HasSum (fun k : ℤ => fourierCoeffOn two_pi_pos g k * cexp (k·x·I)) (gCircle x)` — the exact `hser` hypothesis for the trapezoid/aliasing consumer.  NO RH CLAIM.",
+  "THE BRIDGE.  The core obstacle was `fourierCoeffOn Real.two_pi_pos f k` vs `fourierCoeff (AddCircle.liftIoc (2π) 0 f) k`: the former carries an internal `haveI := Fact.mk (by linarith : 0 < 2π - 0)` that blocks reduction, and `AddCircle (2π - 0)` ≠ `AddCircle (2π)` definitionally.  The working move: `rw [fourierCoeff_liftIoc_eq]` (Mathlib AddCircle.lean:388) which normalizes the period via `add_sub_cancel_left`, leaving only `fourierCoeffOn two_pi_pos f k` vs `fourierCoeffOn (lt_add_of_pos_right 0 hT.out) f k` — reconciled by `simp [zero_add]`.  This avoids the dependent-typeclass swamp (subst, generalize, convert all fail on the Fact instance).  NO RH CLAIM.",
+  "SUMMABILITY.  From D15i-4 `exists_fourierCoeffOn_gCircle_coe_le` (∃ M α, 0 < α ∧ α < alphaStrip ∧ ∀ k, ‖ĝ(k)‖ ≤ M·e^{-|k|α}): `Summable.of_nat_of_neg_add_one` splits ℤ into ℕ and negatives; `summable_geometric_of_lt_one` (r = e^{-α} < 1) gives the geometric majorant; `Summable.of_norm_bounded` transports the decay.  NO RH CLAIM.",
+  "CONTINUOUS-MAP BUNDLE.  `has_pointwise_sum_fourier_series_of_summable` expects `f : C(AddCircle T, ℂ)` (ContinuousMap), not a plain function.  The lift `gL = AddCircle.liftIoc (2π) 0 g` is continuous by `AddCircle.liftIoc_zero_continuous` (needs `f 0 = f (2π)` from periodicity and `ContinuousOn f (Icc 0 (2π))` from global continuity).  Bundle as `gLcm : C(AddCircle (2π), ℂ) := ⟨gL, hcont_gL⟩`; the `simpa only [gLcm, ContinuousMap.coe_mk]` step avoids unfolding `fourier`.  NO RH CLAIM.",
+  "TRAPS (new).  (i) `has_pointwise_sum_fourier_series_of_summable` times out at `whnf` on a plain function — the ContinuousMap bundle is mandatory.  (ii) `dsimp [gLcm]` unfolds `fourier` into `↑(i • ↑x).toCircle`, breaking the goal; use `simpa only [gLcm, ContinuousMap.coe_mk]` instead.  (iii) `hfL 0` gives `f (0 + 2π) = f 0`, but `liftIoc_zero_continuous` needs `f 0 = f (2π)` — use `.symm`.  (iv) `Summable.congr` does not exist in this Mathlib; use `convert h using 1; ext k; exact (hfc k).symm`.  NO RH CLAIM.",
+  "VERIFICATION.  Scratch /tmp/hser_full.lean green (EXIT=0, 0 warnings, all three lemmas).  Targeted `lake build RhAttack.OnlineZetaJ3G` green (EXIT=0, 0 module messages after long-line fix at 711).  Full `lake build` green (EXIT=0, 17454 jobs), warning SET identical to the 0584 baseline (sort+diff, 2080 = 2080), 0 genuine errors, 0 J3G warnings.  Axiom probe against the INSTALLED module (`liftIoc_periodic_coe`, `summable_fourierCoeffOn_gCircle`, `hser_gCircle`): [propext, Classical.choice, Quot.sound].  Runtime gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  Hygiene: 0 sorry/admit, 0 axiom declarations, delimiters balanced (50/50), 0 backslashes.  NO RH CLAIM.",
+  "WHAT THIS SETS UP.  The `hser` hypothesis is now available.  Next: feed `TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le` at N ≈ 2000–2600 (error ≤ 2M·e^{-Nα}/(1 − e^{-Nα})), then D16 (Jensen wiring → `zeroCount C |R| ffun = 1`; Xi sign change for A > 0) → D17 (N3 annulus) → D18 (assembly) → honline.  CAUTION (still valid): the D13 upper bound `norm_ffun_le_on_annulus` has range [Rin, R] only; the numeric M must come from the certified layer, not `ffunAnnulusM`.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "1c053e602f838ee1dac02269a4f259dcff9e8e79",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ3G.lean"
+  ]
+ }
+}
