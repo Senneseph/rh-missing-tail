@@ -1,0 +1,24 @@
+{
+ "id": "0592",
+ "ts": "2026-12-28T06:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 287,
+ "no_rh_claim": true,
+ "title": "D15i-6 trapz instantiation — trapezoid quadrature error bound for gCircle: trapz_gCircle_error instantiates the aliasing consumer at g := fun t => (gCircle t : ℂ)",
+ "facts": [
+  "THE RESULT.  RhAttack/OnlineZetaJ3G.lean grows to 853 lines (namespace OnlineZetaJ3G, commit b9d030d, unit 287) with **`trapz_gCircle_error (N : ℕ) (hN : 1 ≤ N) : ∃ M α, 0 ≤ M ∧ 0 < α ∧ ‖(N:ℂ)⁻¹·∑_{j<N} gCircle(2πj/N) − ĝ(0)‖ ≤ 2M·e^{-Nα}/(1−e^{-Nα})`** — the trapezoid quadrature error bound, instantiating `TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le` at `g := fun t => (gCircle t : ℂ)`.  Plus private helper `M_nonneg_of_hdec`.  NO RH CLAIM.",
+  "THE INSTANTIATION.  Obtain `M, α` from D15i-4 `exists_fourierCoeffOn_gCircle_coe_le`; `0 ≤ M` from the norm-bound nonnegativity (evaluate the decay at `k = 0`, where `e^{-0·α} = 1`, so `0 ≤ ‖ĝ(0)‖ ≤ M`); `hser` from D15i-5 `hser_gCircle`; then the consumer supplies the bound.  The module now imports `RhAttack.TrapzAliasing` (no circularity: TrapzAliasing imports only Mathlib).  NO RH CLAIM.",
+  "TRAPS (new).  (i) `has_pointwise_sum_fourier_series_of_summable` needs `f : C(AddCircle T, ℂ)`; the `Fact (0 < 2π)` instance is NOT globally available, so `hser_gCircle` must be applied as `@hser_gCircle _ x` with a local `have hinst : Fact (0 < 2*π) := ⟨Real.two_pi_pos⟩` — using `haveI` triggers the `linter.style.haveILetI` warning.  (ii) `push_neg` is deprecated in this pin (use `not_le.mp`); (iii) `fourierCoeffOn Real.two_pi_pos g k` and `fourierCoeffOn TrapzAliasing.two_pi_pos g k` are definitionally equal (`rfl`), so the two `two_pi_pos` proofs interchange freely.  NO RH CLAIM.",
+  "VERIFICATION.  Scratch /tmp/trapz_inst.lean green (EXIT=0, 0 warnings).  Targeted `lake build RhAttack.OnlineZetaJ3G` green (EXIT=0, 0 module messages).  Full `lake build` green (EXIT=0, 17454 jobs), warning SET identical to the 0584 baseline (sort+diff, 2080 = 2080), 0 genuine errors, 0 J3G warnings.  Axiom probe against the INSTALLED module (`trapz_gCircle_error`): [propext, Classical.choice, Quot.sound].  Runtime gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  Hygiene: 0 sorry/admit, 0 axiom declarations, delimiters balanced (50/50), 0 backslashes.  NO RH CLAIM.",
+  "WHAT THIS SETS UP.  The trapezoid quadrature error for the J3 integrand `gCircle` is now bounded for every `N ≥ 1`.  Next: D16 (Jensen wiring → `zeroCount C |R| ffun = 1`; the quadrature upper bound on `A := circleAverage(log‖ffun‖) C R − log‖ffun C‖`; Xi sign change for `A > 0`) → D17 (N3 annulus) → D18 (assembly) → honline.  CAUTION (still valid): the D13 upper bound `norm_ffun_le_on_annulus` has range [Rin, R] only; the numeric M must come from the certified layer, not `ffunAnnulusM`.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "b9d030de2246e9f00123300752666cb5b2fe33b4",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaJ3G.lean"
+  ]
+ }
+}

@@ -2100,6 +2100,24 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     probe clean ([propext, Classical.choice, Quot.sound]); runtime gates 14 PASS /
     0 FAIL, CROSS-CHECK PASS, E7a replayed.
 
+    **D15i-6 trapz instantiation 2026-12-28**
+    (discovery 0592, unit 287, commit b9d030d): `OnlineZetaJ3G` grows to 853
+    lines with **`trapz_gCircle_error (N : ℕ) (hN : 1 ≤ N) : ∃ M α, 0 ≤ M ∧ 0 < α ∧
+    ‖(N:ℂ)⁻¹·∑_{j<N} gCircle(2πj/N) − ĝ(0)‖ ≤ 2M·e^{-Nα}/(1−e^{-Nα})`** — the
+    trapezoid quadrature error bound, instantiating
+    `TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le` at
+    `g := fun t => (gCircle t : ℂ)`.  `M, α` come from D15i-4; `0 ≤ M` from the
+    decay at `k = 0`; `hser` from D15i-5.  The module now imports
+    `RhAttack.TrapzAliasing` (no circularity).  Traps: the `Fact (0 < 2π)`
+    instance is not global, so `hser_gCircle` is applied as `@hser_gCircle _ x`
+    with a local `have hinst` (a `haveI` trips `linter.style.haveILetI`);
+    `push_neg` is deprecated (use `not_le.mp`); the two `two_pi_pos` proofs are
+    definitionally interchangeable in `fourierCoeffOn` (`rfl`).  Gates: scratch
+    green; targeted build green (0 module messages); full build green (17454
+    jobs), warning SET identical to baseline (2080), 0 genuine errors; axiom
+    probe clean ([propext, Classical.choice, Quot.sound]); runtime gates 14 PASS /
+    0 FAIL, CROSS-CHECK PASS, E7a replayed.
+
     What remains: the D13 two-sided annulus estimate is COMPLETE (upper 0572,
     lower 0573), the J3 quadrature core is ported (0574), **D14 is COMPLETE**
     (0575 algebraic core: conjugate symmetry, circle/h defs, 2π-periodicity,
@@ -2122,8 +2140,9 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     decay transfers from `g′` to `g` for all `k : ℤ`, with the decay hypothesis packaged as an
     existential.  **D15i-5** lands the aliasing/trapezoid `hser` hypothesis (0591): `Summable`
     from the decay, then pointwise `hser` via `has_pointwise_sum_fourier_series_of_summable`.
-    Next: feed `TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le` at N ≈ 2000–2600
-    → D16 (Jensen wiring → `zeroCount C |R| ffun = 1`; Xi sign change for A > 0) →
+    **D15i-6** instantiates the trapezoid consumer, bounding the quadrature error for
+    `gCircle` at every `N ≥ 1` (0592).  Next: D16 (Jensen wiring → `zeroCount C |R| ffun = 1`;
+    the quadrature upper bound on `A`; Xi sign change for A > 0) →
     D17 (N3 annulus) → D18 (assembly) → honline.
 
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
