@@ -52,6 +52,7 @@ import RhAttack.J3Shift
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Fourier.AddCircle
+import RhAttack.TrapzAliasing
 
 open Complex OnlineZetaPoleRemoved OnlineZetaDiskGeom OnlineZetaJ3H
 open scoped ComplexConjugate
@@ -816,5 +817,37 @@ lemma hser_gCircle [Fact (0 < 2 * Real.pi)] (x : ℝ) :
     rw [hfour]
     simp [smul_eq_mul]
   simpa only [hcoeff] using hx'
+
+private lemma M_nonneg_of_hdec :
+    ∀ {M α : ℝ}, 0 < α → (∀ k : ℤ, ‖fourierCoeffOn Real.two_pi_pos (fun t => (gCircle t : ℂ)) k‖
+      ≤ M * Real.exp (-((k.natAbs : ℝ)) * α)) → 0 ≤ M := by
+  intro M α hα hdec
+  by_contra h
+  have hneg : M < 0 := not_le.mp h
+  have h1 := hdec 0
+  have h3 : Real.exp (-(((0 : ℤ).natAbs : ℝ)) * α) = 1 := by
+    have h2 : (0 : ℤ).natAbs = 0 := by rfl
+    rw [h2]; simp
+  have h4 : M * Real.exp (-(((0 : ℤ).natAbs : ℝ)) * α) = M := by rw [h3]; ring
+  have h5 : ‖fourierCoeffOn Real.two_pi_pos (fun t => (gCircle t : ℂ)) 0‖ ≥ 0 := norm_nonneg _
+  linarith
+
+-- The trapz instantiation: trapezoid sum ≈ fourierCoeffOn g 0 with explicit error.
+lemma trapz_gCircle_error (N : ℕ) (hN : 1 ≤ N) :
+    ∃ M α : ℝ, 0 ≤ M ∧ 0 < α ∧
+      ‖(N : ℂ)⁻¹ * ∑ j ∈ Finset.range N, (gCircle (2 * Real.pi * (j : ℝ) / N) : ℂ)
+          - fourierCoeffOn Real.two_pi_pos (fun t => (gCircle t : ℂ)) 0‖
+        ≤ 2 * M * Real.exp (-((N : ℝ) * α)) / (1 - Real.exp (-((N : ℝ) * α))) := by
+  obtain ⟨M, α, hα, _, hdec⟩ := exists_fourierCoeffOn_gCircle_coe_le
+  have hM : 0 ≤ M := M_nonneg_of_hdec hα hdec
+  have hser : ∀ x : ℝ, HasSum
+      (fun k : ℤ => fourierCoeffOn Real.two_pi_pos (fun t => (gCircle t : ℂ)) k *
+        cexp ((k : ℂ) * (x : ℂ) * I)) ((gCircle x : ℂ)) := by
+    have hinst : Fact (0 < 2 * Real.pi) := ⟨Real.two_pi_pos⟩
+    intro x
+    exact @OnlineZetaJ3G.hser_gCircle _ x
+  have hcons := TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le
+    (fun t => (gCircle t : ℂ)) N hN M α hM hα hdec hser
+  exact ⟨M, α, hM, hα, hcons⟩
 
 end OnlineZetaJ3G
