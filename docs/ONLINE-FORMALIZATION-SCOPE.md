@@ -2164,10 +2164,15 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `R − 3/100 ≤ ‖z − C‖ ≤ R + 3/100` is zero-free), divisor support points are
     zeros, the divisor of the entire `ffun` is nonnegative, and the termwise Jensen
     comparison `divisor_mul_log_ge` gives every divisor term the `log(R/Rin)` weight.
-    Next: D16c — the finsum comparison `A ≥ (zeroCount C |R| ffun : ℝ)·log(R/Rin)`
-    and the combination lemma, then the quadrature upper bound on `A` (via the
-    D15i-6 trapz feed) and the Xi sign change for `A > 0`, together giving
-    `zeroCount C |R| ffun = 1` → D17 (N3 annulus) → D18 (assembly) → honline.
+    **D16c** completes the counting machinery (0595): `cast_zeroCount` and the
+    weighted comparison `(zeroCount C R ffun : ℝ)·log(R/Rin) ≤ S` (the Jensen
+    divisor sum), and the combination `zeroCount_eq_one_of_divisorSum_bounds`:
+    `0 < S < 2·log(R/Rin)` forces `zeroCount C R ffun = 1`.  Next: the two numeric
+    bounds on `S` — the quadrature upper bound `S < 2·log(R/(R−3/100)) ≈ 0.0085`
+    (via the D15i-6 trapz feed, A to ±0.003, true A ≈ 0.0047) and the lower bound
+    `0 < S` (Xi sign change on (14, 14.2), or directly from the quadrature) — then
+    bridge `zeroCount C R` to the repo's `zeroCount C |R|` (countZerosDisk) →
+    D17 (N3 annulus) → D18 (assembly) → honline.
 
     **J1 TOOLKIT DONE 2026-12-14** (discovery 0533, unit 228): module
     `OnlineZetaJ1Base.lean` (commit `b010cfa`) — the hand-written pieces:
