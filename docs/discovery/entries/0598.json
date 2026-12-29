@@ -1,0 +1,25 @@
+{
+ "id": "0598",
+ "ts": "2026-12-28T13:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 293,
+ "no_rh_claim": true,
+ "title": "D16d-numeric-1: quantitative thin-band zeta lower bound 1/1000 and ffun conversion in new module OnlineZetaMpinThinBand — the K=3 eta-engine lower bound, factored by 1/‖1−2^{1−s}‖ so the engine error stays below the main term; the first concrete piece of the m-pinning replacing the opaque compactness constant",
+ "facts": [
+  "THE RESULT.  New module RhAttack/OnlineZetaMpinThinBand.lean (namespace OnlineZetaMpinThinBand, 135 lines): **`norm_zeta_ge_thin_band {s : ℂ} (hs : 0 < s.re) (hσ : s.re ≤ 93/100) (ht : |s.im| ≤ 3/100) : ‖riemannZeta s‖ ≥ 1/1000`** and **`norm_ffun_ge_thin_band {s : ℂ} (hs) (hσ) (ht) (h1 : s ≠ 1) : ‖ffun s‖ ≥ (1/1000) * ‖s - 1‖`**.  NO RH CLAIM.",
+  "THE PROOF.  Engine `etaEuler_engine_bound` at K=3 with `‖etaEuler s 3‖ ≥ 1/4` (OnlineZetaBandNonzero, valid for ALL Re s ≥ 0, not just the thin band), factoring `1/‖1 − 2^{1−s}‖` out of both terms (`norm_zeta_ge_engine_factored`).  With `‖Γ s‖ > 2/5` (OnlineZetaGammaLower.norm_Gamma_lower_band), `‖1 − 2^{1−s}‖ ≥ 6/125` and `≤ 3` (OnlineZetaAnnulusBound), the bracket `1/4 − (1/8)(1/(σ+3) + e⁻¹)/‖Γ s‖ ≥ 1/40` using `e⁻¹ ≤ 37/100` from `Real.exp_one_gt_d9` (2.7182818283 < e), giving `‖ζ s‖ ≥ (1/40)/3 ≥ 1/1000`.  The ffun step is `ffun_eq_off_one`.  NO RH CLAIM.",
+  "WHY IT MATTERS.  The aliasing error is governed by `M′ = D/(2m²)` (D15i-3, k≠0), so the m-pinning is the crux.  The thin band is one of three regions for a concrete annulus lower bound `m` (left arc via FE, middle via this K=3 engine, right arc via zeta_norm_lower_re95).  The D-pinning is the harder half: `exists_deriv_hfun_norm_le` proves D purely by compactness+periodicity, and a Cauchy estimate on the strip gives `D ≤ ffunAnnulusM²/alphaStrip ≈ 1e37` (too loose, forces N > 10^5), so a tight D needs a direct `‖deriv hfun‖` bound via ζ′.  NO RH CLAIM.",
+  "TRAPS (new).  (i) `Real.exp_one_gt_d9` is `2.7182818283 < Real.exp 1` — a decimal literal, not `27182818283/10^10`; coerce with `norm_num at h`.  (ii) The `(3 : ℕ)` cast in `etaEuler_engine_bound`'s statement (`↑3`) must be rewritten to `(3 : ℝ)` before `rw [hcast]`.  (iii) `norm_zeta_ge_engine_factored`'s `hDpos` is unused — drop it.  (iv) The final `end` line needs a trailing newline or the `linter.style.whitespace` fires.  NO RH CLAIM.",
+  "VERIFICATION.  Scratch /tmp/mpin2.lean green (EXIT=0).  Targeted `lake build RhAttack.OnlineZetaMpinThinBand` green (9405 jobs, 0 errors, 0 new-module warnings).  Full `lake build` green; warning SET identical to the 0584 baseline (2080 = 2080).  Axiom probe: [propext, Classical.choice, Quot.sound].  Gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  Hygiene: 0 sorry/admit, 0 new axioms, trailing newline.  NO RH CLAIM.",
+  "NEXT (D16d-numeric-2+).  (1) Left-arc FE bound and right-arc (Re s ≥ 9/5) bound for the three-region m-pinning.  (2) D-pinning via ζ′ (`deriv hfun t = 2·Re(deriv ffun(circleZ t)·circleZ′ t·conj(ffun))`, `‖deriv hfun‖ ≤ 2·‖ζ′‖·R·‖ffun‖`).  (3) Certified trapezoid sum `trapz_N` (N ≈ 1500–2560).  (4) Combine into `0 < S < 2·log(R/(R−3/100))`, then `zeroCount_eq_one_of_divisorSum_bounds` → `zeroCount C R ffun = 1`.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "d2403d651a95553474ca9ba69a539dae0e9f5d58",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaMpinThinBand.lean"
+  ]
+ }
+}

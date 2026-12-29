@@ -2176,6 +2176,14 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `norm_trapz_sub_circleAverage_le` in `OnlineZetaJ3G` — the trapezoid
     sum bounds the circle mean with the explicit aliasing error, the bridge
     rewriting the Fourier-0 coefficient into the circle mean.  Next: the
+    **D16d-numeric-1 (0598, unit 293)** lands the first concrete
+    m-pinning piece: `OnlineZetaMpinThinBand` proves
+    `‖ζ s‖ ≥ 1/1000` on the thin band `0 < Re s ≤ 93/100,
+    |Im s| ≤ 3/100` from the K=3 eta engine (`‖etaEuler s 3‖ ≥ 1/4`,
+    `‖Γ s‖ > 2/5`, `‖1 − 2^{1−s}‖ ≤ 3`, `e⁻¹ ≤ 37/100`), plus the
+    `ffun` conversion `‖ffun s‖ ≥ (1/1000)·‖s−1‖`.  Next: left-arc
+    FE and right-arc bounds for the three-region m-pinning, then
+    D-pinning via ζ′.
     D16d numeric phase — pin the
     concrete error constant `M` (`α = alphaShift = 1/500` is concrete), certify the
     trapezoid sum `trapz_N`, and combine via the bridge into the two numeric bounds
