@@ -1,0 +1,23 @@
+{
+ "id": "0600",
+ "ts": "2026-12-29T14:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 295,
+ "no_rh_claim": true,
+ "title": "D16d-numeric-3: right-arc zeta lower bound 18101/170000 and ffun conversion in new module OnlineZetaMpinRightArc — thin wrapper on zeta_norm_lower_re95, third concrete piece of the m-pinning",
+ "facts": [
+  "THE RESULT.  New module RhAttack/OnlineZetaMpinRightArc.lean: **`norm_zeta_ge_right_arc {s : ℂ} (hs : (9/5 : ℝ) ≤ s.re) : ‖riemannZeta s‖ ≥ 18101/170000`** and **`norm_ffun_ge_right_arc : ‖ffun s‖ ≥ (18101/170000) * ‖s - 1‖`**.  NO RH CLAIM.",
+  "THE PROOF.  Direct instantiation of `OnlineZetaNonvanishing.zeta_norm_lower_re95` (Euler tsum, first 12 terms split, Re s ≥ 9/5) + `ffun_eq_off_one`.  NO RH CLAIM.",
+  "VERIFICATION.  Targeted `lake build RhAttack.OnlineZetaMpinRightArc` green (8768 jobs, 0 errors, 0 new-module warnings).  Full `lake build` green; warning SET identical to the 0584 baseline (2080).  Axiom probe: [propext, Classical.choice, Quot.sound].  Gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  NO RH CLAIM.",
+  "NEXT.  (1) Left-arc FE bound for the three-region m-pinning.  (2) D-pinning via ζ′.  (3) Certified trapezoid sum.  (4) Combine into `0 < S < 2·log(R/(R−3/100))`.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "74b0fc06e87f3e1a7745fb24813533d50a45c3b5",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaMpinRightArc.lean"
+  ]
+ }
+}
