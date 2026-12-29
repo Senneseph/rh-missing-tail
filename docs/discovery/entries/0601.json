@@ -1,0 +1,24 @@
+{
+ "id": "0601",
+ "ts": "2026-12-29T15:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 296,
+ "no_rh_claim": true,
+ "title": "D16d-numeric-4: parametric left-arc FE lower bound and ffun conversion in new module OnlineZetaMpinLeftArc — riemannZeta_one_sub with archfactor bounds as hypotheses, fourth concrete piece of the m-pinning",
+ "facts": [
+  "THE RESULT.  New module RhAttack/OnlineZetaMpinLeftArc.lean: **`norm_zeta_ge_left_arc {s : ℂ} (hs : ∀ n : ℕ, s ≠ -n) (hs1 : s ≠ 1) (hG : ‖Γ s‖ ≤ 1) (hcos : ‖cos(π s/2)‖ ≤ 1) (hzlo : 1 ≤ ‖ζ(1−s)‖) : ‖ζ s‖ ≥ 1 / (2·(2π)^{−s.re})`** and **`norm_ffun_ge_left_arc : ‖ffun s‖ ≥ (1/(2·(2π)^{−s.re})) * ‖s - 1‖`**.  NO RH CLAIM.",
+  "THE PROOF.  `riemannZeta_one_sub` at `s` gives `ζ(1−s) = 2·(2π)^{−s}·Γ(s)·cos(π s/2)·ζ(s)`; taking norms, `‖(2π)^{−s}‖ = (2π)^{−s.re}`, and the archfactors `‖Γ s‖·‖cos‖ ≤ 1` give `‖ζ s‖·(2·(2π)^{−s.re}) ≥ ‖ζ(1−s)‖ ≥ 1`.  NO RH CLAIM.",
+  "TRAPS (new).  (i) `π` (Complex.pi notation) vs `↑Real.pi` are the same term only definitionally — state the lemma with `(Real.pi : ℂ)` everywhere or `linarith` treats them as distinct atoms.  (ii) `simp only [norm_mul, norm_ofNat]` alone closes the norm-of-product goal; a trailing `ring` fires `linter.unusedTactic`.  NO RH CLAIM.",
+  "VERIFICATION.  Scratch /tmp/leftarc.lean green (EXIT=0).  Targeted `lake build RhAttack.OnlineZetaMpinLeftArc` green (8767 jobs, 0 errors, 0 new-module warnings).  Full `lake build` green; warning SET identical to the 0584 baseline (2080).  Axiom probe: [propext, Classical.choice, Quot.sound].  Gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  NO RH CLAIM.",
+  "NEXT.  Pin the archfactor constants on the sphere (‖Γ s‖ ≤ 1, ‖cos(π s/2)‖ ≤ 1, ‖ζ(1−s)‖ ≥ 1 for Re(1−s) ≥ 1) to make the left-arc bound concrete; then D-pinning via ζ′ and the certified trapezoid sum.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "94c14df997486020be0510f4a1ff21e5bdf0d9ca",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaMpinLeftArc.lean"
+  ]
+ }
+}
