@@ -1,0 +1,23 @@
+{
+ "id": "0605",
+ "ts": "2026-12-29T19:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 300,
+ "no_rh_claim": true,
+ "title": "D16d-numeric-8: Gamma lower bound 8/25 on the far-left thin band and fully-pinned far-left zeta bound in new module OnlineZetaMpinLeftArc5 — Gamma(1-s) = (-s)*Gamma(-s) via Complex.Gamma_add_one, with all three archfactors pinned",
+ "facts": [
+  "THE RESULT.  New module RhAttack/OnlineZetaMpinLeftArc5.lean: **`norm_Gamma_one_sub_ge {s : ℂ} (hlo : -1 ≤ s.re) (hσ : s.re ≤ -4/5) (ht : |s.im| ≤ 3/100) : (8/25 : ℝ) ≤ ‖Γ(1−s)‖`** and **`norm_zeta_ge_left_arc_pinned : ‖ζ s‖ ≥ (2·(2π)^{s.re−1}·(18101/170000)) * (4/25)`**.  NO RH CLAIM.",
+  "THE PROOF.  `Γ(1−s) = (−s)·Γ(−s)` via `Complex.Gamma_add_one`; `‖Γ(−s)‖ > 2/5` by `norm_Gamma_lower_band` at `−s` and `‖−s‖ ≥ 4/5` from `Re s ≤ −4/5`, giving `8/25`.  The pinned bound multiplies `‖Γ(1−s)‖ ≥ 8/25`, `‖cos‖ ≥ 1/2`, `‖ζ(1−s)‖ ≥ 18101/170000` in the FE product.  NO RH CLAIM.",
+  "VERIFICATION.  Scratch /tmp/gammabound.lean green (EXIT=0).  Targeted `lake build RhAttack.OnlineZetaMpinLeftArc5` green (8771 jobs, 0 errors, 0 new-module warnings).  Full `lake build` green; warning SET identical to the 0584 baseline (2080).  Axiom probe: [propext, Classical.choice, Quot.sound].  Gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  NO RH CLAIM.",
+  "NEXT.  D-pinning via ζ′ (`deriv hfun` bound), then the certified trapezoid sum `trapz_N` and the combination `0 < S < 2·log(R/(R−3/100))`.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "d85bf594bded28f87d04a78c4079738070110d19",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaMpinLeftArc5.lean"
+  ]
+ }
+}

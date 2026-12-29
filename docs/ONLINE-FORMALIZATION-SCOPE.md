@@ -2176,6 +2176,11 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `norm_trapz_sub_circleAverage_le` in `OnlineZetaJ3G` — the trapezoid
     sum bounds the circle mean with the explicit aliasing error, the bridge
     rewriting the Fourier-0 coefficient into the circle mean.  Next: the
+    **D16d-numeric-8 (0605, unit 300)** lands the eighth
+    m-pinning piece: `OnlineZetaMpinLeftArc5` proves
+    `‖Γ(1−s)‖ ≥ 8/25` on the far-left thin band and the
+    fully-pinned far-left ζ bound with all archfactors
+    concrete.  Next: D-pinning via ζ′.
     **D16d-numeric-7 (0604, unit 299)** lands the seventh
     m-pinning piece: `OnlineZetaMpinLeftArc4` proves
     `‖cos(π(1−s)/2)‖ ≥ 1/2` on the far-left thin band
