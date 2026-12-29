@@ -1,0 +1,23 @@
+{
+ "id": "0608",
+ "ts": "2026-12-29T22:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 303,
+ "no_rh_claim": true,
+ "title": "D16d-numeric-11: enlarged-annulus ffun upper bound in OnlineZetaAnnulusBound — norm_ffun_le_on_annulus_142 at radius 71/5 (the strip-sphere image range), with all slice bounds re-proved at |Im| ≤ 22",
+ "facts": [
+  "THE RESULT.  `OnlineZetaAnnulusBound.norm_ffun_le_on_annulus_142 {s : ℂ} (hlo : Rin ≤ ‖s - C‖) (hhi : ‖s - C‖ ≤ (71:ℝ)/5) : ‖ffun s‖ ≤ ffunAnnulusM_142`, plus slice bounds at `|Im| ≤ 22`: `norm_zeta_le_high_band_left/right_142`, `norm_zeta_le_sliver_wide` (δ = 6/100 FE), `norm_zeta_le_thin_wide`, `norm_ffun_le_mid_wide`, `norm_ffun_le_right_wide`, `norm_zeta_le_of_re_le_142` (Γ ≤ 87178291200 via `realGamma_le_on_142`), `norm_cos_pi_one_sub_div_two_le_22` (exp 35), and radius-parametric geometry helpers at `71/5`.  NO RH CLAIM.",
+  "THE PROOF.  Copy of the `norm_ffun_le_on_annulus` case split with `R` replaced by `71/5` and every `|Im| ≤ 143/10` / `≤ 709/50` side condition widened to `22`; the `|Im| ≤ 6/100` thin/sliver cases split on `6/100 ≤ |s.im|` and use the wide FE bounds.  NO RH CLAIM.",
+  "VERIFICATION.  Targeted `lake build RhAttack.OnlineZetaAnnulusBound` green (0 errors, 0 new-module warnings).  Full `lake build` green; warning SET identical to the 0584 baseline (2080).  Axiom probe: [propext, Classical.choice, Quot.sound].  Gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  NO RH CLAIM.",
+  "NEXT.  Instantiate `OnlineZetaMpinD.deriv_hfun_norm_le_of_ffun_bdd` with `B = ffunAnnulusM_142` (using the sphere-image bounds of 0607) to pin `D = ffunAnnulusM_142² / alphaStrip`; then the certified trapezoid sum.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "b4e361c62759100d17ec7aece84e8ece5bb6707e",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaAnnulusBound.lean"
+  ]
+ }
+}

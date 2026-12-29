@@ -2176,6 +2176,12 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `norm_trapz_sub_circleAverage_le` in `OnlineZetaJ3G` — the trapezoid
     sum bounds the circle mean with the explicit aliasing error, the bridge
     rewriting the Fourier-0 coefficient into the circle mean.  Next: the
+    **D16d-numeric-11 (0608, unit 303)** lands the eleventh
+    m-pinning piece: `OnlineZetaAnnulusBound` now proves the
+    enlarged-annulus bound `norm_ffun_le_on_annulus_142` at
+    radius `71/5` with all slice bounds re-proved at
+    `|Im| ≤ 22`.  Next: instantiate D-pinning with
+    `B = ffunAnnulusM_142`.
     **D16d-numeric-10 (0607, unit 302)** lands the tenth
     m-pinning piece: `OnlineZetaMpinD2` proves the
     sphere-image radius bounds `‖circleZ z − C‖ ≤ R·exp(2·alphaStrip)`
