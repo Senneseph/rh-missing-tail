@@ -1,0 +1,24 @@
+{
+ "id": "0599",
+ "ts": "2026-12-29T13:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 294,
+ "no_rh_claim": true,
+ "title": "D16d-numeric-2: quantitative high-band zeta lower bound 1/2000 and ffun conversion in new module OnlineZetaMpinHighBand — K=50 eta engine with norm_etaEuler_arc and GammaUpperBand, the second concrete piece of the m-pinning",
+ "facts": [
+  "THE RESULT.  New module RhAttack/OnlineZetaMpinHighBand.lean (namespace OnlineZetaMpinHighBand): **`norm_zeta_ge_high_band {s : ℂ} (hs : s ∈ Metric.sphere C R) (hσ : 0 < s.re) (hσ1 : s.re ≤ 1) (him : T0 ≤ s.im) : ‖riemannZeta s‖ ≥ 1/2000`** and **`norm_ffun_ge_high_band : ‖ffun s‖ ≥ (1/2000) * ‖s - 1‖`**.  NO RH CLAIM.",
+  "THE PROOF.  K=50 engine `etaEuler_engine_bound` with `‖etaEuler s 50‖ ≥ 1/100` from `OnlineZetaArcMain.norm_etaEuler_arc` (sphere-specific, im-cell pieces), `‖Γ s‖ > 41/10^15` from `OnlineZetaGammaUpperBand.norm_Gamma_upper_band`, and `‖1 − 2^{1−s}‖ ≤ 3`.  The product form `‖ζ s‖·‖D‖ ≥ ‖η‖ − err·‖D‖ ≥ 1/100 − 17/2000 = 3/2000` (using `err·‖D‖ ≤ 17/2000` from `Real.exp_neg_one_lt_d9`) then gives `‖ζ s‖ ≥ (3/2000)/3 = 1/2000`.  NO RH CLAIM.",
+  "TRAPS (new).  (i) `div_le_div_of_nonneg_right (hab : a ≤ b) (hc : 0 ≤ c) : a / c ≤ b / c` — same-denominator; for same-numerator denominator bounds use `div_le_div_of_nonneg_left`.  (ii) `((50 : ℕ) : ℝ)` cast must be rewritten to `(50 : ℝ)` before `one_div_lt_one_div_of_lt`.  (iii) `T0` unfolds via `norm_num [T0]` to `1414/100` but leaves the goal; use `rw [← hT]` at `him`.  (iv) `field_simp` on `div_mul_cancel₀` needs `sub_mul` first.  NO RH CLAIM.",
+  "VERIFICATION.  Scratch /tmp/mpin3.lean green (EXIT=0).  Targeted `lake build RhAttack.OnlineZetaMpinHighBand` green (9405 jobs, 0 errors, 0 new-module warnings).  Full `lake build` green; warning SET identical to the 0584 baseline (2080).  Axiom probe: [propext, Classical.choice, Quot.sound].  Gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  NO RH CLAIM.",
+  "NEXT.  (1) Right-arc bound (Re s ≥ 9/5) from zeta_norm_lower_re95 + ffun conversion; left-arc FE bound for the three-region m-pinning.  (2) D-pinning via ζ′.  (3) Certified trapezoid sum.  (4) Combine into `0 < S < 2·log(R/(R−3/100))`.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "38f7e454fa3c930033bd2e43dc67f1ce4992e490",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaMpinHighBand.lean"
+  ]
+ }
+}
