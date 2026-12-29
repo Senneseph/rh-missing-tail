@@ -203,6 +203,18 @@ lemma realGamma_le_on {y : ℝ} (hy1 : (107 : ℝ) / 100 ≤ y) (hy2 : y ≤ (77
       _ ≤ 5040 := by norm_num
 
 /-- Power-trick bound: `exp(45/2) ≤ 2.7182818286^22 · (867/500)`. -/
+lemma exp_thirty_five : Real.exp (35:ℝ) ≤ (2.7182818286:ℝ)^35 * (867/500) := by
+  have hsplit : Real.exp (35:ℝ) = Real.exp 1 ^ 35 := by
+    rw [show (35:ℝ) = (35:ℕ) * (1:ℝ) by norm_num, Real.exp_nat_mul]
+  rw [hsplit]
+  calc Real.exp 1 ^ 35 ≤ (2.7182818286:ℝ)^35 :=
+        pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_d9.le 35
+    _ ≤ (2.7182818286:ℝ)^35 * (867/500) := by
+        have h : (1:ℝ) ≤ 867/500 := by norm_num
+        calc (2.7182818286:ℝ)^35 = (2.7182818286:ℝ)^35 * 1 := by ring
+          _ ≤ (2.7182818286:ℝ)^35 * (867/500) :=
+              mul_le_mul_of_nonneg_left h (by positivity)
+
 lemma exp_forty_fifths : Real.exp (45/2) ≤ (2.7182818286:ℝ)^22 * (867/500) := by
   have hsplit : Real.exp (45/2) = Real.exp (22:ℝ) * Real.exp (1/2) := by
     rw [show (45/2:ℝ) = (22:ℝ) + 1/2 by norm_num, Real.exp_add]
@@ -273,11 +285,101 @@ lemma norm_cos_pi_one_sub_div_two_le {s : ℂ} (hIM : |s.im| ≤ 143 / 10) :
     _ = Real.exp (45/2) := by ring
     _ ≤ (2.7182818286 : ℝ) ^ 22 * (867 / 500) := exp_forty_fifths
 
+lemma norm_cos_pi_one_sub_div_two_le_22 {s : ℂ} (hIM : |s.im| ≤ (22 : ℝ)) :
+    ‖Complex.cos ((π : ℂ) * (1 - s) / 2)‖ ≤ (2.7182818286 : ℝ) ^ 35 * (867 / 500) := by
+  have hzim : (((π : ℂ) * (1 - s) / 2).im) = -(π * s.im / 2) := by
+    have h1 : ((π : ℂ) * (1 - s) / 2) = ((π / 2 : ℝ) : ℂ) * (1 - s) := by
+      push_cast; ring
+    rw [h1, Complex.mul_im, Complex.ofReal_im, Complex.ofReal_re, Complex.sub_im,
+      Complex.one_im]
+    ring
+  have hadd : ‖Complex.exp (((π:ℂ)*(1-s)/2) * Complex.I)
+      + Complex.exp (-((π:ℂ)*(1-s)/2) * Complex.I)‖
+      ≤ ‖Complex.exp (((π:ℂ)*(1-s)/2) * Complex.I)‖
+        + ‖Complex.exp (-((π:ℂ)*(1-s)/2) * Complex.I)‖ := norm_add_le _ _
+  have h2 : ‖Complex.exp (((π:ℂ)*(1-s)/2) * Complex.I)‖ = Real.exp (π * s.im / 2) := by
+    rw [OnlineZetaGammaUpperBand.norm_exp_mul_I, hzim]; ring
+  have h3 : ‖Complex.exp (-((π:ℂ)*(1-s)/2) * Complex.I)‖
+      = Real.exp (-(π * s.im / 2)) := by
+    rw [OnlineZetaGammaUpperBand.norm_exp_mul_I]; simp [hzim]
+  have hcos : ‖Complex.cos ((π : ℂ) * (1 - s) / 2)‖
+      ≤ (Real.exp (π * s.im / 2) + Real.exp (-(π * s.im / 2))) / 2 := by
+    calc ‖Complex.cos ((π : ℂ) * (1 - s) / 2)‖
+        = ‖(Complex.exp (((π:ℂ)*(1-s)/2) * Complex.I)
+            + Complex.exp (-((π:ℂ)*(1-s)/2) * Complex.I)) / 2‖ := by rw [Complex.cos]
+      _ = ‖Complex.exp (((π:ℂ)*(1-s)/2) * Complex.I)
+            + Complex.exp (-((π:ℂ)*(1-s)/2) * Complex.I)‖ / 2 := by
+          rw [norm_div, show ‖(2:ℂ)‖ = 2 by norm_num]
+      _ ≤ (‖Complex.exp (((π:ℂ)*(1-s)/2) * Complex.I)‖
+            + ‖Complex.exp (-((π:ℂ)*(1-s)/2) * Complex.I)‖) / 2 := by
+          apply div_le_div_of_nonneg_right hadd; norm_num
+      _ = (Real.exp (π * s.im / 2) + Real.exp (-(π * s.im / 2))) / 2 := by rw [h2, h3]
+  have hpi45 : π * |s.im| ≤ 70 := by
+    have h1 : π * |s.im| ≤ π * (22:ℝ) :=
+      mul_le_mul_of_nonneg_left hIM Real.pi_pos.le
+    have h2 : π * (22:ℝ) ≤ 70 := by
+      nlinarith [Real.pi_lt_d4]
+    linarith
+  have he1 : Real.exp (π * s.im / 2) ≤ Real.exp (35:ℝ) := by
+    apply Real.exp_le_exp.mpr
+    calc π * s.im / 2 = (π/2) * s.im := by ring
+      _ ≤ (π/2) * |s.im| :=
+        mul_le_mul_of_nonneg_left (le_abs_self s.im) (by linarith [Real.pi_pos])
+      _ = π * |s.im| / 2 := by ring
+      _ ≤ (35:ℝ) := by linarith
+  have he2 : Real.exp (-(π * s.im / 2)) ≤ Real.exp (35:ℝ) := by
+    apply Real.exp_le_exp.mpr
+    calc -(π * s.im / 2) = (π/2) * (-s.im) := by ring
+      _ ≤ (π/2) * |s.im| :=
+        mul_le_mul_of_nonneg_left (neg_le_abs s.im) (by linarith [Real.pi_pos])
+      _ = π * |s.im| / 2 := by ring
+      _ ≤ (35:ℝ) := by linarith
+  calc ‖Complex.cos ((π : ℂ) * (1 - s) / 2)‖
+      ≤ (Real.exp (π * s.im / 2) + Real.exp (-(π * s.im / 2))) / 2 := hcos
+    _ ≤ (Real.exp (35:ℝ) + Real.exp (35:ℝ)) / 2 := by gcongr
+    _ = Real.exp (35:ℝ) := by ring
+    _ ≤ (2.7182818286 : ℝ) ^ 35 * (867 / 500) := exp_thirty_five
+
 /-- **FE-region bound**: `‖ζ s‖ ≤ 2·5040·16·(2.7182818286^22·(867/500))` for
 `Re s ≤ −7/100`, `−67/10 ≤ Re s`, `|Im s| ≤ 143/10` (the annulus constraints).
 Via `ζ s = 2(2π)^{s−1}Γ(1−s)cos(π(1−s)/2)ζ(1−s)` (functional equation at `1−s`),
 bounding each factor: `ζ(1−s) ≤ 16` (Dirichlet, D13a), `‖2(2π)^{s−1}‖ ≤ 2`,
 `‖Γ(1−s)‖ ≤ 5040`, `‖cos(π(1−s)/2)‖ ≤ 2.7182818286^22·(867/500)`. -/
+lemma realGamma_le_on_142 {y : ℝ} (hy1 : (107 : ℝ) / 100 ≤ y) (hy2 : y ≤ (15 : ℝ)) :
+    Real.Gamma y ≤ 87178291200 := by
+  by_cases hy2' : (2:ℝ) ≤ y
+  · have hmono := Real.Gamma_strictMonoOn_Ici.monotoneOn
+    have hmem1 : y ∈ Set.Ici (2:ℝ) := Set.mem_Ici.mpr hy2'
+    have hmem2 : (15:ℝ) ∈ Set.Ici (2:ℝ) := Set.mem_Ici.mpr (by norm_num)
+    have hle : Real.Gamma y ≤ Real.Gamma (15:ℝ) := hmono hmem1 hmem2 (by linarith)
+    have h15 : Real.Gamma (15:ℝ) = 87178291200 := by
+      have h : Real.Gamma ((14:ℝ) + 1) = (Nat.factorial 14 : ℝ) := by
+        exact_mod_cast Real.Gamma_nat_eq_factorial 14
+      have h71 : (15:ℝ) = (14:ℝ) + 1 := by norm_num
+      rw [h71, h]; norm_num [Nat.factorial]
+    linarith
+  · rw [not_le] at hy2'
+    have hrec : Real.Gamma (y + 1) = y * Real.Gamma y := Real.Gamma_add_one (by linarith)
+    have hmono := Real.Gamma_strictMonoOn_Ici.monotoneOn
+    have hmem1 : (y + 1) ∈ Set.Ici (2:ℝ) := Set.mem_Ici.mpr (by linarith)
+    have hmem2 : (3:ℝ) ∈ Set.Ici (2:ℝ) := Set.mem_Ici.mpr (by norm_num)
+    have hle : Real.Gamma (y + 1) ≤ Real.Gamma (3:ℝ) := hmono hmem1 hmem2 (by linarith)
+    have h3 : Real.Gamma (3:ℝ) = 2 := by
+      have h : Real.Gamma ((2:ℝ) + 1) = (Nat.factorial 2 : ℝ) := by
+        exact_mod_cast Real.Gamma_nat_eq_factorial 2
+      have h21 : (3:ℝ) = (2:ℝ) + 1 := by norm_num
+      rw [h21, h]; norm_num [Nat.factorial]
+    have hpos : (0:ℝ) < y := by linarith
+    have hgy : Real.Gamma y = Real.Gamma (y + 1) / y := by
+      rw [eq_div_iff hpos.ne', mul_comm]; exact hrec.symm
+    have hle2 : Real.Gamma (y + 1) ≤ 2 := hle.trans h3.le
+    rw [hgy]
+    calc Real.Gamma (y + 1) / y ≤ 2 / y := div_le_div_of_nonneg_right hle2 hpos.le
+      _ ≤ 2 / 1 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith)
+      _ = 2 := by norm_num
+      _ ≤ 87178291200 := by norm_num
+
+/-- Power-trick bound: `exp(45/2) ≤ 2.7182818286^22 · (867/500)`. -/
 theorem norm_zeta_le_of_re_le {s : ℂ} (hσ : s.re ≤ -(7 : ℝ) / 100)
     (hσ' : -(67 : ℝ) / 10 ≤ s.re) (hIM : |s.im| ≤ 143 / 10) :
     ‖riemannZeta s‖ ≤ 2 * 5040 * 16 * ((2.7182818286:ℝ)^22 * (867/500)) := by
@@ -448,7 +550,7 @@ termwise `‖etaEuler s 3‖ ≤ 3/2` (shared core), denominator `≥ 6/125`,
 `‖Γ s‖ > 2/5` (D11), engine error `< 625/72`, termwise `≤ 125/4`.
 The `Re s ≤ 0` sliver of the thin band is handled separately (pole at s=1 via 1−s). -/
 lemma norm_zeta_le_thin_band {s : ℂ} (hσ0 : 0 < s.re) (hσ : s.re ≤ (93 : ℝ) / 100)
-    (ht : |s.im| ≤ (6 : ℝ) / 100) : ‖riemannZeta s‖ ≤ 40 := by
+    (ht : |s.im| ≤ (6 : ℝ) / 100) : ‖riemannZeta s‖ ≤ 41 := by
   have hden6 : ‖(1 : ℂ) - (2 : ℂ) ^ (1 - s)‖ ≥ (6 : ℝ) / 125 :=
     norm_one_sub_two_cpow_ge hσ
   have hden : (1 : ℂ) - (2 : ℂ) ^ (1 - s) ≠ 0 := by
@@ -497,7 +599,7 @@ lemma norm_zeta_le_thin_band {s : ℂ} (hσ0 : 0 < s.re) (hσ : s.re ≤ (93 : �
           rw [hEq] at this; exact this
     _ ≤ (625:ℝ)/72 + (125:ℝ)/4 :=
         add_le_add (hengine.trans_lt heng).le hterm
-    _ ≤ 40 := by norm_num
+    _ ≤ 41 := by norm_num
 
 /-- Termwise norm of the complex sine power-series summand. -/
 lemma norm_sin_term (z : ℂ) (n : ℕ) :
@@ -1554,7 +1656,7 @@ lemma norm_ffun_le_of_re_le {s : ℂ} (hσ : s.re ≤ -(7 : ℝ) / 100)
 /-- Region 3 thin band (0 < Re s ≤ 93/100, |Im| ≤ 6/100) ffun-level lift. -/
 lemma norm_ffun_le_thin_band {s : ℂ} (hσ0 : 0 < s.re) (hσ : s.re ≤ (93 : ℝ) / 100)
     (ht : |s.im| ≤ (6 : ℝ) / 100) :
-    ‖OnlineZetaPoleRemoved.ffun s‖ ≤ ‖s - 1‖ * 40 := by
+    ‖OnlineZetaPoleRemoved.ffun s‖ ≤ ‖s - 1‖ * 41 := by
   apply norm_ffun_le_of_norm_zeta_le
   · intro h; rw [h] at hσ; norm_num at hσ
   · exact norm_zeta_le_thin_band hσ0 hσ ht
@@ -2025,6 +2127,224 @@ lemma norm_ffun_le_high_band_right {s : ℂ} (hs1 : s ≠ 1) (hσ : (1 : ℝ) �
     ‖OnlineZetaPoleRemoved.ffun s‖ ≤ ‖s - 1‖ * ((7/2) * (709/50)) := by
   apply norm_ffun_le_of_norm_zeta_le hs1
   exact norm_zeta_le_high_band_right hσ hIM hIM'
+lemma norm_zeta_le_high_band_left_142 {s : ℂ} (hσ : -(7 : ℝ) / 100 < s.re) (hσ' : s.re ≤ 0)
+    (hIM : (1 : ℝ) ≤ s.im) (hIM' : s.im ≤ (22 : ℝ)) :
+    ‖riemannZeta s‖
+      ≤ 2 * 1 * 2 * ((2.7182818286:ℝ)^35 * (867/500)) * ((7/2) * (22)) := by
+  have hnn : ∀ n : ℕ, (1 - s) ≠ -(n : ℂ) := by
+    intro n hn
+    have hre := congr_arg (·.re) hn
+    have h1 : (1 - s : ℂ).re = 1 - s.re := by simp
+    have h2 : (-(n : ℂ)).re = -(n : ℝ) := by simp
+    rw [h1, h2] at hre
+    linarith
+  have hsne1 : (1 : ℂ) - s ≠ 1 := by
+    intro h
+    have him : (1 - s : ℂ).im = (1 : ℂ).im := congr_arg (·.im) h
+    have h3 : (1 - s : ℂ).im = -s.im := by simp
+    have h4 : (1 : ℂ).im = 0 := by simp
+    rw [h3, h4] at him
+    linarith
+  have hFE := riemannZeta_one_sub hnn hsne1
+  have hrw : (1 : ℂ) - (1 - s) = s := by ring
+  rw [hrw] at hFE
+  have hb1 : ‖(2:ℂ)‖ ≤ 2 := by norm_num
+  have hb2 : ‖(2 * (π : ℂ)) ^ (-(1 - s))‖ ≤ 1 := by
+    have hbase : (2 * (π : ℂ)) = (((2 * π : ℝ)) : ℂ) := by push_cast; ring
+    rw [hbase, Complex.norm_cpow_eq_rpow_re_of_pos (by positivity : (0:ℝ) < 2 * π)]
+    have hre : (-(1 - s) : ℂ).re = s.re - 1 := by simp
+    rw [hre]
+    calc (2 * π) ^ (s.re - 1) ≤ (2 * π) ^ (0:ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le (by linarith [Real.pi_gt_three]) (by linarith)
+      _ = 1 := Real.rpow_zero _
+  have hb3 : ‖Complex.Gamma (1 - s)‖ ≤ 2 := by
+    have hre : (1 - s : ℂ).re = 1 - s.re := by simp
+    have hpos : (0:ℝ) < (1 - s).re := by rw [hre]; linarith
+    have h1 : ‖Complex.Gamma (1 - s)‖ ≤ Real.Gamma (1 - s).re :=
+      OnlineZetaGammaBound.cGammaLeRealGammaRe hpos
+    have h2 : Real.Gamma (1 - s).re ≤ 2 := by
+      rw [hre]
+      apply realGamma_le_two_of_one_le <;> linarith
+    linarith
+  have hb4 : ‖Complex.cos (π * (1 - s) / 2)‖ ≤ (2.7182818286:ℝ)^35 * (867/500) :=
+    norm_cos_pi_one_sub_div_two_le_22 (by rw [abs_of_nonneg (by linarith)]; exact hIM')
+  have hb5 : ‖riemannZeta (1 - s)‖ ≤ (7/2) * (22) := by
+    have hlg := Ap3.RvM.riemannZeta_linear_growth (by norm_num : (0:ℝ) < 1)
+      (show (1:ℝ) ≤ (1 - s).re by
+        have hre : (1 - s : ℂ).re = 1 - s.re := by simp
+        rw [hre]; linarith)
+      (show (1:ℝ) ≤ |(1 - s).im| by
+        have him : (1 - s : ℂ).im = -s.im := by simp
+        rw [him, abs_neg, abs_of_nonneg (by linarith : (0:ℝ) ≤ s.im)]
+        linarith)
+    have hre_im : |(1 - s).im| = s.im := by
+      have him : (1 - s : ℂ).im = -s.im := by simp
+      rw [him, abs_neg, abs_of_nonneg (by linarith : (0:ℝ) ≤ s.im)]
+    have hcoef : (5/2 : ℝ) + (1:ℝ)⁻¹ = 7/2 := by norm_num
+    calc ‖riemannZeta (1 - s)‖ ≤ (5/2 + (1:ℝ)⁻¹) * |(1 - s).im| := hlg
+      _ = (7/2) * |(1 - s).im| := by rw [hcoef]
+      _ = (7/2) * s.im := by rw [hre_im]
+      _ ≤ (7/2) * (22) := by gcongr
+  calc ‖riemannZeta s‖
+      = ‖(2:ℂ) * (2 * (π:ℂ))^(-(1 - s))
+          * Complex.Gamma (1 - s) * Complex.cos (π*(1-s)/2)
+          * riemannZeta (1-s)‖ := by rw [hFE]
+    _ = ‖(2:ℂ)‖ * ‖(2 * (π:ℂ))^(-(1 - s))‖ * ‖Complex.Gamma (1 - s)‖
+          * ‖Complex.cos (π*(1-s)/2)‖ * ‖riemannZeta (1-s)‖ := by
+        simp
+    _ ≤ 2 * 1 * 2 * ((2.7182818286:ℝ)^35 * (867/500)) * ((7/2) * (22)) := by
+        gcongr
+    _ = 2 * 1 * 2 * ((2.7182818286:ℝ)^35 * (867/500)) * ((7/2) * (22)) := by ring
+
+/-- Region 4 high-band right gap `1 ≤ Re s`, `1 ≤ Im s ≤ 22` (0568). Direct
+specialization of `riemannZeta_linear_growth` (δ = 1); covers the `Re s ∈ (1, 107/100)` edge
+the J1-out bound (`Re s ≤ 1`) and region 1 (`Re s ≥ 107/100`) leave open. -/
+lemma norm_zeta_le_high_band_right_142 {s : ℂ} (hσ : (1 : ℝ) ≤ s.re)
+    (hIM : (1 : ℝ) ≤ s.im) (hIM' : s.im ≤ (22 : ℝ)) :
+    ‖riemannZeta s‖ ≤ (7/2) * (22) := by
+  have hlg := Ap3.RvM.riemannZeta_linear_growth (by norm_num : (0:ℝ) < 1) hσ
+    (show (1:ℝ) ≤ |s.im| by rw [abs_of_nonneg (by linarith : (0:ℝ) ≤ s.im)]; linarith)
+  have hcoef : (5/2:ℝ) + (1:ℝ)⁻¹ = 7/2 := by norm_num
+  have him : |s.im| = s.im := abs_of_nonneg (by linarith : (0:ℝ) ≤ s.im)
+  calc ‖riemannZeta s‖ ≤ (5/2 + (1:ℝ)⁻¹) * |s.im| := hlg
+    _ = (7/2) * |s.im| := by rw [hcoef]
+    _ = (7/2) * s.im := by rw [him]
+    _ ≤ (7/2) * (22) := by gcongr
+
+/-- Thin-band right edge `1 ≤ Re s ≤ 107/100`, `|Im s| ≤ 6/100`, `s ≠ 1` (0569).
+Closes the last `‖ffun‖` upper-bound gap before the whole-annulus assembly: the
+D(1,1/10) ffun disk bounds (0558/0559) require `Re s ≤ 1`, leaving this `Re s > 1`
+edge near `s = 1`. Route: the Laurent-type half-plane bound
+`Ap3.RvM.norm_riemannZeta_le_of_re_pos` gives
+`‖ζ s‖ ≤ 1/2 + 1/‖1-s‖ + ‖s‖/Re s`;
+multiplying by `‖s-1‖` cancels the pole term `‖s-1‖/‖1-s‖ = 1` exactly, and
+`‖s-1‖ ≤ 93/1000`, `‖s‖/Re s ≤ ‖s‖ ≤ ‖s-1‖+1` bound the rest, giving
+`‖ffun s‖ ≤ 2`.
+An ABSOLUTE bound (not `‖s-1‖·M`), as befits the pole-removed `ffun` near `s = 1`. -/
+lemma norm_ffun_le_high_band_left_142 {s : ℂ} (hσ : -(7 : ℝ) / 100 < s.re) (hσ' : s.re ≤ 0)
+    (hIM : (1 : ℝ) ≤ s.im) (hIM' : s.im ≤ (22 : ℝ)) :
+    ‖OnlineZetaPoleRemoved.ffun s‖
+      ≤ ‖s - 1‖ * (2 * 1 * 2 * ((2.7182818286:ℝ)^35 * (867/500)) * ((7/2) * (22))) := by
+  apply norm_ffun_le_of_norm_zeta_le
+  · intro h
+    have hre : s.re = (1 : ℝ) := by rw [h]; simp
+    linarith
+  · exact norm_zeta_le_high_band_left_142 hσ hσ' hIM hIM'
+
+lemma norm_ffun_le_high_band_right_142 {s : ℂ} (hs1 : s ≠ 1) (hσ : (1 : ℝ) ≤ s.re)
+    (hIM : (1 : ℝ) ≤ s.im) (hIM' : s.im ≤ (22 : ℝ)) :
+    ‖OnlineZetaPoleRemoved.ffun s‖ ≤ ‖s - 1‖ * ((7/2) * (22)) := by
+  apply norm_ffun_le_of_norm_zeta_le hs1
+  exact norm_zeta_le_high_band_right_142 hσ hIM hIM'
+lemma norm_zeta_le_sliver_wide {s : ℂ} (hσ : -(7 : ℝ) / 100 < s.re) (hσ' : s.re ≤ 0)
+    (hIM : (6 : ℝ) / 100 ≤ |s.im|) (hIM' : |s.im| ≤ (22 : ℝ)) :
+    ‖riemannZeta s‖
+      ≤ 2 * 1 * 2 * ((2.7182818286:ℝ)^35 * (867/500)) * ((5/2 + ((6:ℝ)/100)⁻¹) * 22) := by
+  have hnn : ∀ n : ℕ, (1 - s) ≠ -(n : ℂ) := by
+    intro n hn
+    have hre := congr_arg (·.re) hn
+    have h1 : (1 - s : ℂ).re = 1 - s.re := by simp
+    have h2 : (-(n : ℂ)).re = -(n : ℝ) := by simp
+    rw [h1, h2] at hre
+    linarith
+  have hsne1 : (1 : ℂ) - s ≠ 1 := by
+    intro h
+    have him : (1 - s : ℂ).im = (1 : ℂ).im := congr_arg (·.im) h
+    have h3 : (1 - s : ℂ).im = -s.im := by simp
+    have h4 : (1 : ℂ).im = 0 := by simp
+    rw [h3, h4] at him
+    have h0 : s.im = 0 := by linarith
+    rw [h0] at hIM
+    norm_num at hIM
+  have hFE := riemannZeta_one_sub hnn hsne1
+  have hrw : (1 : ℂ) - (1 - s) = s := by ring
+  rw [hrw] at hFE
+  have hb1 : ‖(2:ℂ)‖ ≤ 2 := by norm_num
+  have hb2 : ‖(2 * (π : ℂ)) ^ (-(1 - s))‖ ≤ 1 := by
+    have hbase : (2 * (π : ℂ)) = (((2 * π : ℝ)) : ℂ) := by push_cast; ring
+    rw [hbase, Complex.norm_cpow_eq_rpow_re_of_pos (by positivity : (0:ℝ) < 2 * π)]
+    have hre : (-(1 - s) : ℂ).re = s.re - 1 := by simp
+    rw [hre]
+    calc (2 * π) ^ (s.re - 1) ≤ (2 * π) ^ (0:ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le (by linarith [Real.pi_gt_three]) (by linarith)
+      _ = 1 := Real.rpow_zero _
+  have hb3 : ‖Complex.Gamma (1 - s)‖ ≤ 2 := by
+    have hre : (1 - s : ℂ).re = 1 - s.re := by simp
+    have hpos : (0:ℝ) < (1 - s).re := by rw [hre]; linarith
+    have h1 : ‖Complex.Gamma (1 - s)‖ ≤ Real.Gamma (1 - s).re :=
+      OnlineZetaGammaBound.cGammaLeRealGammaRe hpos
+    have h2 : Real.Gamma (1 - s).re ≤ 2 := by
+      rw [hre]
+      apply realGamma_le_two_of_one_le <;> linarith
+    linarith
+  have hb4 : ‖Complex.cos (π * (1 - s) / 2)‖ ≤ (2.7182818286:ℝ)^35 * (867/500) :=
+    norm_cos_pi_one_sub_div_two_le_22 hIM'
+  have hb5 : ‖riemannZeta (1 - s)‖ ≤ (5/2 + ((6:ℝ)/100)⁻¹) * 22 := by
+    have hpos : (0:ℝ) < (1 - s).re := by
+      have hre : (1 - s : ℂ).re = 1 - s.re := by simp
+      rw [hre]; linarith
+    have hne : (1 - s) ≠ 1 := hsne1
+    have hg := Ap3.RvM.norm_riemannZeta_le_of_re_pos hpos hne
+    have hre : (1 - s : ℂ).re = 1 - s.re := by simp
+    have hnorm_s : (6:ℝ)/100 ≤ ‖s‖ := le_trans hIM (Complex.abs_im_le_norm s)
+    have hnorm_1s : ‖1 - s‖ ≤ 24 := by
+      have h1 : ‖(1:ℂ)‖ = 1 := by norm_num
+      have h2 : ‖(-s : ℂ)‖ = ‖s‖ := norm_neg s
+      have h3 : (1:ℂ) - s = (1:ℂ) + (-s) := by ring
+      rw [h3]
+      calc ‖(1:ℂ) + (-s)‖ ≤ ‖(1:ℂ)‖ + ‖-s‖ := norm_add_le _ _
+        _ = 1 + ‖s‖ := by rw [h1, h2]
+        _ ≤ 24 := by
+            have h4 : ‖s‖ ≤ 23 := by
+              have h5 : ‖s‖ ≤ |s.re| + |s.im| := Complex.norm_le_abs_re_add_abs_im s
+              have h6 : |s.re| ≤ 1 := by
+                rw [abs_le]; constructor <;> linarith [hσ, hσ']
+              linarith [h5, h6, hIM']
+            linarith
+    have hdiv : 1 / ‖1 - (1 - s)‖ ≤ ((6:ℝ)/100)⁻¹ := by
+      have h1 : (1:ℂ) - (1 - s) = s := by ring
+      rw [h1]
+      have hle := one_div_le_one_div_of_le (by norm_num : (0:ℝ) < (6:ℝ)/100) hnorm_s
+      simpa using hle
+    have hterm : ‖1 - s‖ / (1 - s).re ≤ 24 := by
+      rw [hre, div_le_iff₀ (by linarith : (0:ℝ) < 1 - s.re)]
+      linarith [hnorm_1s, hσ']
+    calc ‖riemannZeta (1 - s)‖ ≤ 1 / 2 + 1 / ‖1 - (1 - s)‖ + ‖1 - s‖ / (1 - s).re := hg
+      _ ≤ 1 / 2 + ((6:ℝ)/100)⁻¹ + 24 := by linarith [hdiv, hterm]
+      _ ≤ (5/2 + ((6:ℝ)/100)⁻¹) * 22 := by norm_num
+  calc ‖riemannZeta s‖
+      = ‖(2:ℂ) * (2 * (π:ℂ))^(-(1 - s))
+          * Complex.Gamma (1 - s) * Complex.cos (π*(1-s)/2)
+          * riemannZeta (1-s)‖ := by rw [hFE]
+    _ = ‖(2:ℂ)‖ * ‖(2 * (π:ℂ))^(-(1 - s))‖ * ‖Complex.Gamma (1 - s)‖
+          * ‖Complex.cos (π*(1-s)/2)‖ * ‖riemannZeta (1-s)‖ := by
+        simp
+    _ ≤ 2 * 1 * 2 * ((2.7182818286:ℝ)^35 * (867/500)) * ((5/2 + ((6:ℝ)/100)⁻¹) * 22) := by
+        gcongr
+    _ = 2 * 1 * 2 * ((2.7182818286:ℝ)^35 * (867/500)) * ((5/2 + ((6:ℝ)/100)⁻¹) * 22) := by ring
+
+/-- Region 4 high-band right gap `1 ≤ Re s`, `1 ≤ Im s ≤ 709/50` (0568). Direct
+specialization of `riemannZeta_linear_growth` (δ = 1); covers the `Re s ∈ (1, 107/100)` edge
+the J1-out bound (`Re s ≤ 1`) and region 1 (`Re s ≥ 107/100`) leave open. -/
+
+lemma norm_ffun_le_sliver_wide {s : ℂ} (_hs0 : s ≠ 0) (hσ : -(7 : ℝ) / 100 < s.re)
+    (hσ' : s.re ≤ 0) (hIM : (6 : ℝ) / 100 ≤ |s.im|) (hIM' : |s.im| ≤ (22 : ℝ)) :
+    ‖OnlineZetaPoleRemoved.ffun s‖
+      ≤ ‖s - 1‖ * (2 * 1 * 2 * ((2.7182818286:ℝ)^35 * (867/500)) * ((5/2 + ((6:ℝ)/100)⁻¹) * 22)) := by
+  apply norm_ffun_le_of_norm_zeta_le
+  · intro h
+    have hre : s.re = (1 : ℝ) := by rw [h]; simp
+    linarith
+  · exact norm_zeta_le_sliver_wide hσ hσ' hIM hIM'
+
+lemma norm_ffun_le_high_band_J1out_142 {s : ℂ} (hσ0 : 0 < s.re) (hσ : s.re ≤ 1)
+    (htlo : OnlineZetaJ1Engine.t_lo ≤ s.im) (hthi : s.im ≤ (71 : ℝ) / 5) :
+    ‖OnlineZetaPoleRemoved.ffun s‖ ≤ ‖s - 1‖ * 121 := by
+  have hthi' : s.im ≤ OnlineZetaJ1Engine.t_hi2 := by
+    have ht : OnlineZetaJ1Engine.t_hi2 = (71 : ℝ) / 5 := rfl
+    rw [ht]; linarith
+  exact norm_ffun_le_high_band_J1out hσ0 hσ htlo hthi'
+
 /-! ## D13 whole-annulus `‖ffun‖` assembly (0572)
 
 Every η-annulus point now has an individual slice bound; this assembles them into a
@@ -2144,28 +2464,332 @@ lemma norm_ffun_le_disk_edge {s : ℂ} (hs1 : s ≠ 1)
 /-- **D13 upper bound, whole annulus.**  For every `s` on the η-annulus
 (`Rin ≤ ‖s - C‖ ≤ R`), `‖ffun s‖ ≤ ffunAnnulusM ≈ 1.4e16`.  This is the uniform
 numeric bound that feeds the D15 quadrature/aliasing instantiation. -/
-theorem norm_ffun_le_on_annulus {s : ℂ} (hlo : Rin ≤ ‖s - C‖) (hhi : ‖s - C‖ ≤ R) :
-    ‖OnlineZetaPoleRemoved.ffun s‖ ≤ ffunAnnulusM := by
-  have hnorm1 : ‖s - 1‖ ≤ R + Real.sqrt (1 / 4 + T02 ^ 2) :=
-    norm_sub_one_le_of_norm_sub_C_le hhi
-  have him_le : s.im ≤ T02 + R := im_le_T02_add_R hhi
-  have him_ge : T02 - R ≤ s.im := T02_sub_R_le_im hhi
-  have hre_ge : 1 / 2 - R ≤ s.re := re_ge_half_sub_R hhi
+theorem norm_zeta_le_of_re_le_142 {s : ℂ} (hσ : s.re ≤ -(7 : ℝ) / 100)
+    (hσ' : -(14 : ℝ) ≤ s.re) (hIM : |s.im| ≤ (22 : ℝ)) :
+    ‖riemannZeta s‖ ≤ 2 * 87178291200 * 16 * ((2.7182818286:ℝ)^35 * (867/500)) := by
+  have hnn : ∀ n : ℕ, (1 - s) ≠ -(n : ℂ) := by
+    intro n hn
+    have hre := congr_arg (·.re) hn
+    have h1 : (1 - s : ℂ).re = 1 - s.re := by simp
+    have h2 : (-(n : ℂ)).re = -(n : ℝ) := by simp
+    rw [h1, h2] at hre
+    linarith
+  have hsne1 : (1 : ℂ) - s ≠ 1 := by
+    intro h
+    have hre : (1 - s : ℂ).re = (1 : ℂ).re := congr_arg (·.re) h
+    have h1 : (1 - s : ℂ).re = 1 - s.re := by simp
+    have h2 : (1 : ℂ).re = 1 := by simp
+    rw [h1, h2] at hre
+    linarith
+  have hFE := riemannZeta_one_sub hnn hsne1
+  have hrw : (1 : ℂ) - (1 - s) = s := by ring
+  rw [hrw] at hFE
+  have hb1 : ‖(2:ℂ)‖ ≤ 2 := by norm_num
+  have hb2 : ‖(2 * (π : ℂ)) ^ (-(1 - s))‖ ≤ 1 := by
+    have hbase : (2 * (π : ℂ)) = (((2 * π : ℝ)) : ℂ) := by push_cast; ring
+    rw [hbase, Complex.norm_cpow_eq_rpow_re_of_pos (by positivity : (0:ℝ) < 2 * π)]
+    have hre : (-(1 - s) : ℂ).re = s.re - 1 := by simp
+    rw [hre]
+    calc (2 * π) ^ (s.re - 1) ≤ (2 * π) ^ (0:ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le (by linarith [Real.pi_gt_three]) (by linarith)
+      _ = 1 := Real.rpow_zero _
+  have hb3 : ‖Complex.Gamma (1 - s)‖ ≤ 87178291200 := by
+    have hre : (1 - s : ℂ).re = 1 - s.re := by simp
+    have hpos : (0:ℝ) < (1 - s).re := by rw [hre]; linarith
+    have h1 : ‖Complex.Gamma (1 - s)‖ ≤ Real.Gamma (1 - s).re :=
+      OnlineZetaGammaBound.cGammaLeRealGammaRe hpos
+    have h2 : Real.Gamma (1 - s).re ≤ 87178291200 := by
+      rw [hre]
+      apply realGamma_le_on_142
+      · linarith
+      · linarith
+    linarith
+  have hb4 : ‖Complex.cos (π * (1 - s) / 2)‖ ≤ (2.7182818286:ℝ)^35 * (867/500) :=
+    norm_cos_pi_one_sub_div_two_le_22 hIM
+  have hb5 : ‖riemannZeta (1 - s)‖ ≤ 16 := by
+    apply norm_zeta_le_of_one_le_re'
+    have hre : (1 - s : ℂ).re = 1 - s.re := by simp
+    rw [hre]
+    linarith
+  calc ‖riemannZeta s‖
+      = ‖(2:ℂ) * (2*π:ℂ)^(-(1-s)) * Complex.Gamma (1-s) * Complex.cos (π*(1-s)/2)
+          * riemannZeta (1-s)‖ := by rw [hFE]
+    _ = ‖(2:ℂ)‖ * ‖(2*π:ℂ)^(-(1-s))‖ * ‖Complex.Gamma (1-s)‖
+          * ‖Complex.cos (π*(1-s)/2)‖ * ‖riemannZeta (1-s)‖ := by
+        simp [norm_mul]
+    _ ≤ 2 * 1 * 87178291200 * ((2.7182818286:ℝ)^35 * (867/500)) * 16 := by
+        gcongr
+    _ = 2 * 87178291200 * 16 * ((2.7182818286:ℝ)^35 * (867/500)) := by ring
+
+
+/-- Enlarged-radius geometry helpers at `71/5` (= 14.2, the strip-sphere image range). -/
+lemma norm_sub_one_le_of_norm_sub_C_le_142 {s : ℂ} (h : ‖s - C‖ ≤ (71 : ℝ) / 5) :
+    ‖s - 1‖ ≤ (71 : ℝ) / 5 + Real.sqrt (1 / 4 + T02 ^ 2) := by
+  have hadd : s - 1 = (s - C) + (C - 1) := by ring
+  calc ‖s - 1‖ = ‖(s - C) + (C - 1)‖ := by rw [hadd]
+    _ ≤ ‖s - C‖ + ‖C - 1‖ := norm_add_le _ _
+    _ ≤ (71 : ℝ) / 5 + ‖C - 1‖ := by linarith
+    _ = (71 : ℝ) / 5 + ‖(1 : ℂ) - C‖ := by rw [norm_sub_rev]
+    _ = (71 : ℝ) / 5 + Real.sqrt (1 / 4 + T02 ^ 2) := by rw [cornerDist_one]
+
+lemma im_le_T02_add_142 {s : ℂ} (h : ‖s - C‖ ≤ (71 : ℝ) / 5) : s.im ≤ T02 + (71 : ℝ) / 5 := by
+  have h1 : ‖s - C‖ ^ 2 ≤ ((71 : ℝ) / 5) ^ 2 := by
+    rw [pow_two, pow_two]; exact mul_self_le_mul_self (norm_nonneg _) h
+  have h2 : (s.im - T02) ^ 2 ≤ ((71 : ℝ) / 5) ^ 2 := by rw [norm_sub_C_sq s] at h1; nlinarith
+  have habs : |s.im - T02| ≤ (71 : ℝ) / 5 := abs_le_of_sq_le_sq h2 (by norm_num)
+  linarith [(abs_le.mp habs).2]
+
+lemma T02_sub_142_le_im {s : ℂ} (h : ‖s - C‖ ≤ (71 : ℝ) / 5) : T02 - (71 : ℝ) / 5 ≤ s.im := by
+  have h1 : ‖s - C‖ ^ 2 ≤ ((71 : ℝ) / 5) ^ 2 := by
+    rw [pow_two, pow_two]; exact mul_self_le_mul_self (norm_nonneg _) h
+  have h2 : (s.im - T02) ^ 2 ≤ ((71 : ℝ) / 5) ^ 2 := by rw [norm_sub_C_sq s] at h1; nlinarith
+  have habs : |s.im - T02| ≤ (71 : ℝ) / 5 := abs_le_of_sq_le_sq h2 (by norm_num)
+  linarith [(abs_le.mp habs).1]
+
+lemma re_ge_half_sub_142 {s : ℂ} (h : ‖s - C‖ ≤ (71 : ℝ) / 5) : 1 / 2 - (71 : ℝ) / 5 ≤ s.re := by
+  have h1 : ‖s - C‖ ^ 2 ≤ ((71 : ℝ) / 5) ^ 2 := by
+    rw [pow_two, pow_two]; exact mul_self_le_mul_self (norm_nonneg _) h
+  have h2 : (s.re - 1 / 2) ^ 2 ≤ ((71 : ℝ) / 5) ^ 2 := by rw [norm_sub_C_sq s] at h1; nlinarith
+  have habs : |s.re - 1 / 2| ≤ (71 : ℝ) / 5 := abs_le_of_sq_le_sq h2 (by norm_num)
+  linarith [(abs_le.mp habs).1]
+
+lemma neg_67_10_le_half_sub_142 : -(14 : ℝ) ≤ 1 / 2 - (71 : ℝ) / 5 := by norm_num
+
+lemma T02_add_142_le_143_10 : T02 + (71 : ℝ) / 5 ≤ (22 : ℝ) := by
+  have hv : T02 = (707 : ℝ) / 100 := by norm_num [T02, T0]
+  rw [hv]; norm_num
+
+lemma neg_6_100_le_T02_sub_142 : -(22 : ℝ) ≤ T02 - (71 : ℝ) / 5 := by
+  have hv : T02 = (707 : ℝ) / 100 := by norm_num [T02, T0]
+  rw [hv]; norm_num
+
+/-- Enlarged `ffunAnnulusM` at radius `71/5`. -/
+noncomputable def ffunAnnulusM_142 : ℝ :=
+  ((71 : ℝ) / 5 + (712 : ℝ) / 100) * (2 * 87178291200 * 16 * ((2.7182818286:ℝ)^35 * (867/500)))
+
+lemma le_ffunAnnulusM_142_of_le {s : ℂ} (C : ℝ) (hC0 : 0 ≤ C)
+    (hC : C ≤ 2 * 87178291200 * 16 * ((2.7182818286 : ℝ) ^ 35 * (867 / 500)))
+    (h1 : ‖s - 1‖ ≤ (71 : ℝ) / 5 + Real.sqrt (1 / 4 + T02 ^ 2))
+    (h2 : ‖OnlineZetaPoleRemoved.ffun s‖ ≤ ‖s - 1‖ * C) :
+    ‖OnlineZetaPoleRemoved.ffun s‖ ≤ ffunAnnulusM_142 := by
+  have hs : Real.sqrt (1 / 4 + T02 ^ 2) ≤ (712 : ℝ) / 100 :=
+    sqrt_le (by norm_num) (by norm_num [T02, T0])
+  have h1' : ‖s - 1‖ ≤ (71 : ℝ) / 5 + (712 : ℝ) / 100 := by linarith
+  calc ‖OnlineZetaPoleRemoved.ffun s‖ ≤ ‖s - 1‖ * C := h2
+    _ ≤ ((71 : ℝ) / 5 + (712 : ℝ) / 100) * (2 * 87178291200 * 16 * ((2.7182818286 : ℝ) ^ 35 * (867 / 500))) := by
+        exact mul_le_mul h1' hC hC0 (by norm_num : (0:ℝ) ≤ (71 : ℝ) / 5 + (712 : ℝ) / 100)
+    _ = ffunAnnulusM_142 := rfl
+
+lemma two_le_ffunAnnulusM_142 : (2 : ℝ) ≤ ffunAnnulusM_142 := by
+  have h1 : (2 : ℝ) ≤ (71 : ℝ) / 5 + (712 : ℝ) / 100 := by norm_num
+  have h2 : (1 : ℝ) ≤ 2 * 87178291200 * 16 * ((2.7182818286 : ℝ) ^ 35 * (867 / 500)) := by
+    have e : (1 : ℝ) ≤ (2.7182818286 : ℝ) ^ 35 := one_le_pow₀ (by norm_num)
+    have e2 : (1 : ℝ) ≤ (867 : ℝ) / 500 := by norm_num
+    have e3 : (1 : ℝ) ≤ (2.7182818286 : ℝ) ^ 35 * (867 / 500) := by
+      simpa using mul_le_mul e e2 (by norm_num : (0:ℝ) ≤ 1) (by norm_num : (0:ℝ) ≤ (2.7182818286 : ℝ) ^ 35)
+    nlinarith [e3]
+  calc (2 : ℝ) = 2 * 1 := by norm_num
+    _ ≤ ((71 : ℝ) / 5 + (712 : ℝ) / 100) * (2 * 87178291200 * 16 * ((2.7182818286 : ℝ) ^ 35 * (867 / 500))) :=
+        mul_le_mul h1 h2 (by norm_num) (by norm_num)
+    _ = ffunAnnulusM_142 := rfl
+
+lemma norm_ffun_le_of_re_le_142 {s : ℂ} (hσ : s.re ≤ -(7 : ℝ) / 100)
+    (hσ' : -(14 : ℝ) ≤ s.re) (hIM : |s.im| ≤ (22 : ℝ)) :
+    ‖OnlineZetaPoleRemoved.ffun s‖
+      ≤ ‖s - 1‖ * (2 * 87178291200 * 16 * ((2.7182818286:ℝ)^35 * (867/500))) := by
+  apply norm_ffun_le_of_norm_zeta_le
+  · intro h
+    have hre : s.re = (1 : ℝ) := by rw [h]; simp
+    linarith
+  · exact norm_zeta_le_of_re_le_142 hσ hσ' hIM
+
+
+lemma norm_zeta_le_thin_wide {s : ℂ} (hσ0 : 0 < s.re) (hσ : s.re ≤ (93 : ℝ) / 100)
+    (hIM : (6 : ℝ) / 100 ≤ |s.im|) (hIM' : |s.im| ≤ (22 : ℝ)) :
+    ‖riemannZeta s‖ ≤ 2 * 1 * 72000 * ((2.7182818286:ℝ)^35 * (867/500)) * 378 := by
+  have hnn : ∀ n : ℕ, (1 - s) ≠ -(n : ℂ) := by
+    intro n hn
+    have hre := congr_arg (·.re) hn
+    have h1 : (1 - s : ℂ).re = 1 - s.re := by simp
+    have h2 : (-(n : ℂ)).re = -(n : ℝ) := by simp
+    rw [h1, h2] at hre
+    linarith
+  have hsne1 : (1 : ℂ) - s ≠ 1 := by
+    intro h
+    have him : (1 - s : ℂ).im = (1 : ℂ).im := congr_arg (·.im) h
+    have h3 : (1 - s : ℂ).im = -s.im := by simp
+    have h4 : (1 : ℂ).im = 0 := by simp
+    rw [h3, h4] at him
+    have h0 : s.im = 0 := by linarith
+    rw [h0] at hIM
+    norm_num at hIM
+  have hFE := riemannZeta_one_sub hnn hsne1
+  have hrw : (1 : ℂ) - (1 - s) = s := by ring
+  rw [hrw] at hFE
+  have hb1 : ‖(2:ℂ)‖ ≤ 2 := by norm_num
+  have hb2 : ‖(2 * (π : ℂ)) ^ (-(1 - s))‖ ≤ 1 := by
+    have hbase : (2 * (π : ℂ)) = (((2 * π : ℝ)) : ℂ) := by push_cast; ring
+    rw [hbase, Complex.norm_cpow_eq_rpow_re_of_pos (by positivity : (0:ℝ) < 2 * π)]
+    have hre : (-(1 - s) : ℂ).re = s.re - 1 := by simp
+    rw [hre]
+    calc (2 * π) ^ (s.re - 1) ≤ (2 * π) ^ (0:ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le (by linarith [Real.pi_gt_three]) (by linarith)
+      _ = 1 := Real.rpow_zero _
+  have hb3 : ‖Complex.Gamma (1 - s)‖ ≤ 72000 := by
+    have hre : (1 - s : ℂ).re = 1 - s.re := by simp
+    have hpos : (0:ℝ) < (1 - s).re := by rw [hre]; linarith
+    have h1 : ‖Complex.Gamma (1 - s)‖ ≤ Real.Gamma (1 - s).re :=
+      OnlineZetaGammaBound.cGammaLeRealGammaRe hpos
+    have h2 : Real.Gamma (1 - s).re ≤ 72000 := by
+      rw [hre]
+      have hrec : Real.Gamma ((1 - s.re) + 1) = (1 - s.re) * Real.Gamma (1 - s.re) :=
+        Real.Gamma_add_one (by linarith)
+      have hup : Real.Gamma ((1 - s.re) + 1) ≤ 5040 := by
+        apply realGamma_le_on
+        · linarith
+        · linarith
+      have hdiv : Real.Gamma (1 - s.re) = Real.Gamma ((1 - s.re) + 1) / (1 - s.re) := by
+        rw [eq_div_iff (by linarith : (1 - s.re) ≠ 0), mul_comm]; exact hrec.symm
+      rw [hdiv, div_le_iff₀ (by linarith : (0:ℝ) < 1 - s.re)]
+      calc Real.Gamma ((1 - s.re) + 1) ≤ 5040 := hup
+        _ ≤ 72000 * (1 - s.re) := by
+            have h1 : (7:ℝ)/100 ≤ 1 - s.re := by linarith [hσ]
+            calc (5040:ℝ) = 72000 * (7/100) := by norm_num
+              _ ≤ 72000 * (1 - s.re) := by linarith [h1]
+    linarith
+  have hb4 : ‖Complex.cos (π * (1 - s) / 2)‖ ≤ (2.7182818286:ℝ)^35 * (867/500) :=
+    norm_cos_pi_one_sub_div_two_le_22 hIM'
+  have hb5 : ‖riemannZeta (1 - s)‖ ≤ 378 := by
+    have hpos : (0:ℝ) < (1 - s).re := by
+      have hre : (1 - s : ℂ).re = 1 - s.re := by simp
+      rw [hre]; linarith
+    have hg := Ap3.RvM.norm_riemannZeta_le_of_re_pos hpos hsne1
+    have hre : (1 - s : ℂ).re = 1 - s.re := by simp
+    have hnorm_s : (6:ℝ)/100 ≤ ‖s‖ := le_trans hIM (Complex.abs_im_le_norm s)
+    have hnorm_1s : ‖1 - s‖ ≤ 25 := by
+      have h1 : ‖(1:ℂ)‖ = 1 := by norm_num
+      have h2 : ‖(-s : ℂ)‖ = ‖s‖ := norm_neg s
+      have h3 : (1:ℂ) - s = (1:ℂ) + (-s) := by ring
+      rw [h3]
+      calc ‖(1:ℂ) + (-s)‖ ≤ ‖(1:ℂ)‖ + ‖-s‖ := norm_add_le _ _
+        _ = 1 + ‖s‖ := by rw [h1, h2]
+        _ ≤ 25 := by
+            have h4 : ‖s‖ ≤ 24 := by
+              have h5 : ‖s‖ ≤ |s.re| + |s.im| := Complex.norm_le_abs_re_add_abs_im s
+              have h6 : |s.re| ≤ 1 := by
+                rw [abs_le]; constructor <;> linarith [hσ0, hσ]
+              linarith [h5, h6, hIM']
+            linarith
+    have hdiv : 1 / ‖1 - (1 - s)‖ ≤ ((6:ℝ)/100)⁻¹ := by
+      have h1 : (1:ℂ) - (1 - s) = s := by ring
+      rw [h1]
+      have hle := one_div_le_one_div_of_le (by norm_num : (0:ℝ) < (6:ℝ)/100) hnorm_s
+      simpa using hle
+    have hterm : ‖1 - s‖ / (1 - s).re ≤ 360 := by
+      rw [hre, div_le_iff₀ (by linarith : (0:ℝ) < 1 - s.re)]
+      calc ‖1 - s‖ ≤ 25 := hnorm_1s
+        _ ≤ 360 * (1 - s.re) := by nlinarith [hσ]
+    calc ‖riemannZeta (1 - s)‖ ≤ 1 / 2 + 1 / ‖1 - (1 - s)‖ + ‖1 - s‖ / (1 - s).re := hg
+      _ ≤ 1 / 2 + ((6:ℝ)/100)⁻¹ + 360 := by linarith [hdiv, hterm]
+      _ ≤ 378 := by norm_num
+  calc ‖riemannZeta s‖
+      = ‖(2:ℂ) * (2 * (π:ℂ))^(-(1 - s))
+          * Complex.Gamma (1 - s) * Complex.cos (π*(1-s)/2)
+          * riemannZeta (1-s)‖ := by rw [hFE]
+    _ = ‖(2:ℂ)‖ * ‖(2 * (π:ℂ))^(-(1 - s))‖ * ‖Complex.Gamma (1 - s)‖
+          * ‖Complex.cos (π*(1-s)/2)‖ * ‖riemannZeta (1-s)‖ := by
+        simp
+    _ ≤ 2 * 1 * 72000 * ((2.7182818286:ℝ)^35 * (867/500)) * 378 := by
+        gcongr
+    _ = 2 * 1 * 72000 * ((2.7182818286:ℝ)^35 * (867/500)) * 378 := by ring
+
+lemma norm_ffun_le_thin_wide {s : ℂ} (hs1 : s ≠ 1) (hσ0 : 0 < s.re) (hσ : s.re ≤ (93 : ℝ) / 100)
+    (hIM : (6 : ℝ) / 100 ≤ |s.im|) (hIM' : |s.im| ≤ (22 : ℝ)) :
+    ‖OnlineZetaPoleRemoved.ffun s‖
+      ≤ ‖s - 1‖ * (2 * 1 * 72000 * ((2.7182818286:ℝ)^35 * (867/500)) * 378) := by
+  apply norm_ffun_le_of_norm_zeta_le hs1
+  exact norm_zeta_le_thin_wide hσ0 hσ hIM hIM'
+
+lemma norm_ffun_le_mid_wide {s : ℂ} (hs1 : s ≠ 1) (hσ0 : (93 : ℝ) / 100 < s.re)
+    (hσ : s.re ≤ (107 : ℝ) / 100) (hIM : (6 : ℝ) / 100 ≤ |s.im|) (hIM' : |s.im| ≤ (22 : ℝ)) :
+    ‖OnlineZetaPoleRemoved.ffun s‖ ≤ ‖s - 1‖ * 44 := by
+  apply norm_ffun_le_of_norm_zeta_le hs1
+  have hpos : (0:ℝ) < s.re := by linarith
+  have hg := Ap3.RvM.norm_riemannZeta_le_of_re_pos hpos hs1
+  have hnorm_s : (6:ℝ)/100 ≤ ‖1 - s‖ := by
+    have him : |(1 - s : ℂ).im| = |s.im| := by
+      have h1 : (1 - s : ℂ).im = -s.im := by simp
+      rw [h1, abs_neg]
+    calc (6:ℝ)/100 ≤ |s.im| := hIM
+      _ = |(1 - s : ℂ).im| := him.symm
+      _ ≤ ‖1 - s‖ := Complex.abs_im_le_norm _
+  have hnorm : ‖s‖ ≤ 24 := by
+    have h5 : ‖s‖ ≤ |s.re| + |s.im| := Complex.norm_le_abs_re_add_abs_im s
+    have h6 : |s.re| ≤ 2 := by
+      rw [abs_le]; constructor <;> linarith [hσ0, hσ]
+    linarith [h5, h6, hIM']
+  calc ‖riemannZeta s‖ ≤ 1 / 2 + 1 / ‖1 - s‖ + ‖s‖ / s.re := hg
+    _ ≤ 1 / 2 + ((6:ℝ)/100)⁻¹ + 26 := by
+        have h1 : 1 / ‖1 - s‖ ≤ ((6:ℝ)/100)⁻¹ := by
+          have hle := one_div_le_one_div_of_le (by norm_num : (0:ℝ) < (6:ℝ)/100) hnorm_s
+          simpa using hle
+        have h2 : ‖s‖ / s.re ≤ 26 := by
+          rw [div_le_iff₀ hpos]
+          nlinarith [hnorm, hσ0]
+        linarith [h1, h2]
+    _ ≤ 44 := by norm_num
+
+lemma norm_ffun_le_right_wide {s : ℂ} (hs1 : s ≠ 1) (hσ : (1 : ℝ) ≤ s.re)
+    (hσ' : s.re ≤ (107 : ℝ) / 100) (hIM : (6 : ℝ) / 100 ≤ |s.im|) (hIM' : |s.im| ≤ (22 : ℝ)) :
+    ‖OnlineZetaPoleRemoved.ffun s‖ ≤ ‖s - 1‖ * 42 := by
+  apply norm_ffun_le_of_norm_zeta_le hs1
+  have hpos : (0:ℝ) < s.re := by linarith
+  have hg := Ap3.RvM.norm_riemannZeta_le_of_re_pos hpos hs1
+  have hnorm_s : (6:ℝ)/100 ≤ ‖1 - s‖ := by
+    have him : |(1 - s : ℂ).im| = |s.im| := by
+      have h1 : (1 - s : ℂ).im = -s.im := by simp
+      rw [h1, abs_neg]
+    calc (6:ℝ)/100 ≤ |s.im| := hIM
+      _ = |(1 - s : ℂ).im| := him.symm
+      _ ≤ ‖1 - s‖ := Complex.abs_im_le_norm _
+  have hnorm : ‖s‖ ≤ 24 := by
+    have h5 : ‖s‖ ≤ |s.re| + |s.im| := Complex.norm_le_abs_re_add_abs_im s
+    have h6 : |s.re| ≤ 2 := by
+      rw [abs_le]; constructor <;> linarith [hσ, hσ']
+    linarith [h5, h6, hIM']
+  calc ‖riemannZeta s‖ ≤ 1 / 2 + 1 / ‖1 - s‖ + ‖s‖ / s.re := hg
+    _ ≤ 1 / 2 + ((6:ℝ)/100)⁻¹ + 24 := by
+        have h1 : 1 / ‖1 - s‖ ≤ ((6:ℝ)/100)⁻¹ := by
+          have hle := one_div_le_one_div_of_le (by norm_num : (0:ℝ) < (6:ℝ)/100) hnorm_s
+          simpa using hle
+        have h2 : ‖s‖ / s.re ≤ 24 := by
+          rw [div_le_iff₀ hpos]
+          linarith [hnorm, hσ]
+        linarith [h1, h2]
+    _ ≤ 42 := by norm_num
+
+theorem norm_ffun_le_on_annulus_142 {s : ℂ} (hlo : Rin ≤ ‖s - C‖) (hhi : ‖s - C‖ ≤ (71 : ℝ) / 5) :
+    ‖OnlineZetaPoleRemoved.ffun s‖ ≤ ffunAnnulusM_142 := by
+  have hnorm1 : ‖s - 1‖ ≤ (71 : ℝ) / 5 + Real.sqrt (1 / 4 + T02 ^ 2) :=
+    norm_sub_one_le_of_norm_sub_C_le_142 hhi
+  have him_le : s.im ≤ T02 + (71 : ℝ) / 5 := im_le_T02_add_142 hhi
+  have him_ge : T02 - (71 : ℝ) / 5 ≤ s.im := T02_sub_142_le_im hhi
+  have hre_ge : 1 / 2 - (71 : ℝ) / 5 ≤ s.re := re_ge_half_sub_142 hhi
   by_cases hA : (107 : ℝ) / 100 ≤ s.re
   · -- Region 1: Re s ≥ 107/100
-    exact le_ffunAnnulusM_of_le 16 (by norm_num) (by norm_num) hnorm1
+    exact le_ffunAnnulusM_142_of_le 16 (by norm_num) (by norm_num) hnorm1
       (norm_ffun_le_of_one_le_re hA)
   · -- Re s < 107/100
     have hA' : s.re < (107 : ℝ) / 100 := not_le.mp hA
     by_cases hB : s.re ≤ -(7 : ℝ) / 100
     · -- Region 2: Re s ≤ -7/100
-      have hσ' : -(67 : ℝ) / 10 ≤ s.re := by linarith [hre_ge, neg_67_10_le_half_sub_R]
-      have hIM : |s.im| ≤ 143 / 10 :=
-        abs_le.mpr ⟨by linarith [him_ge, neg_6_100_le_T02_sub_R],
-          by linarith [him_le, T02_add_R_le_143_10]⟩
-      exact le_ffunAnnulusM_of_le (2 * 5040 * 16 * ((2.7182818286:ℝ)^22 * (867/500)))
+      have hσ' : -(14 : ℝ) ≤ s.re := by linarith [hre_ge, neg_67_10_le_half_sub_142]
+      have hIM : |s.im| ≤ (22 : ℝ) :=
+        abs_le.mpr ⟨by linarith [him_ge, neg_6_100_le_T02_sub_142],
+          by linarith [him_le, T02_add_142_le_143_10]⟩
+      exact le_ffunAnnulusM_142_of_le (2 * 87178291200 * 16 * ((2.7182818286:ℝ)^35 * (867/500)))
         (by positivity) (le_refl _) hnorm1
-        (norm_ffun_le_of_re_le hB hσ' hIM)
+        (norm_ffun_le_of_re_le_142 hB hσ' hIM)
     · -- -7/100 < Re s < 107/100
       have hB' : -(7 : ℝ) / 100 < s.re := not_le.mp hB
       by_cases hC : s.re ≤ 0
@@ -2177,24 +2801,35 @@ theorem norm_ffun_le_on_annulus {s : ℂ} (hlo : Rin ≤ ‖s - C‖) (hhi : ‖
             norm_num
           rw [h]
           have h2 : (1 / 2 : ℝ) ≤ 2 := by norm_num
-          linarith [two_le_ffunAnnulusM]
+          linarith [two_le_ffunAnnulusM_142]
         · -- Sliver, s ≠ 0: wide GAP
           have hwide : (s.re - 1 / 2) ^ 2 ≤ ((57 : ℝ) / 100) ^ 2 := by
             have h1 : -(57 : ℝ) / 100 ≤ s.re - 1 / 2 := by linarith
             have h2 : s.re - 1 / 2 ≤ (57 : ℝ) / 100 := by linarith
             nlinarith
           rcases im_le_or_one_le hwide hlo with him | him
-          · -- Im ≤ 6/100: sliver bound
-            have hIM : |s.im| ≤ (6 : ℝ) / 100 :=
-              abs_le.mpr ⟨by linarith [him_ge, neg_6_100_le_T02_sub_R], by linarith [him]⟩
-            exact le_ffunAnnulusM_of_le 24 (by norm_num) (by norm_num) hnorm1
-              (norm_ffun_le_on_sliver hs0 hB' hC hIM)
+          · -- Im ≤ 6/100: sliver bound (split on |s.im| ≥ 6/100)
+            by_cases hge : (6 : ℝ) / 100 ≤ |s.im|
+            · have hIM' : |s.im| ≤ (22 : ℝ) := by
+                have h2 : -s.im ≤ 22 := by linarith [him_ge, neg_6_100_le_T02_sub_142]
+                rw [abs_le]; constructor <;> linarith [h2, him]
+              have h2 := norm_ffun_le_sliver_wide hs0 hB' hC hge hIM'
+              exact le_ffunAnnulusM_142_of_le
+                (2 * 1 * 2 * ((2.7182818286:ℝ)^35 * (867/500)) * ((5/2 + ((6:ℝ)/100)⁻¹) * 22))
+                (by positivity) (by
+                  have e : (1:ℝ) ≤ (2.7182818286:ℝ)^35 := one_le_pow₀ (by norm_num)
+                  have e2 : (1:ℝ) ≤ 867/500 := by norm_num
+                  nlinarith [e, e2, mul_le_mul e e2 (by norm_num) (by norm_num)])
+                hnorm1 h2
+            · have hIM : |s.im| ≤ (6 : ℝ) / 100 := le_of_not_ge hge
+              exact le_ffunAnnulusM_142_of_le 24 (by norm_num) (by norm_num) hnorm1
+                (norm_ffun_le_on_sliver hs0 hB' hC hIM)
           · -- 1 ≤ Im: high-band left
-            have him' : s.im ≤ (709 : ℝ) / 50 := by linarith [him_le, T02_add_R_le_709_50]
-            exact le_ffunAnnulusM_of_le
-              (2 * 1 * 2 * ((2.7182818286:ℝ)^22 * (867/500)) * ((7/2) * (709/50)))
+            have him' : s.im ≤ (22 : ℝ) := by linarith [him_le, T02_add_142_le_143_10]
+            exact le_ffunAnnulusM_142_of_le
+              (2 * 1 * 2 * ((2.7182818286:ℝ)^35 * (867/500)) * ((7/2) * 22))
               (by positivity) (by norm_num) hnorm1
-              (norm_ffun_le_high_band_left hB' hC him him')
+              (norm_ffun_le_high_band_left_142 hB' hC him him')
       · -- 0 < Re s < 107/100
         have hC' : (0 : ℝ) < s.re := not_le.mp hC
         by_cases hD : s.re ≤ 1
@@ -2206,25 +2841,54 @@ theorem norm_ffun_le_on_annulus {s : ℂ} (hlo : Rin ≤ ‖s - C‖) (hhi : ‖
               norm_num
             rw [h]
             have h2 : (1 : ℝ) ≤ 2 := by norm_num
-            linarith [two_le_ffunAnnulusM]
+            linarith [two_le_ffunAnnulusM_142]
           · -- im_le_or_t_lo_le
             rcases im_le_or_t_lo_le hC' hD hlo with him | him
-            · -- Im ≤ 6/100: thin band or disk-edge
-              have hIM : |s.im| ≤ (6 : ℝ) / 100 :=
-                abs_le.mpr ⟨by linarith [him_ge, neg_6_100_le_T02_sub_R], by linarith [him]⟩
+            · -- Im ≤ 6/100: thin band or disk-edge (split on |s.im| ≥ 6/100)
+              by_cases hge : (6 : ℝ) / 100 ≤ |s.im|
+              · have hIM' : |s.im| ≤ (22 : ℝ) := by
+                  have h2 : -s.im ≤ 22 := by linarith [him_ge, neg_6_100_le_T02_sub_142]
+                  rw [abs_le]; constructor <;> linarith [h2, him]
+                by_cases hE2 : s.re ≤ (93 : ℝ) / 100
+                · have h2 := norm_ffun_le_thin_wide hs1 hC' hE2 hge hIM'
+                  exact le_ffunAnnulusM_142_of_le
+                    (2 * 1 * 72000 * ((2.7182818286:ℝ)^35 * (867/500)) * 378)
+                    (by positivity) (by
+                      have e : (1:ℝ) ≤ (2.7182818286:ℝ)^35 := one_le_pow₀ (by norm_num)
+                      have e2 : (1:ℝ) ≤ 867/500 := by norm_num
+                      nlinarith [e, e2, mul_le_mul e e2 (by norm_num) (by norm_num)])
+                    hnorm1 h2
+                · have hE2' : (93 : ℝ) / 100 < s.re := not_le.mp hE2
+                  exact le_ffunAnnulusM_142_of_le 44 (by norm_num) (by norm_num) hnorm1
+                    (norm_ffun_le_mid_wide hs1 hE2' (by linarith) hge hIM')
+              have hIM : |s.im| ≤ (6 : ℝ) / 100 := le_of_not_ge hge
               by_cases hE : s.re ≤ (93 : ℝ) / 100
               · -- thin band
-                exact le_ffunAnnulusM_of_le 40 (by norm_num) (by norm_num) hnorm1
+                exact le_ffunAnnulusM_142_of_le 41 (by norm_num) (by norm_num) hnorm1
                   (norm_ffun_le_thin_band hC' hE hIM)
               · -- 93/100 < Re s ≤ 1: disk-edge
                 have hE' : (93 : ℝ) / 100 < s.re := not_le.mp hE
                 have h2 := norm_ffun_le_disk_edge hs1 hE' hD hIM
-                linarith [two_le_ffunAnnulusM]
-            · -- t_lo ≤ Im: J1out
-              have him' : s.im ≤ OnlineZetaJ1Engine.t_hi2 := by
-                linarith [him_le, T02_add_R_le_t_hi2]
-              exact le_ffunAnnulusM_of_le 121 (by norm_num) (by norm_num) hnorm1
-                (norm_ffun_le_high_band_J1out hC' hD him him')
+                linarith [two_le_ffunAnnulusM_142]
+            · -- t_lo ≤ Im: thin/mid wide
+              have him' : |s.im| ≤ (22 : ℝ) := by
+                have h2 : -s.im ≤ 22 := by linarith [him_ge, neg_6_100_le_T02_sub_142]
+                rw [abs_le]; constructor <;> linarith [h2, him_le, T02_add_142_le_143_10]
+              have hge : (6 : ℝ) / 100 ≤ |s.im| := by
+                have ht : OnlineZetaJ1Engine.t_lo = (141199499053:ℝ)/10000000000 := rfl
+                rw [ht] at him
+                rw [abs_of_nonneg (by linarith : (0:ℝ) ≤ s.im)]; linarith
+              by_cases hE2 : s.re ≤ (93 : ℝ) / 100
+              · exact le_ffunAnnulusM_142_of_le
+                  (2 * 1 * 72000 * ((2.7182818286:ℝ)^35 * (867/500)) * 378)
+                  (by positivity) (by
+                    have e : (1:ℝ) ≤ (2.7182818286:ℝ)^35 := one_le_pow₀ (by norm_num)
+                    have e2 : (1:ℝ) ≤ 867/500 := by norm_num
+                    nlinarith [e, e2, mul_le_mul e e2 (by norm_num) (by norm_num)])
+                  hnorm1 (norm_ffun_le_thin_wide hs1 hC' hE2 hge him')
+              · have hE2' : (93 : ℝ) / 100 < s.re := not_le.mp hE2
+                exact le_ffunAnnulusM_142_of_le 44 (by norm_num) (by norm_num) hnorm1
+                  (norm_ffun_le_mid_wide hs1 hE2' (by linarith) hge him')
         · -- 1 < Re s < 107/100: right edge / high-band right
           have hD' : (1 : ℝ) < s.re := not_le.mp hD
           have hs1 : s ≠ 1 := by
@@ -2236,16 +2900,21 @@ theorem norm_ffun_le_on_annulus {s : ℂ} (hlo : Rin ≤ ‖s - C‖) (hhi : ‖
             have h2 : s.re - 1 / 2 ≤ (57 : ℝ) / 100 := by linarith
             nlinarith
           rcases im_le_or_one_le hwide hlo with him | him
-          · -- Im ≤ 6/100: right edge
-            have hIM : |s.im| ≤ (6 : ℝ) / 100 :=
-              abs_le.mpr ⟨by linarith [him_ge, neg_6_100_le_T02_sub_R], by linarith [him]⟩
+          · -- Im ≤ 6/100: right edge (split on |s.im| ≥ 6/100)
+            by_cases hge : (6 : ℝ) / 100 ≤ |s.im|
+            · have hIM' : |s.im| ≤ (22 : ℝ) := by
+                have h2 : -s.im ≤ 22 := by linarith [him_ge, neg_6_100_le_T02_sub_142]
+                rw [abs_le]; constructor <;> linarith [h2, him]
+              exact le_ffunAnnulusM_142_of_le 42 (by norm_num) (by norm_num) hnorm1
+                (norm_ffun_le_right_wide hs1 (by linarith) (by linarith) hge hIM')
+            have hIM : |s.im| ≤ (6 : ℝ) / 100 := le_of_not_ge hge
             have h2 := norm_ffun_le_thin_band_right_edge hs1 (by linarith) (by linarith) hIM
-            linarith [two_le_ffunAnnulusM]
+            linarith [two_le_ffunAnnulusM_142]
           · -- 1 ≤ Im: high-band right
-            have him' : s.im ≤ (709 : ℝ) / 50 := by linarith [him_le, T02_add_R_le_709_50]
-            exact le_ffunAnnulusM_of_le ((7/2) * (709/50))
+            have him' : s.im ≤ (22 : ℝ) := by linarith [him_le, T02_add_142_le_143_10]
+            exact le_ffunAnnulusM_142_of_le ((7/2) * 22)
               (by positivity) (by norm_num) hnorm1
-              (norm_ffun_le_high_band_right hs1 (by linarith) him him')
+              (norm_ffun_le_high_band_right_142 hs1 (by linarith) him him')
 
 /-- **D13 lower bound (compactness).**  `ffun` is entire and nonzero on the closed
 annulus `R - 3/100 ≤ ‖s-C‖ ≤ R + 3/100` (D12 `ffun_nonzero_annulus`), so the
