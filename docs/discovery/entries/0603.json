@@ -1,0 +1,25 @@
+{
+ "id": "0603",
+ "ts": "2026-12-29T17:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 298,
+ "no_rh_claim": true,
+ "title": "D16d-numeric-6: far-left-arc zeta bound for Re s <= -4/5 and ffun conversion in new module OnlineZetaMpinLeftArc3, with OnlineZetaMpinLeftArc2 generalized to a zlo parameter — zeta(1-s) lower bound pinned by zeta_norm_lower_re95",
+ "facts": [
+  "THE RESULT.  New module RhAttack/OnlineZetaMpinLeftArc3.lean: **`norm_zeta_ge_left_arc_far {s : ℂ} (hs : ∀ n : ℕ, (1:ℂ) - s ≠ -n) (hs0 : s ≠ 0) (hσ : s.re ≤ -4/5) (hG : 1 ≤ ‖Γ(1−s)‖) (hcos : 1 ≤ ‖cos(π(1−s)/2)‖) : ‖ζ s‖ ≥ 2 * (2π)^{s.re−1} * (18101/170000)`** and **`norm_ffun_ge_left_arc_far : ‖ffun s‖ ≥ (2·(2π)^{s.re−1}·(18101/170000)) * ‖s - 1‖`**.  `OnlineZetaMpinLeftArc2.norm_zeta_ge_left_arc_1sub` is generalized to take a `zlo` parameter (`‖ζ s‖ ≥ 2·(2π)^{s.re−1}·zlo`).  NO RH CLAIM.",
+  "THE PROOF.  `Re(1−s) ≥ 9/5` from `Re s ≤ −4/5`, so `‖ζ(1−s)‖ ≥ 18101/170000` by `OnlineZetaNonvanishing.zeta_norm_lower_re95`; instantiate the generalized FE lemma.  NO RH CLAIM.",
+  "TRAPS (new).  (i) The `_hzlo1 : (1:ℝ) ≤ zlo` hypothesis was unused in the proof — drop it (a `by norm_num` proof of `1 ≤ 18101/170000` is false).  (ii) `mul_le_mul` nonneg args order.  NO RH CLAIM.",
+  "VERIFICATION.  Targeted `lake build RhAttack.OnlineZetaMpinLeftArc3` green (8769 jobs, 0 errors, 0 new-module warnings).  Full `lake build` green; warning SET identical to the 0584 baseline (2080).  Axiom probe: [propext, Classical.choice, Quot.sound].  Gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  NO RH CLAIM.",
+  "NEXT.  Pin `‖Γ(1−s)‖ ≥ 1` and `‖cos(π(1−s)/2)‖ ≥ 1` on the sphere left arc; then D-pinning via ζ′ and the certified trapezoid sum.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "4fde24757886733d16f3c410e352a4da84e5ba4e",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaMpinLeftArc2.lean",
+   "formal/RhAttack/OnlineZetaMpinLeftArc3.lean"
+  ]
+ }
+}
