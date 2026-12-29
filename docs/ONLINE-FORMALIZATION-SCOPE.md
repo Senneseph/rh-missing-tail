@@ -2176,6 +2176,11 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `norm_trapz_sub_circleAverage_le` in `OnlineZetaJ3G` — the trapezoid
     sum bounds the circle mean with the explicit aliasing error, the bridge
     rewriting the Fourier-0 coefficient into the circle mean.  Next: the
+    **D16d-numeric-5 (0602, unit 297)** lands the fifth
+    m-pinning piece: `OnlineZetaMpinLeftArc2` proves the
+    left-arc FE lower bound at `1−s`, `‖ζ s‖ ≥ 2·(2π)^{s.re−1}`
+    (archfactor lower bounds as hypotheses) + the `ffun`
+    conversion.  Next: pin archfactor constants, D-pinning.
     **D16d-numeric-4 (0601, unit 296)** lands the fourth
     m-pinning piece: `OnlineZetaMpinLeftArc` proves the
     parametric left-arc FE bound `‖ζ s‖ ≥ 1/(2·(2π)^{−s.re})`

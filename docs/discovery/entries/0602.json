@@ -1,0 +1,24 @@
+{
+ "id": "0602",
+ "ts": "2026-12-29T16:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 297,
+ "no_rh_claim": true,
+ "title": "D16d-numeric-5: left-arc FE lower bound at 1-s and ffun conversion in new module OnlineZetaMpinLeftArc2 — riemannZeta_one_sub at 1-s gives zeta s = 2*(2pi)^(s-1)*Gamma(1-s)*cos(pi(1-s)/2)*zeta(1-s), parametric in the archfactor lower bounds",
+ "facts": [
+  "THE RESULT.  New module RhAttack/OnlineZetaMpinLeftArc2.lean: **`norm_zeta_ge_left_arc_1sub {s : ℂ} (hs : ∀ n : ℕ, (1:ℂ) - s ≠ -n) (hs0 : s ≠ 0) (hG : 1 ≤ ‖Γ(1−s)‖) (hcos : 1 ≤ ‖cos(π(1−s)/2)‖) (hzlo : 1 ≤ ‖ζ(1−s)‖) : ‖ζ s‖ ≥ 2 * (2π)^{s.re−1}`** and **`norm_ffun_ge_left_arc_1sub : ‖ffun s‖ ≥ (2·(2π)^{s.re−1}) * ‖s - 1‖`**.  NO RH CLAIM.",
+  "THE PROOF.  `riemannZeta_one_sub` at `1−s` (after `rw [hrw]` with `(1:ℂ) − (1−s) = s`); `‖(2π)^{−(1−s)}‖ = (2π)^{s.re−1}`; the archfactor lower bounds multiply to give `‖ζ s‖ ≥ 2·(2π)^{s.re−1}·1·1·1`.  NO RH CLAIM.",
+  "TRAPS (new).  (i) `mul_le_mul` nonneg arguments are `(0 ≤ b)` and `(0 ≤ c)` in order; use `mul_nonneg (norm_nonneg _) (norm_nonneg _)` for product nonnegativity.  (ii) `gcongr` does not discharge the three-hypothesis product chain — explicit `mul_le_mul` nesting is safer.  NO RH CLAIM.",
+  "VERIFICATION.  Scratch /tmp/leftarc2.lean green (EXIT=0).  Targeted `lake build RhAttack.OnlineZetaMpinLeftArc2` green (8767 jobs, 0 errors, 0 new-module warnings).  Full `lake build` green; warning SET identical to the 0584 baseline (2080).  Axiom probe: [propext, Classical.choice, Quot.sound].  Gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  NO RH CLAIM.",
+  "NEXT.  Pin the archfactor lower bounds on the sphere (‖Γ(1−s)‖ ≥ 1, ‖cos(π(1−s)/2)‖ ≥ 1, ‖ζ(1−s)‖ ≥ 1 for Re(1−s) ≥ 1) to make the left-arc bound concrete; then D-pinning via ζ′ and the certified trapezoid sum.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "8d3389a99986b244691ea0f7c72a45a9c05b4ad5",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaMpinLeftArc2.lean"
+  ]
+ }
+}
