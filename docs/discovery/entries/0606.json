@@ -1,0 +1,23 @@
+{
+ "id": "0606",
+ "ts": "2026-12-29T20:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 301,
+ "no_rh_claim": true,
+ "title": "D16d-numeric-9: parametric D-pinning via the Cauchy estimate in new module OnlineZetaMpinD — norm_deriv_le_of_forall_mem_sphere_norm_le gives ‖deriv hfun t‖ ≤ B²/alphaStrip from ‖ffun‖ ≤ B on the strip sphere",
+ "facts": [
+  "THE RESULT.  New module RhAttack/OnlineZetaMpinD.lean: **`deriv_hfun_norm_le_of_hfun_bdd {C : ℝ} (hC : ∀ t, |t.im| < alphaStrip → ∀ z ∈ sphere t alphaStrip, ‖hfun z‖ ≤ C) (hd : DiffContOnCl ...) : ‖deriv hfun t‖ ≤ C / alphaStrip`** and **`deriv_hfun_norm_le_of_ffun_bdd {B : ℝ} (hB : ‖ffun‖ ≤ B on circleZ/circleW images) : ‖deriv hfun t‖ ≤ B * B / alphaStrip`**.  NO RH CLAIM.",
+  "THE PROOF.  Direct instantiation of Mathlib `norm_deriv_le_of_forall_mem_sphere_norm_le` (Cauchy estimate, Liouville.lean:76); `hfun = ffun∘circleZ * ffun∘circleW` gives `‖hfun‖ ≤ B²`.  NO RH CLAIM.",
+  "VERIFICATION.  Scratch /tmp/dpin.lean green (EXIT=0).  Targeted `lake build RhAttack.OnlineZetaMpinD` green (9406 jobs, 0 errors, 0 new-module warnings).  Full `lake build` green; warning SET identical to the 0584 baseline (2080).  Axiom probe: [propext, Classical.choice, Quot.sound].  Gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  NO RH CLAIM.",
+  "NEXT.  Pin `B = ffunAnnulusM` on the enlarged annulus `[Rin, R + 0.028]` (the D13 gap: the strip sphere images exceed `[Rin, R]`); then the certified trapezoid sum `trapz_N` and the combination `0 < S < 2·log(R/(R−3/100))`.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "157c56640b9302d65417367bdb9a4565ae5838c7",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaMpinD.lean"
+  ]
+ }
+}

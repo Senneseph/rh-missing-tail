@@ -2176,6 +2176,11 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `norm_trapz_sub_circleAverage_le` in `OnlineZetaJ3G` — the trapezoid
     sum bounds the circle mean with the explicit aliasing error, the bridge
     rewriting the Fourier-0 coefficient into the circle mean.  Next: the
+    **D16d-numeric-9 (0606, unit 301)** lands the ninth
+    m-pinning piece: `OnlineZetaMpinD` proves the parametric
+    D-pinning `‖deriv hfun t‖ ≤ B²/alphaStrip` via the Cauchy
+    estimate (`norm_deriv_le_of_forall_mem_sphere_norm_le`).
+    Next: pin `B = ffunAnnulusM` on the enlarged annulus.
     **D16d-numeric-8 (0605, unit 300)** lands the eighth
     m-pinning piece: `OnlineZetaMpinLeftArc5` proves
     `‖Γ(1−s)‖ ≥ 8/25` on the far-left thin band and the
