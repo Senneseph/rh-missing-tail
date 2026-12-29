@@ -1,0 +1,23 @@
+{
+ "id": "0607",
+ "ts": "2026-12-29T21:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 302,
+ "no_rh_claim": true,
+ "title": "D16d-numeric-10: sphere-image radius bounds for circleZ and circleW in new module OnlineZetaMpinD2 — on the strip sphere, circleZ z lies in the enlarged annulus of radius R*exp(2*alphaStrip)",
+ "facts": [
+  "THE RESULT.  New module RhAttack/OnlineZetaMpinD2.lean: **`circleZ_norm_sub_C_le {t z : ℂ} (ht : |t.im| < alphaStrip) (hz : z ∈ sphere t alphaStrip) : ‖circleZ z - C‖ ≤ R * Real.exp (2 * alphaStrip)`** and the `circleW` analogue `‖circleW z - starRingEnd ℂ C‖ ≤ R * Real.exp (2 * alphaStrip)`.  NO RH CLAIM.",
+  "THE PROOF.  `‖exp(I·z)‖ = Real.exp(−Im z)` and `|Im z − Im t| ≤ alphaStrip` with `|Im t| < alphaStrip` gives `−Im z ≤ 2·alphaStrip`; similarly for `circleW` with `Im z ≤ 2·alphaStrip`.  NO RH CLAIM.",
+  "VERIFICATION.  Scratch /tmp/sphereimg.lean green (EXIT=0).  Targeted `lake build RhAttack.OnlineZetaMpinD2` green (9398 jobs, 0 errors, 0 new-module warnings).  Full `lake build` green; warning SET identical to the 0584 baseline (2080).  Axiom probe: [propext, Classical.choice, Quot.sound].  Gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  NO RH CLAIM.",
+  "NEXT.  Extend `norm_ffun_le_on_annulus` to the enlarged radius `R * exp(2*alphaStrip)` (≈ R + 0.028) so `B = ffunAnnulusM` pins `D = ffunAnnulusM²/alphaStrip`; then the certified trapezoid sum.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "0872f2bafdd2b08b74498dd1f708102a8fb18a94",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaMpinD2.lean"
+  ]
+ }
+}
