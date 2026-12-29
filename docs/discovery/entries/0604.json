@@ -1,0 +1,24 @@
+{
+ "id": "0604",
+ "ts": "2026-12-29T18:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 299,
+ "no_rh_claim": true,
+ "title": "D16d-numeric-7: cos lower bound 1/2 on the far-left thin band and far-left zeta bound with cos pinned in new module OnlineZetaMpinLeftArc4 — Complex.cos_eq decomposition plus Real.cos_le_cos_of_nonneg_of_le_pi and cos(pi/6)=sqrt(3)/2",
+ "facts": [
+  "THE RESULT.  New module RhAttack/OnlineZetaMpinLeftArc4.lean: **`norm_cos_one_sub_ge {s : ℂ} (hlo : -1 ≤ s.re) (hσ : s.re ≤ -4/5) : (1/2 : ℝ) ≤ ‖cos(π(1−s)/2)‖`** and **`norm_zeta_ge_left_arc_far_cos : ‖ζ s‖ ≥ (2·(2π)^{s.re−1}·(18101/170000)) / 2`** under `‖Γ(1−s)‖ ≥ 1`.  NO RH CLAIM.",
+  "THE PROOF.  `Complex.cos_eq : cos z = cos z.re·cosh z.im − sin z.re·sinh z.im·I`; the real part is `Real.cos(π(1−σ)/2)·Real.cosh(π·Im s/2)`.  For `σ ∈ [−1, −4/5]` the angle lies in `[9π/10, π]` where `cos ≤ −1/2` (via `Real.cos_le_cos_of_nonneg_of_le_pi` and `cos(π/6) = √3/2 ≥ 1/2`), and `cosh ≥ 1`, so `‖cos‖ ≥ 1/2`.  NO RH CLAIM.",
+  "TRAPS (new).  (i) `Complex.cos_ofReal_re`/`cos_ofReal_im`/`cosh_ofReal_re` are the right simp names (not `ofReal_cos_re`).  (ii) `Real.le_sqrt` is an iff — use `Real.le_sqrt_of_sq_le`.  (iii) `Real.cosh_nonneg` does not exist; derive `0 ≤ cosh` from `Real.one_le_cosh`.  NO RH CLAIM.",
+  "VERIFICATION.  Scratch /tmp/cosbound.lean green (EXIT=0).  Targeted `lake build RhAttack.OnlineZetaMpinLeftArc4` green (8770 jobs, 0 errors, 0 new-module warnings).  Full `lake build` green; warning SET identical to the 0584 baseline (2080).  Axiom probe: [propext, Classical.choice, Quot.sound].  Gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  NO RH CLAIM.",
+  "NEXT.  Pin `‖Γ(1−s)‖ ≥ 1` on the far-left thin band (via `Γ(1−s) = (−s)·Γ(−s)` and `norm_Gamma_lower_band`); then D-pinning via ζ′ and the certified trapezoid sum.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "17c5818c26502421427aff575c1f90b2bf89d40b",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaMpinLeftArc4.lean"
+  ]
+ }
+}
