@@ -1,0 +1,23 @@
+{
+ "id": "0610",
+ "ts": "2026-12-30T13:30:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 305,
+ "no_rh_claim": true,
+ "title": "D16d-numeric-13: D-pinning instantiation in OnlineZetaMpinD3 — sphere-image annulus membership at R - 6/100 .. 71/5 and ‖deriv hfun t‖ ≤ ffunAnnulusM_142² / alphaStrip",
+ "facts": [
+  "THE RESULT.  New module `OnlineZetaMpinD3`: `deriv_hfun_norm_le_instantiated : ‖deriv hfun t‖ ≤ ffunAnnulusM_142 * ffunAnnulusM_142 / alphaStrip` for `|t.im| < alphaStrip`, instantiating `OnlineZetaMpinD.deriv_hfun_norm_le_of_ffun_bdd` at `B = ffunAnnulusM_142`; plus sphere-image annulus membership `circleZ_mem_annulus_low` (inner radius `R - 6/100`, outer `71/5`), the `circleZ` lower-radius bound `circleZ_norm_sub_C_ge_of_mem_sphere`, and `norm_ffun_le_ffunAnnulusM_142_of_mem_sphere`.  NO RH CLAIM.",
+  "THE PROOF.  The two margins are `R_exp_two_alphaStrip_le_71_div_5` (via `Real.exp_bound_div_one_sub_of_interval` at `2 * alphaStrip`, `R·(125/124) ≤ `71/5` by `R_lt_71`) and `R_sub_6_div_100_le_R_exp_neg_two_alphaStrip` (via `Real.one_sub_le_exp_neg` at `2 * alphaStrip` and `alphaStrip_lo`).  The `circleW` factor is NOT in the `C`-annulus (its natural centre is `starRingEnd ℂ C`); instead `norm_ffun_circleW_eq_norm_ffun_circleZ_star` gives `‖ffun (circleW z)‖ = ‖ffun (circleZ (starRingEnd ℂ z))‖` via `circleW_eq_starRingEnd_circleZ` + `ffun_conj`, and conjugation preserves sphere membership.  `DiffContOnCl` on balls comes from `hfun` being entire.  NO RH CLAIM.",
+  "VERIFICATION.  Targeted `lake build RhAttack.OnlineZetaMpinD3` green (0 errors, 0 warnings).  Full `lake build` green; 0 genuine errors; warning count = 2080 (exact baseline).  Axiom probe: [propext, Classical.choice, Quot.sound].  Gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  NO RH CLAIM.",
+  "NEXT.  The certified trapezoid sum `trapz_N` (M-pinning completion): evaluate `(2π/N) * Σ_j gCircle (2π·j/N)` numerically with certified error ≤ 0.003 for `N ≈ 1500–2560`, combine with the aliasing bound to show `0 < S < 2·log(R/(R−3/100)) ≈ 0.0085`, instantiate `zeroCount_eq_one_of_divisorSum_bounds`, bridge `zeroCount C R ffun` → `zeroCount C |R| ffun`, then D17 → D18 → `honline`.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "f676009693347f812400b727e1296cc1dffa103e",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaMpinD3.lean"
+  ]
+ }
+}

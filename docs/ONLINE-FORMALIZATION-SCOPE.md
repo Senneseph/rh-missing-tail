@@ -2176,6 +2176,12 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `norm_trapz_sub_circleAverage_le` in `OnlineZetaJ3G` — the trapezoid
     sum bounds the circle mean with the explicit aliasing error, the bridge
     rewriting the Fourier-0 coefficient into the circle mean.  Next: the
+    **D16d-numeric-13 (0610, unit 305)** lands the thirteenth
+    m-pinning piece: `OnlineZetaMpinD3` instantiates D-pinning with
+    `B = ffunAnnulusM_142`, giving `‖deriv hfun t‖ ≤
+    ffunAnnulusM_142² / alphaStrip` on the strip via sphere-image annulus
+    membership at `R - 6/100 .. 71/5`.  Next: the certified trapezoid
+    sum `trapz_N`.
     **D16d-numeric-12 (0609, unit 304)** lands the twelfth
     m-pinning piece: `OnlineZetaAnnulusBound` now proves the
     widened-annulus upper bound `norm_ffun_le_on_annulus_low` (inner
