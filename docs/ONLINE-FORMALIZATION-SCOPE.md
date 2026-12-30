@@ -2176,6 +2176,11 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `norm_trapz_sub_circleAverage_le` in `OnlineZetaJ3G` — the trapezoid
     sum bounds the circle mean with the explicit aliasing error, the bridge
     rewriting the Fourier-0 coefficient into the circle mean.  Next: the
+    **D16d-numeric-14 (0611, unit 306)** lands the fourteenth
+    m-pinning piece: `OnlineZetaMpinM` pins the trapz decay constant
+    concretely given an explicit annulus lower bound `m` (`M_of_m`,
+    `α = alphaShift = 1/500`).  Next: prove a concrete annulus lower
+    bound `m` (m-pinning assembly) and certify `trapz_N`.
     **D16d-numeric-13 (0610, unit 305)** lands the thirteenth
     m-pinning piece: `OnlineZetaMpinD3` instantiates D-pinning with
     `B = ffunAnnulusM_142`, giving `‖deriv hfun t‖ ≤

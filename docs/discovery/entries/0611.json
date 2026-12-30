@@ -1,0 +1,23 @@
+{
+ "id": "0611",
+ "ts": "2026-12-30T15:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 306,
+ "no_rh_claim": true,
+ "title": "D16d-numeric-14: concrete trapz decay constant M_of_m in OnlineZetaMpinM — Mprime_of_m, C_of_m, M_of_m given an explicit annulus lower bound m, alpha = alphaShift = 1/500",
+ "facts": [
+  "THE RESULT.  New module `OnlineZetaMpinM`: the trapz aliasing constant is pinned concretely given an explicit annulus lower bound `m` (the last existential input in `trapz_gCircle_error`): `Mprime_of_m m = (ffunAnnulusM_142² / alphaStrip) / (2 * (m * m))`, `C_of_m m = max |Real.log m| (Real.log ffunAnnulusM)`, `M_of_m m = max (Mprime_of_m m) (C_of_m m)`, with `α = alphaShift = 1/500`.  Delivers `gprime_norm_le_instantiated`, `norm_gCircle_le_C_of_m`, `fourierCoeffOn_gCircle_coe_le_of_m`, and `trapz_gCircle_error_of_m`.  NO RH CLAIM.",
+  "THE PROOF.  `gprime_norm_le_instantiated` applies `OnlineZetaJ3G.gprime_norm_le` at `D = ffunAnnulusM_142² / alphaStrip` (from `OnlineZetaMpinD3`) and `m' = m·m` (from the `m`-parametric strip lower bound `norm_hfun_ge_on_strip_of_m`, mirroring `norm_hfun_ge_on_strip` by conjugation).  `norm_gCircle_le_C_of_m` bounds `|gCircle t|` by `max |log m| (log ffunAnnulusM)` via `Real.log_le_log` and the D13 upper bound `norm_ffun_circleZ_le`.  The trapz bound follows from `TrapzAliasing.norm_trapz_sub_fourierCoeffOn_zero_le` at `α = alphaShift`.  NO RH CLAIM.",
+  "VERIFICATION.  Targeted `lake build RhAttack.OnlineZetaMpinM` green (0 errors, 0 warnings).  Full `lake build` green; 0 genuine errors; warning count = 2080 (exact baseline).  Axiom probe: [propext, Classical.choice, Quot.sound].  Gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  NO RH CLAIM.",
+  "NEXT.  Prove a concrete annulus lower bound `m` (m-pinning assembly on `R - 3/100 ≤ ‖s - C‖ ≤ R + 3/100`, from the 0598–0604 band pieces), instantiate `trapz_gCircle_error_of_m` at that `m`, then certify the trapezoid sum `trapz_N` numerically and combine via the bridge into `0 < S < 2·log(R/(R−3/100)) ≈ 0.0085`.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "0f849262251cec3cc95d6b32b3eeb5da71e08bdf",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaMpinM.lean"
+  ]
+ }
+}
