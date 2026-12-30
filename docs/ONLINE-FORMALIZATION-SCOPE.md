@@ -2176,6 +2176,10 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `norm_trapz_sub_circleAverage_le` in `OnlineZetaJ3G` — the trapezoid
     sum bounds the circle mean with the explicit aliasing error, the bridge
     rewriting the Fourier-0 coefficient into the circle mean.  Next: the
+    **D16d-numeric-19 (0616, unit 311)** lands the nineteenth
+    m-pinning piece: `OnlineZetaMpinGap` proves the annulus
+    GAP case-split (`Im s ≤ 3/100` or `1411/100 ≤ Im s` for
+    `0 < Re s ≤ 1`).
     **D16d-numeric-18 (0615, unit 310)** lands the eighteenth
     m-pinning piece: `OnlineZetaMpinLeftArc6` converts the
     pinned FE bound into the absolute far-left form

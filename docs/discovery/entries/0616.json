@@ -1,0 +1,23 @@
+{
+ "id": "0616",
+ "ts": "2026-12-31T03:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 311,
+ "no_rh_claim": true,
+ "title": "D16d-numeric-19: annulus GAP case-split in OnlineZetaMpinGap — Im s ≤ 3/100 or 1411/100 ≤ Im s for 0 < Re s ≤ 1 on the annulus",
+ "facts": [
+  "THE RESULT.  New module `OnlineZetaMpinGap`: `im_le_or_ge_of_annulus : 0 < s.re → s.re ≤ 1 → R - 3 / 100 ≤ ‖s - C‖ → s.im ≤ 3 / 100 ∨ (1411 : ℝ) / 100 ≤ s.im`, via `abs_im_sub_T02_ge` and the rational floor `sqrt_gap_ge_704 : (704 : ℝ) / 100 ≤ Real.sqrt (Rin ^ 2 - 1 / 4)`.  NO RH CLAIM.",
+  "THE PROOF.  `|Im s - T02| ≥ √(Rin²−1/4) ≥ 704/100` (via `Real.le_sqrt` at `Rin ≥ 706/100`, from `R ≥ 709/100`), so `Im s ≤ T02 - 704/100 = 3/100` or `Im s ≥ T02 + 704/100 = 1411/100`.  NO RH CLAIM.",
+  "VERIFICATION.  Targeted `lake build RhAttack.OnlineZetaMpinGap` green (0 errors, 0 warnings).  Full `lake build` green; 0 genuine errors; warning count = 2080 (exact baseline).  Axiom probe: [propext, Classical.choice, Quot.sound].  Gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  NO RH CLAIM.",
+  "NEXT.  The annulus assembly `m ≤ ‖ffun s‖` for `R - 3/100 ≤ ‖s - C‖ ≤ R + 3/100` (region case-split over the absolute m-pinning pieces: right arc, thin band, high band, far-left), then instantiate `OnlineZetaMpinM.trapz_gCircle_error_of_m`.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "dce6a7b0c2e19d3e52bebe66837e95a6620b7e2b",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaMpinGap.lean"
+  ]
+ }
+}
