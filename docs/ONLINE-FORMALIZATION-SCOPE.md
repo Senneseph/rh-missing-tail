@@ -2176,6 +2176,10 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `norm_trapz_sub_circleAverage_le` in `OnlineZetaJ3G` — the trapezoid
     sum bounds the circle mean with the explicit aliasing error, the bridge
     rewriting the Fourier-0 coefficient into the circle mean.  Next: the
+    **D16d-numeric-16 (0613, unit 308)** lands the sixteenth
+    m-pinning piece: `OnlineZetaMpinThinBand2` converts the
+    thin-band relative bound into the absolute form
+    `‖ffun s‖ ≥ 7/100000` for `0 < Re s ≤ 93/100`, `|Im s| ≤ 3/100`.
     **D16d-numeric-15 (0612, unit 307)** lands the fifteenth
     m-pinning piece: `OnlineZetaMpinRightArc2` converts the
     right-arc relative bound into the absolute form

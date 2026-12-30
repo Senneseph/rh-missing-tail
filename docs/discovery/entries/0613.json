@@ -1,0 +1,23 @@
+{
+ "id": "0613",
+ "ts": "2026-12-30T19:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 308,
+ "no_rh_claim": true,
+ "title": "D16d-numeric-16: thin-band absolute m-pinning in OnlineZetaMpinThinBand2 — ‖ffun s‖ ≥ 7/100000 for 0 < Re s ≤ 93/100, |Im s| ≤ 3/100",
+ "facts": [
+  "THE RESULT.  New module `OnlineZetaMpinThinBand2`: `norm_ffun_ge_thin_band_abs : 0 < s.re → s.re ≤ (93 : ℝ) / 100 → |s.im| ≤ 3 / 100 → ‖OnlineZetaPoleRemoved.ffun s‖ ≥ (7 : ℝ) / 100000`.  NO RH CLAIM.",
+  "THE PROOF.  From `OnlineZetaMpinThinBand.norm_ffun_ge_thin_band` (relative bound `‖ffun s‖ ≥ (1/1000)·‖s - 1‖`) via `‖s - 1‖ ≥ 1 - s.re ≥ 7/100`, proved from `(s - 1).re = s.re - 1` and `Complex.abs_re_le_norm`; the pole `s = 1` is excluded by `Re s ≤ 93/100 < 1`.  NO RH CLAIM.",
+  "VERIFICATION.  Targeted `lake build RhAttack.OnlineZetaMpinThinBand2` green (0 errors, 0 warnings).  Full `lake build` green; 0 genuine errors; warning count = 2080 (exact baseline).  Axiom probe: [propext, Classical.choice, Quot.sound].  Gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  NO RH CLAIM.",
+  "NEXT.  The remaining m-pinning regions (high band, left arcs) and the annulus assembly `m ≤ ‖ffun s‖` for `R - 3/100 ≤ ‖s - C‖ ≤ R + 3/100`, then instantiate `OnlineZetaMpinM.trapz_gCircle_error_of_m`.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "931126b301d42ded56a2f50194b4fef9902aeebd",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaMpinThinBand2.lean"
+  ]
+ }
+}
