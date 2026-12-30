@@ -1,0 +1,23 @@
+{
+ "id": "0615",
+ "ts": "2026-12-31T00:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 310,
+ "no_rh_claim": true,
+ "title": "D16d-numeric-18: far-left absolute m-pinning in OnlineZetaMpinLeftArc6 — ‖ffun s‖ ≥ 2·(1/5764801)·(18101/170000)·(4/25)·(9/5) for -1 ≤ Re s ≤ -4/5, |Im s| ≤ 3/100, ‖s - C‖ ≤ R + 3/100",
+ "facts": [
+  "THE RESULT.  New module `OnlineZetaMpinLeftArc6`: `norm_ffun_ge_left_arc_pinned_abs : ∀ n : ℕ, (1 : ℂ) - s ≠ -n → s ≠ 0 → -(1 : ℝ) ≤ s.re → s.re ≤ -(4 : ℝ) / 5 → |s.im| ≤ 3 / 100 → ‖s - C‖ ≤ R + 3 / 100 → ‖OnlineZetaPoleRemoved.ffun s‖ ≥ 2 * ((1 : ℝ) / 5764801) * ((18101 : ℝ) / 170000) * (4 / 25) * (9 / 5)`.  NO RH CLAIM.",
+  "THE PROOF.  From the pinned FE bound `OnlineZetaMpinLeftArc5.norm_zeta_ge_left_arc_pinned` (`‖ζ s‖ ≥ 2·(2π)^{s.re−1}·(18101/170000)·(4/25)`), `(2π)^{s.re−1} ≥ 1/5764801` via `s.re ≥ -663/100` (from `‖s - C‖ ≤ R + 3/100` and `R < 71/10`, then `(2π)^{-763/100} = 1/(2π)^{763/100} ≥ 1/7^{763/100} ≥ 1/7^8`), and `‖s - 1‖ ≥ 9/5` via `s.re ≤ -4/5` and `abs_re_le_norm`.  NO RH CLAIM.",
+  "VERIFICATION.  Targeted `lake build RhAttack.OnlineZetaMpinLeftArc6` green (0 errors, 0 warnings).  Full `lake build` green; 0 genuine errors; warning count = 2080 (exact baseline).  Axiom probe: [propext, Classical.choice, Quot.sound].  Gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  NO RH CLAIM.",
+  "NEXT.  The annulus assembly `m ≤ ‖ffun s‖` for `R - 3/100 ≤ ‖s - C‖ ≤ R + 3/100` (region case-split over the absolute m-pinning pieces), then instantiate `OnlineZetaMpinM.trapz_gCircle_error_of_m`.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "02f4a8de41ccd5ac51b5c9b680aa85af07468c23",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaMpinLeftArc6.lean"
+  ]
+ }
+}
