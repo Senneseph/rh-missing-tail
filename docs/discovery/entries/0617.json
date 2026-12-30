@@ -1,0 +1,23 @@
+{
+ "id": "0617",
+ "ts": "2026-12-31T08:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 312,
+ "no_rh_claim": true,
+ "title": "D16d-numeric-20: widened high-band arc bound in OnlineZetaMpinHighBandHi — norm_etaEuler_arc_hi at 1411/100 ≤ Im s (the annulus GAP edge)",
+ "facts": [
+  "THE RESULT.  New module `OnlineZetaMpinHighBandHi`: `norm_etaEuler_arc_hi : s ∈ Metric.sphere C R → 0 < s.re → s.re ≤ 1 → (1411 : ℝ) / 100 ≤ s.im → ‖OnlineZetaEta6.etaEuler s 50‖ ≥ 1/100`, i.e. `OnlineZetaArcMain.norm_etaEuler_arc` with the `Im` threshold widened from `T0 = 14.14` to `1411/100 = 14.11`.  NO RH CLAIM.",
+  "THE PROOF.  The 39-piece case split is identical; only the upper-branch selection needs `T02 ≤ Im s`, supplied by `1411/100 > T02 = 707/100` (via the standalone `sphere_im_eq_hi`).  Needs `set_option maxHeartbeats 3200000` (as in `OnlineZetaArcMain`).  NO RH CLAIM.",
+  "VERIFICATION.  Targeted `lake build RhAttack.OnlineZetaMpinHighBandHi` green (0 errors, 0 warnings).  Full `lake build` green; 0 genuine errors; warning count = 2080 (exact baseline).  Axiom probe: [propext, Classical.choice, Quot.sound].  Gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  NO RH CLAIM.",
+  "NEXT.  The high-band `ffun` absolute bound at `1411/100 ≤ Im s` (mirroring `OnlineZetaMpinHighBand.norm_ffun_ge_high_band`), then the annulus assembly `m ≤ ‖ffun s‖` for `R - 3/100 ≤ ‖s - C‖ ≤ R + 3/100`.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "ce35b0004d1085d437029ff17433e3ab2f5ea57d",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaMpinHighBandHi.lean"
+  ]
+ }
+}
