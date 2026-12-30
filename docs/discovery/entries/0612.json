@@ -1,0 +1,23 @@
+{
+ "id": "0612",
+ "ts": "2026-12-30T17:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 307,
+ "no_rh_claim": true,
+ "title": "D16d-numeric-15: right-arc absolute m-pinning in OnlineZetaMpinRightArc2 — ‖ffun s‖ ≥ (18101/170000)·(4/5) for 9/5 ≤ Re s",
+ "facts": [
+  "THE RESULT.  New module `OnlineZetaMpinRightArc2`: `norm_ffun_ge_right_arc_abs : (9 / 5 : ℝ) ≤ s.re → ‖OnlineZetaPoleRemoved.ffun s‖ ≥ ((18101 : ℝ) / 170000) * (4 / 5)`.  NO RH CLAIM.",
+  "THE PROOF.  From `OnlineZetaMpinRightArc.norm_ffun_ge_right_arc` (relative bound `‖ffun s‖ ≥ (18101/170000)·‖s - 1‖`) via `‖s - 1‖ ≥ 4/5`, proved from `(s - 1).re = s.re - 1 ≥ 4/5` and `Complex.abs_re_le_norm`.  NO RH CLAIM.",
+  "VERIFICATION.  Targeted `lake build RhAttack.OnlineZetaMpinRightArc2` green (0 errors, 0 warnings).  Full `lake build` green; 0 genuine errors; warning count = 2080 (exact baseline).  Axiom probe: [propext, Classical.choice, Quot.sound].  Gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  NO RH CLAIM.",
+  "NEXT.  The remaining m-pinning regions (thin band, high band, left arcs) and the annulus assembly `m ≤ ‖ffun s‖` for `R - 3/100 ≤ ‖s - C‖ ≤ R + 3/100`, then instantiate `OnlineZetaMpinM.trapz_gCircle_error_of_m`.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "5a5a6d06d204d0540705e3fa1d72da7f4c7294fb",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaMpinRightArc2.lean"
+  ]
+ }
+}
