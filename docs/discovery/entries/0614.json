@@ -1,0 +1,23 @@
+{
+ "id": "0614",
+ "ts": "2026-12-30T21:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 309,
+ "no_rh_claim": true,
+ "title": "D16d-numeric-17: high-band absolute m-pinning in OnlineZetaMpinHighBand2 — ‖ffun s‖ ≥ 707/100000 on the sphere, 0 < Re s ≤ 1, T0 ≤ Im s",
+ "facts": [
+  "THE RESULT.  New module `OnlineZetaMpinHighBand2`: `norm_ffun_ge_high_band_abs : s ∈ Metric.sphere C R → 0 < s.re → s.re ≤ 1 → T0 ≤ s.im → ‖OnlineZetaPoleRemoved.ffun s‖ ≥ (707 : ℝ) / 100000`.  NO RH CLAIM.",
+  "THE PROOF.  From `OnlineZetaMpinHighBand.norm_ffun_ge_high_band` (relative bound `‖ffun s‖ ≥ (1/2000)·‖s - 1‖`) via `‖s - 1‖ ≥ |s.im - 1.im| = s.im ≥ T0 = 14.14`, proved from `(s - 1).im = s.im` and `Complex.abs_im_le_norm`.  NO RH CLAIM.",
+  "VERIFICATION.  Targeted `lake build RhAttack.OnlineZetaMpinHighBand2` green (0 errors, 0 warnings).  Full `lake build` green; 0 genuine errors; warning count = 2080 (exact baseline).  Axiom probe: [propext, Classical.choice, Quot.sound].  Gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  NO RH CLAIM.",
+  "NEXT.  The left-arc absolute m-pinning and the annulus assembly `m ≤ ‖ffun s‖` for `R - 3/100 ≤ ‖s - C‖ ≤ R + 3/100`, then instantiate `OnlineZetaMpinM.trapz_gCircle_error_of_m`.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "c568d466112bd79f2a67877a4e8cab07a822d5d6",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaMpinHighBand2.lean"
+  ]
+ }
+}
