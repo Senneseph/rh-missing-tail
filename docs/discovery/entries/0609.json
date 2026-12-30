@@ -1,0 +1,25 @@
+{
+ "id": "0609",
+ "ts": "2026-12-30T12:01:04Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 304,
+ "no_rh_claim": true,
+ "title": "D16d-numeric-12: _low widened-annulus ffun upper bound in OnlineZetaAnnulusBound — norm_ffun_le_on_annulus_low at inner radius R - 6/100, outer 71/5, plus restoration of the D13 base upper bound norm_ffun_le_on_annulus",
+ "facts": [
+  "THE RESULT.  `OnlineZetaAnnulusBound.norm_ffun_le_on_annulus_low {s : ℂ} (hlo : R - 6 / 100 ≤ ‖s - C‖) (hhi : ‖s - C‖ ≤ (71:ℝ)/5) : ‖ffun s‖ ≤ ffunAnnulusM_142`, plus the `_low` GAP family `abs_im_sub_T02_ge_low`, `sqrt_gap_ge_693_sub_T02_low`, `T02_sub_sqrt_gap_le_low`, `abs_im_sub_T02_ge_wide_low`, `T02_sub_wide_gap_le_low`, `im_le_or_one_le_low`, `im_le_or_14_le_low`.  NO RH CLAIM.",
+  "THE WHY.  The widened inner radius `R - 6/100 ≈ 7.0377` is required because the strip-sphere image reaches `R·exp(-2·alphaStrip) ≈ 7.0411`, dipping `0.0266` below `Rin = R - 3/100 ≈ 7.0677` but clearing `R - 6/100` by `0.0034`.  The `Rin`-tuned floor lemma does not extend (`sqrt((R-6/100)² - 1/4) ≈ 7.01987 < t_lo - T02 ≈ 7.04995`); replaced by the weaker true `sqrt_gap_ge_693_sub_T02_low` via `Real.le_sqrt_of_sq_le` at `709/100 ≤ R`.  NO RH CLAIM.",
+  "THE REGRESSION FIX.  Restored the D13 base upper bound `norm_ffun_le_on_annulus {s : ℂ} (hlo : Rin ≤ ‖s - C‖) (hhi : ‖s - C‖ ≤ R) : ‖ffun s‖ ≤ ffunAnnulusM`, which `b4e361c` (0608) had renamed away into `norm_ffun_le_on_annulus_142`.  `OnlineZetaJ3G.norm_ffun_circleZ_le` (from `fb9a00f7`) depends on the base name and was broken; masked by J3G's stale olean because `lake build` (no-args) does not rebuild importers when an imported module's olean changes.  Thin-band constant reconciled `40 → 41` to match `norm_ffun_le_thin_band : ‖ffun s‖ ≤ ‖s - 1‖ * 41`.  NO RH CLAIM.",
+  "THE REMOVAL.  `norm_ffun_le_on_annulus_142` (inner radius `Rin`) removed: repo-wide unused, superseded by `norm_ffun_le_on_annulus_low` since `R - 6/100 < Rin` weakens the hypothesis.  NO RH CLAIM.",
+  "VERIFICATION.  Targeted builds green: `RhAttack.OnlineZetaAnnulusBound`, `RhAttack.OnlineZetaJ3G`, `RhAttack.OnlineZetaMpinD`, `RhAttack.OnlineZetaMpinThinBand`, `RhAttack.OnlineZetaMpinHighBand` (all 4 direct dependents explicitly rebuilt).  Full `lake build` green; 0 genuine errors; warning count = 2080 (exact baseline).  Axiom probe: [propext, Classical.choice, Quot.sound] for base / `_low` / lower-bound.  Gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  NO RH CLAIM.",
+  "NEXT.  Instantiate `OnlineZetaMpinD.deriv_hfun_norm_le_of_ffun_bdd` with `B = ffunAnnulusM_142`, using `norm_ffun_le_on_annulus_low` with the sphere-image annulus membership at inner radius `R - 6/100` and outer radius `71/5`, to pin `D = ffunAnnulusM_142^2 / alphaStrip`; then the certified trapezoid sum.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "3d025441ab5bef3e8c1b241456305391398a4f52",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaAnnulusBound.lean"
+  ]
+ }
+}
