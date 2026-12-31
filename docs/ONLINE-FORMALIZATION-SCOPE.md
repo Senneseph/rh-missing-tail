@@ -2176,6 +2176,10 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `norm_trapz_sub_circleAverage_le` in `OnlineZetaJ3G` — the trapezoid
     sum bounds the circle mean with the explicit aliasing error, the bridge
     rewriting the Fourier-0 coefficient into the circle mean.  Next: the
+    **D16d-numeric-21 (0618, unit 313)** lands the twenty-first
+    m-pinning piece: `OnlineZetaMpinHighBandHi2` proves the
+    high-band absolute bound `‖ffun s‖ ≥ 1411/300000` at the
+    GAP edge `1411/100 ≤ Im s`.
     **D16d-numeric-20 (0617, unit 312)** lands the twentieth
     m-pinning piece: `OnlineZetaMpinHighBandHi` widens the
     high-band arc bound to `1411/100 ≤ Im s` (the annulus GAP

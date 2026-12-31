@@ -1,0 +1,23 @@
+{
+ "id": "0618",
+ "ts": "2026-12-31T15:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 313,
+ "no_rh_claim": true,
+ "title": "D16d-numeric-21: high-band absolute m-pinning at the GAP edge in OnlineZetaMpinHighBandHi2 — ‖ffun s‖ ≥ 1411/300000 for 0 < Re s ≤ 1, 1411/100 ≤ Im s on the sphere",
+ "facts": [
+  "THE RESULT.  New module `OnlineZetaMpinHighBandHi2`: `norm_ffun_ge_high_band_abs_hi : s ∈ Metric.sphere C R → 0 < s.re → s.re ≤ 1 → (1411 : ℝ) / 100 ≤ s.im → ‖OnlineZetaPoleRemoved.ffun s‖ ≥ (1411 : ℝ) / 300000`, via the widened chain `im_lt_1417_100_hi`, `one_sub_two_cpow_ne_zero_hi`, `norm_Gamma_upper_band_hi`, `im_le_709_50_hi`, `norm_zeta_ge_high_band_hi` (`‖ζ s‖ ≥ 1/3000`).  NO RH CLAIM.",
+  "THE PROOF.  All widened helpers only need `T02 ≤ Im s` (from `1411/100 > T02`), except the Gamma product bound `(1411/100)^14 ≤ ∏ ‖(1−s)+k‖`, which weakens the final constant to `40/10^15` and the ζ bound to `1/3000` (`herrD ≤ 18/2000`).  Then `‖s - 1‖ ≥ |s.im - 1.im| = s.im ≥ 1411/100` via `abs_im_le_norm`.  NO RH CLAIM.",
+  "VERIFICATION.  Targeted `lake build RhAttack.OnlineZetaMpinHighBandHi2` green (0 errors, 0 warnings).  Full `lake build` green; 0 genuine errors; warning count = 2080 (exact baseline).  Axiom probe: [propext, Classical.choice, Quot.sound].  Gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  NO RH CLAIM.",
+  "NEXT.  The thin band widened to `|Im| ≤ 6/100`, the middle-right `1 ≤ Re < 9/5`, and the left-arc `Re ≤ 0` regions, then the annulus assembly `m ≤ ‖ffun s‖` for `R - 3/100 ≤ ‖s - C‖ ≤ R + 3/100`.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "681313149955b7e556c29e320ee52fe9c24d6f79",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaMpinHighBandHi2.lean"
+  ]
+ }
+}
