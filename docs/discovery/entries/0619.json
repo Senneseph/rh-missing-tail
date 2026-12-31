@@ -1,0 +1,23 @@
+{
+ "id": "0619",
+ "ts": "2026-12-31T19:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 314,
+ "no_rh_claim": true,
+ "title": "D16d-numeric-22: thin band widened to |Im| ≤ 6/100 in OnlineZetaMpinThinBand3 — ‖ζ s‖ ≥ 1/1000 and ‖ffun s‖ ≥ 7/100000 for 0 < Re s ≤ 93/100",
+ "facts": [
+  "THE RESULT.  New module `OnlineZetaMpinThinBand3`: `norm_zeta_ge_thin_band_wide : 0 < s.re → s.re ≤ (93 : ℝ) / 100 → |s.im| ≤ 6 / 100 → ‖riemannZeta s‖ ≥ 1 / 1000` and `norm_ffun_ge_thin_band_wide_abs : ... → ‖OnlineZetaPoleRemoved.ffun s‖ ≥ (7 : ℝ) / 100000`.  NO RH CLAIM.",
+  "THE PROOF.  `norm_zeta_ge_thin_band` with `ht : |s.im| ≤ 6/100`, the only change being `OnlineZetaGammaWide.norm_Gamma_lower_band_wide` (same `2/5` Gamma bound at `6/100`); the absolute form then follows as in `OnlineZetaMpinThinBand2` via `‖s - 1‖ ≥ 1 - s.re ≥ 7/100`.  NO RH CLAIM.",
+  "VERIFICATION.  Targeted `lake build RhAttack.OnlineZetaMpinThinBand3` green (0 errors, 0 warnings).  Full `lake build` green; 0 genuine errors; warning count = 2080 (exact baseline).  Axiom probe: [propext, Classical.choice, Quot.sound].  Gates: 14 PASS / 0 FAIL, B-3/B-4/B-5 CROSS-CHECK PASS, E7a replayed.  NO RH CLAIM.",
+  "NEXT.  The middle-right `1 ≤ Re < 9/5` and left-arc `Re ≤ 0` regions, then the annulus assembly `m ≤ ‖ffun s‖` for `R - 3/100 ≤ ‖s - C‖ ≤ R + 3/100`.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "639af579681bf4aec962ceae5935079547eee99c",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaMpinThinBand3.lean"
+  ]
+ }
+}
