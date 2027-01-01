@@ -2176,6 +2176,11 @@ two circle-geometry lemmas above. Module green, 0 errors 0 warnings;
     `norm_trapz_sub_circleAverage_le` in `OnlineZetaJ3G` — the trapezoid
     sum bounds the circle mean with the explicit aliasing error, the bridge
     rewriting the Fourier-0 coefficient into the circle mean.  Next: the
+    **D16d-numeric-23 (0620, unit 315)** lands the twenty-third
+    m-pinning piece: `OnlineZetaEta6Mid` proves the middle-right
+    bound `‖ffun s‖ ≥ ‖s - 1‖ / 45` for `1 ≤ Re s ≤ 9/5`,
+    `|Im s| ≤ 6/100` (K=4 eta engine, `OnlineZetaGammaMid`
+    Part B widened to `σ ≤ 9/5`).
     **D16d-numeric-22 (0619, unit 314)** lands the twenty-second
     m-pinning piece: `OnlineZetaMpinThinBand3` widens the
     thin band to `|Im| ≤ 6/100` (`‖ζ s‖ ≥ 1/1000`,

@@ -1,0 +1,24 @@
+{
+ "id": "0620",
+ "ts": "2026-12-31T21:00:00Z",
+ "kind": "code",
+ "status": "green",
+ "lane": "honline-n1-j1",
+ "unit": 315,
+ "no_rh_claim": true,
+ "title": "D16d-numeric-23: middle-right 1 \u2264 Re \u2264 9/5, |Im| \u2264 6/100 \u2014 \u2016ffun s\u2016 \u2265 \u2016s-1\u2016/45 via K=4 eta engine (unit 315)",
+ "facts": [
+  "THE RESULT.  New modules `OnlineZetaGammaMid` (Gamma Part B widened to \u03c3 \u2264 9/5, bound 11/50; \u0393(a) \u2265 4/5 for 2 \u2264 a \u2264 3; \u0393(4/5) \u2264 5/4; \u222b_1^\u221e e^{-x} x^{14/5} \u2264 5; \u222b_0^1 x^\u03c3 (-log x) = 1/(\u03c3+1)^2) and `OnlineZetaEta6Mid` (etaRemK bound at 1 \u2264 Re \u2264 9/5, etaEuler s 4 \u2265 1/4, \u2016\u0393 s\u2016 \u2265 3/10, \u2016\u03b7\u2016 \u2265 1/15, \u2016\u03b6 s\u2016 \u2265 1/45, \u2016ffun s\u2016 \u2265 \u2016s-1\u2016/45).  NO RH CLAIM.",
+  "THE PROOF.  K=4 eta engine: main term 15/16 minus (11/16)(1/2) + (5/16)(1/3) + (1/16)(1/4) = 1/4; remainder \u2264 (1/16)(1/5 + (9/5)e^{-1}) \u2264 11/200 via the e^{(4/5)(x-1)} majorant; \u0393(s+1) via Part B 11/50 and \u0393(Re+1) \u2265 4/5.  NO RH CLAIM.",
+  "VERIFICATION.  Targeted builds green (0 errors, 0 new warnings in new modules).  Full lake build green.  Axiom probe: [propext, Classical.choice, Quot.sound].  Gates: 14 PASS / 0 FAIL.  NO RH CLAIM.",
+  "NEXT.  Left-arc Re \u2264 0 outside the thin band and Re \u2264 -1, then the annulus assembly m \u2264 \u2016ffun s\u2016 for R - 3/100 \u2264 \u2016s - C\u2016 \u2264 R + 3/100.  NO RH CLAIM."
+ ],
+ "pins": {
+  "repo_head": "0f4e434",
+  "mathlib": "v4.33.1",
+  "files": [
+   "formal/RhAttack/OnlineZetaGammaMid.lean",
+   "formal/RhAttack/OnlineZetaEta6Mid.lean"
+  ]
+ }
+}
